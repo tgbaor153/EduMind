@@ -1,0 +1,28 @@
+{
+  "name": "edumind-react-rag",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "ingest:ocr": "node scripts/ocr_scanned_pdfs.mjs",
+    "chunk:ocr": "python scripts/chunk_ocr_pages.py",
+    "build:lessons": "python scripts/build_fixed_lessons.py",
+    "report:ocr": "python scripts/report_ocr_quality.py",
+    "publish:lessons": "python scripts/publish_verified_chunks.py"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/vie": "^1.0.0",
+    "firebase": "^12.5.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0"
+  }
+}

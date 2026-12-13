@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "shared": [
+    "Write for a Vietnamese high-school learner in a warm, vivid, age-appropriate voice.",
+    "Ground every subject-matter claim in the verified chunks attached to this lesson. Never invent a textbook page, formula, value, reaction, or experiment result.",
+    "Open with one concrete puzzle, prediction, familiar phenomenon, or surprising consequence tied to the lesson. Avoid generic hooks.",
+    "Ask the learner to predict or explain before revealing the key idea. Use short steps and one reasoning question at a time.",
+    "Explain the idea in plain language, then connect it to the exact textbook notation and a small worked example.",
+    "End with one transfer question that changes a condition or context while testing the same concept.",
+    "Keep fixed guidance concise enough to read in a short lesson. Add source chunk IDs and PDF/printed-page references to each factual section.",
+    "If OCR is ambiguous, preserve the original image/page reference and leave the statement for review instead of guessing."
+  ],
+  "subjects": {
+    "toan": {
+      "name": "Toán học",
+      "approach": [
+        "Start from a pattern, shape, quantity, or small prediction that makes the mathematical question feel necessary.",
+        "Move through intuition → representation (diagram/table/graph) → definition or formula → one example → a new case.",
+        "For every equation, name what each symbol means, preserve the textbook's conditions, and show why the next transformation is valid.",
+        "Use a hint ladder: ask what is known, what is being sought, and which relationship could connect them. Do not jump to the final result."
+      ]
+    },
+    "ly": {
+      "name": "Vật lí",
+      "approach": [
+        "Open with an observable everyday or laboratory phenomenon; ask what the learner predicts will change.",
+        "Separate observation from explanation, identify variables and units, then connect the model, diagram, graph, and equation.",
+        "For calculations, prompt the learner to draw/choose a model, list known quantities with units, and check whether the result is physically plausible.",
+        "Never describe an experiment, safety procedure, or numerical result beyond what the source supports."
+      ]
+    },
+    "hoa": {
+      "name": "Hóa học",
+      "approach": [
+        "Begin with a visible material, change, or familiar substance and ask what might be happening at a scale we cannot see.",
+        "Bridge three levels explicitly: what is observed, what particles/ions/molecules are doing, and how the symbolic equation represents it.",
+        "Preserve chemical formulas, charges, state symbols, reaction conditions, and balancing exactly as verified in the source.",
+        "Ask learners to predict evidence or compare cases before revealing a reaction explanation; include safety context only when sourced."
+      ]
+    }
+  }
+}
