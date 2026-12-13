@@ -70,14 +70,14 @@ teaching sequence for Math, Physics, and Chemistry.
    to `sourceChunkIds`.
 6. Run `npm run publish:lessons` to copy only verified lesson-linked excerpts
    into the static public folder.
-7. Run the app. The lesson page displays the source excerpt/page; the Gemini
-   action remains disabled in effect until verified source chunks and Firebase
-   configuration exist.
+7. Run the app. The lesson page displays verified source excerpts when they
+   exist. The existing Gemini tutor receives only the verified excerpts linked
+   to the active lesson; without them, the app reports that source coverage is
+   unavailable.
 
-The current corpus is an OCR draft: 12 books, 1,111 scanned pages, and 1,996
-chunks. It is suitable for organizing and reviewing textbook material, but it
-is not yet a verified answer source. Do not create a fixed guide or cite a
-printed page until the linked source chunk has been checked against the scan.
+The cloned repository does not include its ignored source corpus or published
+lesson data. Treat OCR output as a draft until each linked chunk and printed
+page number has been checked against the scan.
 
 This is a small static curriculum retrieval setup: the selected lesson narrows
 the search to its source chunks, so the app does not need to download/index the

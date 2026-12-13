@@ -3,12 +3,295 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f7fb" />
-    <meta name="description" content="EduMind — học Toán, Vật lí, Hóa học cùng gia sư AI bám sát sách giáo khoa." />
-    <title>EduMind — Học hiểu từ gốc</title>
+    <meta name="theme-color" content="#5b21b6" />
+    <meta name="description" content="EduMind – Nền tảng học tập số và gia sư AI gắn mô phỏng." />
+    <title>EduMind – Học tập số & Gia sư AI</title>
+    <script>
+/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': 'rgb(var(--c-primary) / <alpha-value>)',
+        'on-primary': 'rgb(var(--c-on-primary) / <alpha-value>)',
+        'primary-hover': 'rgb(var(--c-primary-hover) / <alpha-value>)',
+        'primary-container': 'rgb(var(--c-primary-container) / <alpha-value>)',
+        'on-primary-container': 'rgb(var(--c-on-primary-container) / <alpha-value>)',
+        'subject': 'rgb(var(--c-subject) / <alpha-value>)',
+        'on-subject': 'rgb(var(--c-on-subject) / <alpha-value>)',
+        'subject-accent': 'rgb(var(--c-subject-accent) / <alpha-value>)',
+        'subject-container': 'rgb(var(--c-subject-container) / <alpha-value>)',
+        'on-subject-container': 'rgb(var(--c-on-subject-container) / <alpha-value>)',
+        'background': 'rgb(var(--c-background) / <alpha-value>)',
+        'on-background': 'rgb(var(--c-on-background) / <alpha-value>)',
+        'surface': 'rgb(var(--c-surface) / <alpha-value>)',
+        'on-surface': 'rgb(var(--c-on-surface) / <alpha-value>)',
+        'surface-sidebar': 'rgb(var(--c-surface-sidebar) / <alpha-value>)',
+        'on-surface-muted': 'rgb(var(--c-on-surface-muted) / <alpha-value>)',
+        'surface-container': 'rgb(var(--c-surface-container) / <alpha-value>)',
+        'on-surface-container': 'rgb(var(--c-on-surface-container) / <alpha-value>)',
+        'outline': 'rgb(var(--c-outline) / <alpha-value>)',
+        'outline-strong': 'rgb(var(--c-outline-strong) / <alpha-value>)',
+        'success': 'rgb(var(--c-success) / <alpha-value>)',
+        'on-success': 'rgb(var(--c-on-success) / <alpha-value>)',
+        'success-container': 'rgb(var(--c-success-container) / <alpha-value>)',
+        'on-success-container': 'rgb(var(--c-on-success-container) / <alpha-value>)',
+        'error': 'rgb(var(--c-error) / <alpha-value>)',
+        'on-error': 'rgb(var(--c-on-error) / <alpha-value>)',
+        'error-container': 'rgb(var(--c-error-container) / <alpha-value>)',
+        'on-error-container': 'rgb(var(--c-on-error-container) / <alpha-value>)',
+        'warning': 'rgb(var(--c-warning) / <alpha-value>)',
+        'on-warning': 'rgb(var(--c-on-warning) / <alpha-value>)',
+        'warning-container': 'rgb(var(--c-warning-container) / <alpha-value>)',
+        'on-warning-container': 'rgb(var(--c-on-warning-container) / <alpha-value>)',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', '"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', '"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', '"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['21px', { lineHeight: '29px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <style>
+
+    :root {
+      --c-primary: 91 33 182;
+      --c-on-primary: 255 255 255;
+      --c-primary-hover: 109 40 217;
+      --c-primary-container: 235 221 255;
+      --c-on-primary-container: 37 0 89;
+      --c-subject: 194 65 12;
+      --c-on-subject: 255 255 255;
+      --c-subject-accent: 234 88 12;
+      --c-subject-container: 255 237 231;
+      --c-on-subject-container: 90 28 0;
+      --c-background: 248 250 252;
+      --c-on-background: 15 23 42;
+      --c-surface: 255 255 255;
+      --c-on-surface: 15 23 42;
+      --c-surface-sidebar: 241 245 249;
+      --c-on-surface-muted: 71 85 105;
+      --c-surface-container: 241 245 249;
+      --c-on-surface-container: 15 23 42;
+      --c-outline: 226 232 240;
+      --c-outline-strong: 203 213 225;
+      --c-success: 21 128 61;
+      --c-on-success: 255 255 255;
+      --c-success-container: 220 252 231;
+      --c-on-success-container: 20 83 45;
+      --c-error: 185 28 28;
+      --c-on-error: 255 255 255;
+      --c-error-container: 254 226 226;
+      --c-on-error-container: 127 29 29;
+      --c-warning: 180 83 9;
+      --c-on-warning: 255 255 255;
+      --c-warning-container: 254 243 199;
+      --c-on-warning-container: 120 53 15;
+    }
+    html.dark {
+      --c-primary: 139 92 246;
+      --c-on-primary: 255 255 255;
+      --c-primary-hover: 124 58 237;
+      --c-primary-container: 46 16 101;
+      --c-on-primary-container: 237 233 254;
+      --c-subject: 234 88 12;
+      --c-on-subject: 255 255 255;
+      --c-subject-accent: 251 146 60;
+      --c-subject-container: 67 20 7;
+      --c-on-subject-container: 255 237 213;
+      --c-background: 11 17 32;
+      --c-on-background: 241 245 249;
+      --c-surface: 17 24 39;
+      --c-on-surface: 248 250 252;
+      --c-surface-sidebar: 30 41 59;
+      --c-on-surface-muted: 148 163 184;
+      --c-surface-container: 30 41 59;
+      --c-on-surface-container: 241 245 249;
+      --c-outline: 51 65 85;
+      --c-outline-strong: 71 85 105;
+      --c-success: 34 197 94;
+      --c-on-success: 5 46 22;
+      --c-success-container: 20 83 45;
+      --c-on-success-container: 220 252 231;
+      --c-error: 239 68 68;
+      --c-on-error: 255 255 255;
+      --c-error-container: 127 29 29;
+      --c-on-error-container: 254 226 226;
+      --c-warning: 245 158 11;
+      --c-on-warning: 24 24 27;
+      --c-warning-container: 120 53 15;
+      --c-on-warning-container: 254 243 199;
+    }
+
+/* ===== EDUMIND - LIGHT THEME ===== */
+
+:root {
+  --c-primary: 79 110 247;
+  --c-on-primary: 255 255 255;
+  --c-primary-hover: 63 91 224;
+  --c-primary-container: 232 237 255;
+  --c-on-primary-container: 38 56 130;
+
+  --c-subject: 20 184 166;
+  --c-on-subject: 255 255 255;
+  --c-subject-accent: 13 148 136;
+  --c-subject-container: 204 251 241;
+  --c-on-subject-container: 17 94 89;
+
+  --c-background: 245 247 252;
+  --c-on-background: 24 33 56;
+  --c-surface: 255 255 255;
+  --c-on-surface: 30 41 59;
+  --c-surface-sidebar: 248 250 255;
+  --c-on-surface-muted: 100 116 139;
+  --c-surface-container: 241 245 251;
+  --c-on-surface-container: 30 41 59;
+  --c-outline: 226 232 240;
+  --c-outline-strong: 203 213 225;
+
+  --c-success: 22 163 74;
+  --c-on-success: 255 255 255;
+  --c-success-container: 220 252 231;
+  --c-on-success-container: 20 83 45;
+
+  --c-error: 220 38 38;
+  --c-on-error: 255 255 255;
+  --c-error-container: 254 226 226;
+  --c-on-error-container: 153 27 27;
+
+  --c-warning: 217 119 6;
+  --c-on-warning: 255 255 255;
+  --c-warning-container: 254 243 199;
+  --c-on-warning-container: 120 53 15;
+}
+
+/* ===== EDUMIND - DARK THEME ===== */
+
+html.dark {
+  --c-primary: 139 156 255;
+  --c-on-primary: 19 30 75;
+  --c-primary-hover: 165 180 252;
+  --c-primary-container: 41 54 110;
+  --c-on-primary-container: 224 231 255;
+
+  --c-subject: 45 212 191;
+  --c-on-subject: 4 47 46;
+  --c-subject-accent: 20 184 166;
+  --c-subject-container: 19 78 74;
+  --c-on-subject-container: 204 251 241;
+
+  --c-background: 13 19 33;
+  --c-on-background: 241 245 249;
+  --c-surface: 22 31 49;
+  --c-on-surface: 241 245 249;
+  --c-surface-sidebar: 18 28 46;
+  --c-on-surface-muted: 165 180 198;
+  --c-surface-container: 31 43 64;
+  --c-on-surface-container: 226 232 240;
+  --c-outline: 55 69 91;
+  --c-outline-strong: 76 93 119;
+
+  --c-success: 74 222 128;
+  --c-on-success: 5 46 22;
+  --c-success-container: 20 83 45;
+  --c-on-success-container: 220 252 231;
+
+  --c-error: 248 113 113;
+  --c-on-error: 69 10 10;
+  --c-error-container: 127 29 29;
+  --c-on-error-container: 254 226 226;
+
+  --c-warning: 251 191 36;
+  --c-on-warning: 66 32 6;
+  --c-warning-container: 120 53 15;
+  --c-on-warning-container: 254 243 199;
+}
+
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; transition: transform 400ms cubic-bezier(0.2, 0, 0, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    .katex { font-size: 1.04em; }
+    #sim-svg { touch-action: none; }
+
+    </style>
   </head>
   <body>
     <div id="root"></div>
