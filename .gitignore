@@ -1,9 +1,11 @@
 node_modules/
 dist/
-.env.local
+.vite/
+.env
+.env.*
+!.env.example
 __pycache__/
 *.py[cod]
-data/ocr-chunks.jsonl
-public/data/
-corpus/
-tmp/
+/data/ocr-chunks.jsonl
+/corpus/
+/tmp/
