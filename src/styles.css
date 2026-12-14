@@ -482,3 +482,336 @@ html.dark .rag-source-panel { background:#131d31; border-color:#2b3954 !importan
 html.dark .rag-source-panel > div:first-child .material-symbols-outlined { color:#a5b4fc; }
 html.dark .rag-source-verified { color:#a7f3d0; background:#123a35; border-color:#225e53; }
 html.dark .rag-source-excerpt { background:#0f1728; border-color:#2b3954 !important; }
+/* Khối dẫn dắt mở đầu & RAG bài học */
+.lesson-rag-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lesson-lead-hero {
+  position: relative;
+  border-radius: 1rem;
+  padding: 1.35rem 1.4rem;
+  border: 1.5px solid color-mix(in srgb, var(--primary, #2563eb) 32%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary, #2563eb) 9%, var(--surface, #ffffff)) 0%,
+    var(--surface, #ffffff) 65%
+  );
+  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--primary, #2563eb) 28%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lesson-lead-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lesson-hook-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+}
+
+.lesson-verified-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, #16a34a 14%, transparent);
+  color: #15803d;
+}
+
+.lesson-hook-headline {
+  margin: 0;
+  font-size: clamp(1.12rem, 2vw, 1.38rem);
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--primary, #1d4ed8);
+}
+
+.lesson-lead-body {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  font-weight: 500;
+}
+
+.lesson-realworld-card {
+  margin-top: 0.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border-left: 3.5px solid #f59e0b;
+  background: color-mix(in srgb, #f59e0b 10%, var(--surface, #ffffff));
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lesson-realworld-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #b45309;
+}
+
+.lesson-realworld-text {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.lesson-understanding-bar {
+  margin-top: 0.35rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--outline, rgba(0, 0, 0, 0.14));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lesson-understanding-prompt {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.lesson-understanding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lesson-btn-understood,
+.lesson-btn-need-help {
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.lesson-btn-understood {
+  border: 1px solid #16a34a;
+  background: color-mix(in srgb, #16a34a 12%, transparent);
+  color: #15803d;
+}
+
+.lesson-btn-understood.is-active {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.lesson-btn-need-help {
+  border: 1px solid var(--primary, #2563eb);
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+}
+
+.lesson-btn-understood:hover,
+.lesson-btn-need-help:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.lesson-core-card {
+  border-radius: 0.85rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--outline, rgba(0, 0, 0, 0.12));
+  background: var(--surface-sidebar, rgba(0, 0, 0, 0.02));
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.lesson-section-kicker {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--primary, #2563eb);
+}
+
+.lesson-core-text {
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.lesson-interactive-prompt {
+  margin-top: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--primary, #2563eb) 8%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.lesson-interactive-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--primary, #2563eb);
+}
+
+.lesson-interactive-text {
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.lesson-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.lesson-step-card {
+  border-radius: 0.8rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--outline, rgba(0, 0, 0, 0.12));
+  background: var(--surface, #ffffff);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lesson-step-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lesson-step-num {
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.lesson-step-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.lesson-step-text {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  opacity: 0.9;
+}
+
+.lesson-misconceptions-card {
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, #dc2626 25%, transparent);
+  background: color-mix(in srgb, #dc2626 5%, var(--surface, #ffffff));
+  padding: 0.7rem 1rem;
+}
+
+.lesson-misconceptions-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b91c1c;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.lesson-misconceptions-list {
+  margin: 0.65rem 0 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.lesson-sim-meta {
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--outline, rgba(0, 0, 0, 0.18));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lesson-sim-meta-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lesson-sim-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.lesson-sim-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--primary, #2563eb) 12%, transparent);
+  color: var(--primary, #2563eb);
+}
+
+.lesson-sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lesson-sim-control-chip {
+  font-size: 0.75rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--outline, rgba(0, 0, 0, 0.12));
+  opacity: 0.85;
+}
+
+html.dark .lesson-verified-chip {
+  color: #86efac;
+}
+
+html.dark .lesson-hook-headline {
+  color: #93c5fd;
+}
+
+html.dark .lesson-realworld-label {
+  color: #fcd34d;
+}
+
+html.dark .lesson-btn-understood {
+  color: #86efac;
+}
+
+html.dark .lesson-misconceptions-toggle {
+  color: #fca5a5;
+}
