@@ -403,13 +403,18 @@ export default function App() {
   };
 
   const lessonProps = {
-    grade: gradeKey, subject: subjectKey, chapters, activeChapterIndex, activeLessonIndex,
-    currentLesson, lessonContent, currentMastery, masteryMap, simPreset,
-    ragStatus: ragIndex.status, ragSources: lessonVerifiedSources,
-    onBackHome: () => changeView('home'), onChooseLesson: chooseLesson,
-    onOpenExercises: () => openExercises('quiz'), onOpenAi: () => setAiOpen(true),
-    onBumpMastery: (delta) => bumpMastery(delta),
-  };
+  grade: gradeKey, subject: subjectKey, chapters, activeChapterIndex, activeLessonIndex,
+  currentLesson, lessonContent, currentMastery, masteryMap, simPreset,
+  ragStatus: ragIndex.status, ragSources: lessonVerifiedSources,
+  ragLesson,
+  onNeedHelp: (prompt) => {
+    setAiOpen(true);
+    handleAiSend(prompt, 'socratic');
+  },
+  onBackHome: () => changeView('home'), onChooseLesson: chooseLesson,
+  onOpenExercises: () => openExercises('quiz'), onOpenAi: () => setAiOpen(true),
+  onBumpMastery: (delta) => bumpMastery(delta),
+};
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">
