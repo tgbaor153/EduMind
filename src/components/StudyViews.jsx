@@ -1,3 +1,4 @@
+import LessonLeadSection from './LessonLeadSection';
 import React, { useMemo, useState } from 'react';
 import { SUBJECT_META } from '../data/appData.js';
 import { MathContent } from './MathContent.jsx';
@@ -70,7 +71,7 @@ export function HomeView({ grade, subject, chapters, activeHook, hookRevealed, m
   </section>;
 }
 
-export function LessonView({ grade, subject, chapters, activeChapterIndex, activeLessonIndex, currentLesson, lessonContent, currentMastery, masteryMap, simPreset, ragStatus, ragSources = [], onBackHome, onChooseLesson, onOpenExercises, onOpenAi, onBumpMastery }) {
+export function LessonView({ grade, subject, chapters, activeChapterIndex, activeLessonIndex, currentLesson, lessonContent, currentMastery, masteryMap, simPreset, ragStatus, ragSources = [], ragLesson, onNeedHelp, onBackHome, onChooseLesson, onOpenExercises, onOpenAi, onBumpMastery }) {
   const [outlineOpen, setOutlineOpen] = useState(false);
   const chapter = chapters[activeChapterIndex] || chapters[0];
   const meta = SUBJECT_META[subject];
@@ -97,10 +98,12 @@ export function LessonView({ grade, subject, chapters, activeChapterIndex, activ
           </article>)}</div> : <p className="font-body text-body-sm text-on-surface-muted">{ragStatus === 'unavailable' ? 'Kho nguồn SGK chưa sẵn sàng. Bài học và mô phỏng vẫn dùng bình thường.' : 'Chưa có trích đoạn SGK đã kiểm chứng cho bài này. Gia sư sẽ không tự tạo số trang hoặc trích dẫn.'}</p>}
         </section>}
         <div className="rounded-lg border border-outline overflow-hidden"><div className="grid grid-cols-3 bg-surface-container">{['1. Gợi mở tư duy','2. Bản chất cốt lõi','3. Mô phỏng trực quan'].map((step,index)=><div key={step} className={`p-2.5 sm:p-3 text-center font-label text-[10px] sm:text-label-sm ${index===0?'text-primary':''}`}>{step}</div>)}</div></div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <section className="rounded-lg bg-surface-sidebar border border-outline p-5 flex flex-col gap-2"><div className="flex items-center gap-2 text-primary"><Icon>psychology</Icon><h2 className="font-title text-title-md">1. Gợi mở tư duy</h2></div><MathContent className="font-body text-body-md text-on-surface text-pretty leading-relaxed">{lessonContent.socratic}</MathContent></section>
-          <section className="rounded-lg bg-subject-container/50 border border-outline p-5 flex flex-col gap-2"><div className="flex items-center gap-2 text-on-subject-container"><Icon>lightbulb</Icon><h2 className="font-title text-title-md">2. Bản chất cốt lõi</h2></div><MathContent className="font-body text-body-md text-on-surface text-pretty leading-relaxed">{lessonContent.core}</MathContent></section>
-        </div>
+        <LessonLeadSection
+            ragLesson={ragLesson}
+            fallbackContent={lessonContent}
+            onUnderstood={() => onBumpMastery(5)}
+            onNeedHelp={onNeedHelp || (() => onOpenAi())}
+          />
         <div className="flex flex-col gap-2"><h2 className="font-title text-title-md text-on-surface">3. {lessonContent.simTitle}</h2><p className="font-body text-body-sm text-on-surface-muted">{lessonContent.simSubtitle}</p><Simulation key={subject} subject={subject} externalPreset={simPreset} onBumpMastery={onBumpMastery}/></div>
         <div className="rounded-lg bg-surface-container p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="font-label text-label-sm text-on-surface">Hoàn thành phần học</p><p className="font-body text-body-sm text-on-surface-muted">Luyện tập để củng cố kiến thức và tăng mức độ làm chủ.</p></div><button onClick={()=>onBumpMastery(5)} className="rounded-full bg-success text-on-success px-4 py-2 font-label text-label-sm">Đánh dấu đã học</button></div>
       </article>
