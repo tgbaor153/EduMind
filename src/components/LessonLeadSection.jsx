@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MathContent } from './MathContent';
 
-/**
- * Tách phần Hook IN HOA ở đầu chuỗi `lead` (nếu có) để làm nổi bật.
- * Ví dụ: "99,9999% LÀ KHOẢNG TRỐNG! Một giọt nước..."
- * -> hook: "99,9999% LÀ KHOẢNG TRỐNG!", rest: "Một giọt nước..."
- */
 function splitLeadHook(leadText = '') {
   const trimmed = String(leadText || '').trim();
   if (!trimmed) return { hook: '', body: '' };
@@ -25,7 +20,7 @@ export default function LessonLeadSection({
   onUnderstood,
   onNeedHelp,
 }) {
-  const [understoodState, setUnderstoodState] = useState(null); // null | 'yes' | 'no'
+  const [understoodState, setUnderstoodState] = useState(null);
   const [showMisconceptions, setShowMisconceptions] = useState(false);
 
   useEffect(() => {
@@ -33,18 +28,17 @@ export default function LessonLeadSection({
     setShowMisconceptions(false);
   }, [ragLesson?.id]);
 
-  // Fallback cho các môn chưa có trong lesson-packages.json (ví dụ: Ngữ văn)
   if (!ragLesson) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-lg bg-surface-sidebar border border-outline p-5 flex flex-col gap-2">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="rounded-lg bg-surface-sidebar border border-outline p-5 flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-primary">1. Gợi mở tư duy</h3>
-          <MathContent className="text-sm leading-relaxed" text={fallbackContent?.socratic || ''} />
-        </div>
-        <div className="rounded-lg bg-subject-container/50 border border-outline p-5 flex flex-col gap-2">
+          <MathContent className="text-sm leading-relaxed">{fallbackContent?.socratic || ''}</MathContent>
+        </section>
+        <section className="rounded-lg bg-subject-container/50 border border-outline p-5 flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-primary">2. Bản chất cốt lõi</h3>
-          <MathContent className="text-sm leading-relaxed" text={fallbackContent?.core || ''} />
-        </div>
+          <MathContent className="text-sm leading-relaxed">{fallbackContent?.core || ''}</MathContent>
+        </section>
       </div>
     );
   }
@@ -54,137 +48,129 @@ export default function LessonLeadSection({
   const misconceptions = Array.isArray(ragLesson.misconceptions) ? ragLesson.misconceptions : [];
   const sim = ragLesson.simulation;
 
-  const handleConfirmUnderstood = () => {
-    setUnderstoodState('yes');
-    if (typeof onUnderstood === 'function') {
-      onUnderstood();
-    }
-  };
-
-  const handleRequestAiHelp = () => {
-    setUnderstoodState('no');
-    if (typeof onNeedHelp === 'function') {
-      const prompt = `Em chưa hiểu rõ phần mở đầu bài "${ragLesson.lessonTitle}". Hãy giải thích lại thật dễ hiểu theo từng bước từ ví dụ thực tế của bài này.`;
-      onNeedHelp(prompt);
-    }
-  };
-
   return (
-    <div className="lesson-rag-stack">
-      {/* 1. Khối Dẫn dắt mở đầu nổi bật (Hook + Lead) */}
-      <section className="lesson-lead-hero" aria-label="Dẫn dắt mở đầu">
-        <div className="lesson-lead-top">
-          <span className="lesson-hook-badge">Gợi mở tư duy</span>
-          {ragLesson.sourceAvailability === 'available' && (
-            <span className="lesson-verified-chip">Chuẩn SGK · Đã xác minh</span>
-          )}
-        </div>
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="rounded-lg bg-surface-sidebar border border-outline p-5 flex flex-col justify-between gap-3">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-primary">1. Gợi mở tư duy</h3>
+              {ragLesson.sourceAvailability === 'available' && (
+                <span className="text-xs font-medium text-primary bg-primary-container px-2 py-0.5 rounded-full">
+                  Chuẩn SGK
+                </span>
+              )}
+            </div>
 
-        {hook && <h2 className="lesson-hook-headline">{hook}</h2>}
-        <MathContent className="lesson-lead-body" text={body} />
+            {hook && (
+              <p className="text-base font-bold text-primary leading-snug">
+                {hook}
+              </p>
+            )}
+            <MathContent className="text-sm leading-relaxed">{body}</MathContent>
 
-        {/* Ví dụ thực tế */}
-        {ragLesson.realWorldExample && (
-          <div className="lesson-realworld-card">
-            <span className="lesson-realworld-label">Ví dụ thực tế</span>
-            <MathContent className="lesson-realworld-text" text={ragLesson.realWorldExample} />
-          </div>
-        )}
-
-        {/* Thanh phản hồi tiết kiệm token: Hiểu / Không hiểu */}
-        <div className="lesson-understanding-bar">
-          <span className="lesson-understanding-prompt">
-            Em đã hình dung được ý chính mở đầu chưa?
-          </span>
-          <div className="lesson-understanding-actions">
-            <button
-              type="button"
-              className={`lesson-btn-understood ${understoodState === 'yes' ? 'is-active' : ''}`}
-              onClick={handleConfirmUnderstood}
-            >
-              {understoodState === 'yes' ? 'Đã hiểu (+5%)' : 'Hiểu rồi'}
-            </button>
-            <button
-              type="button"
-              className={`lesson-btn-need-help ${understoodState === 'no' ? 'is-active' : ''}`}
-              onClick={handleRequestAiHelp}
-            >
-              Chưa hiểu — Hỏi gia sư AI
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Bản chất cốt lõi + Tự kiểm tra */}
-      <section className="lesson-core-card">
-        <h3 className="lesson-section-kicker">2. Bản chất cốt lõi</h3>
-        <MathContent className="lesson-core-text" text={ragLesson.coreIdea || ''} />
-
-        {ragLesson.interactive?.prompt && (
-          <div className="lesson-interactive-prompt">
-            <span className="lesson-interactive-tag">Thử tự trả lời</span>
-            <MathContent className="lesson-interactive-text" text={ragLesson.interactive.prompt} />
-          </div>
-        )}
-      </section>
-
-      {/* 3. Lộ trình 3 bước khám phá */}
-      {steps.length > 0 && (
-        <section className="lesson-steps-grid" aria-label="Các bước tiếp cận">
-          {steps.map((step, idx) => (
-            <div key={idx} className="lesson-step-card">
-              <div className="lesson-step-header">
-                <span className="lesson-step-num">{idx + 1}</span>
-                <h4 className="lesson-step-title">{step.title}</h4>
+            {ragLesson.realWorldExample && (
+              <div className="mt-1 rounded-lg bg-surface-container border border-outline p-3 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-primary">Ví dụ thực tế</span>
+                <MathContent className="text-sm leading-relaxed">{ragLesson.realWorldExample}</MathContent>
               </div>
-              <MathContent className="lesson-step-text" text={step.text} />
+            )}
+          </div>
+
+          <div className="pt-2 border-t border-outline flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs opacity-75">Em đã nắm được ý mở đầu?</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setUnderstoodState('yes');
+                  if (typeof onUnderstood === 'function') onUnderstood();
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition ${
+                  understoodState === 'yes'
+                    ? 'bg-success text-white border-success'
+                    : 'bg-surface-container border-outline hover:opacity-90'
+                }`}
+              >
+                {understoodState === 'yes' ? 'Đã hiểu (+5%)' : 'Hiểu'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUnderstoodState('no');
+                  if (typeof onNeedHelp === 'function') {
+                    onNeedHelp(
+                      `Em chưa hiểu rõ phần mở đầu bài "${ragLesson.lessonTitle}". Hãy giải thích lại thật dễ hiểu từ ví dụ thực tế của bài này.`
+                    );
+                  }
+                }}
+                className="px-3 py-1 rounded-full text-xs font-semibold bg-primary text-white hover:opacity-90 transition"
+              >
+                Không hiểu
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-lg bg-subject-container/50 border border-outline p-5 flex flex-col gap-2">
+          <h3 className="text-sm font-semibold text-primary">2. Bản chất cốt lõi</h3>
+          <MathContent className="text-sm leading-relaxed">{ragLesson.coreIdea || ''}</MathContent>
+
+          {ragLesson.interactive?.prompt && (
+            <div className="mt-auto pt-2">
+              <div className="rounded-lg bg-surface-container border border-outline p-3 flex flex-col gap-1">
+                <span className="text-xs font-semibold text-primary">Thử tự trả lời</span>
+                <MathContent className="text-sm leading-relaxed">{ragLesson.interactive.prompt}</MathContent>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {steps.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {steps.map((step, idx) => (
+            <div
+              key={idx}
+              className="rounded-lg bg-surface-sidebar border border-outline p-4 flex flex-col gap-1.5"
+            >
+              <h4 className="text-xs font-semibold text-primary">
+                Bước {idx + 1}: {step.title}
+              </h4>
+              <MathContent className="text-sm leading-relaxed">{step.text}</MathContent>
             </div>
           ))}
-        </section>
+        </div>
       )}
 
-      {/* 4. Lưu ý dễ nhầm lẫn (ẩn/hiện gọn) */}
       {misconceptions.length > 0 && (
-        <section className="lesson-misconceptions-card">
+        <div className="rounded-lg bg-surface-container border border-outline px-4 py-3">
           <button
             type="button"
-            className="lesson-misconceptions-toggle"
             onClick={() => setShowMisconceptions((v) => !v)}
-            aria-expanded={showMisconceptions}
+            className="w-full flex items-center justify-between text-xs font-semibold text-primary"
           >
             <span>Lưu ý {misconceptions.length} lỗi sai dễ gặp</span>
             <span>{showMisconceptions ? 'Thu gọn' : 'Xem chi tiết'}</span>
           </button>
           {showMisconceptions && (
-            <ul className="lesson-misconceptions-list">
+            <ul className="mt-2 pl-4 list-disc flex flex-col gap-1 text-sm leading-relaxed">
               {misconceptions.map((item, idx) => (
                 <li key={idx}>
-                  <MathContent text={item} />
+                  <MathContent>{item}</MathContent>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </div>
       )}
 
-      {/* 5. Khung chờ tích hợp mô phỏng riêng từng bài/khối */}
       {sim && (
-        <div className="lesson-sim-meta">
-          <div className="lesson-sim-meta-head">
-            <span className="lesson-sim-title">{sim.title}</span>
-            <span className="lesson-sim-badge">
-              {sim.enabled ? 'Đang hoạt động' : 'Sắp tích hợp mô phỏng'}
-            </span>
-          </div>
-          {Array.isArray(sim.controls) && sim.controls.length > 0 && (
-            <div className="lesson-sim-controls">
-              {sim.controls.map((ctrl, idx) => (
-                <span key={idx} className="lesson-sim-control-chip">
-                  {ctrl}
-                </span>
-              ))}
-            </div>
-          )}
+        <div className="rounded-lg bg-surface-sidebar border border-outline px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-primary">{sim.title}</span>
+          <span className="text-xs opacity-75">
+            {sim.enabled ? 'Mô phỏng sẵn sàng' : 'Sắp tích hợp mô phỏng'}
+          </span>
         </div>
       )}
     </div>
