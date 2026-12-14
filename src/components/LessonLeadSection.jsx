@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import MathContent from './MathContent';
+import { MathContent } from './MathContent';
 
 /**
  * Tách phần Hook IN HOA ở đầu chuỗi `lead` (nếu có) để làm nổi bật.
