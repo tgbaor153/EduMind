@@ -32,33 +32,128 @@ function AnimatedHook({ text }) {
   );
 }
 
-function RealWorldMiniVisual({ subject }) {
-  if (subject === 'ly') {
+function InteractiveRealWorldCard({ ragLesson }) {
+  const [level, setLevel] = useState(50);
+  const [pulse, setPulse] = useState(false);
+  const simKey = ragLesson?.simulation?.simKey || 'none';
+  const subject = ragLesson?.subject || 'toan';
+
+  useEffect(() => {
+    setLevel(50);
+    setPulse(false);
+  }, [ragLesson?.id]);
+
+  const handlePointerMove = (e) => {
+    if (pulse) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = Math.max(5, Math.min(95, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+    setLevel(pct);
+  };
+
+  const getDynamicHint = () => {
+    if (subject === 'ly') {
+      if (simKey === 'circuit-ohm') return `Mức tải ${level}% · Dòng điện và công suất tỏa nhiệt tăng theo mức điều chỉnh.`;
+      if (simKey === 'thermo-gas') return `Nhiệt độ tương đối ${level}% · Các phân tử khí va chạm mạnh hơn làm áp suất tăng.`;
+      return `Mức biến thiên ${level}% · Quỹ đạo / dao động thay đổi trực tiếp theo tham số thực tế.`;
+    }
+    if (subject === 'hoa') {
+      if (simKey === 'ph-titration') {
+        const ph = (1 + (level / 100) * 13).toFixed(1);
+        return `pH ≈ ${ph} · ${ph < 6.5 ? 'Môi trường Acid (chua)' : ph > 7.5 ? 'Môi trường Base (kiềm)' : 'Trung tính cân bằng'}.`;
+      }
+      if (simKey === 'atom-orbitals') return `Mức năng lượng ${level}% · Electron lớp ngoài quyết định khả năng tạo liên kết.`;
+      return `Tốc độ / Nhiệt độ ${level}% · Tần suất va chạm hiệu quả giữa các phân tử thay đổi.`;
+    }
+    if (simKey === 'none') {
+      return `Góc nhìn phân tích ${level}% · Thử đối chiếu điều kiện đúng/sai hoặc không gian mẫu trong tình huống.`;
+    }
+    return `Tham số mô hình ${level}% · Đường biểu diễn thực tiễn dịch chuyển theo dữ liệu đầu vào.`;
+  };
+
+  const renderBackdropSvg = () => {
+    if (subject === 'ly') {
+      const wavePts = Array.from({ length: 24 }, (_, i) => {
+        const x = i * 18;
+        const amp = 10 + (level / 100) * 26;
+        const y = 65 + Math.sin(i * 0.45 + level * 0.08) * amp;
+        return `${x},${y.toFixed(1)}`;
+      }).join(' ');
+      return (
+        <svg viewBox="0 0 400 130" preserveAspectRatio="none" className="w-full h-full">
+          <polyline fill="none" stroke="currentColor" strokeWidth="3" strokeOpacity="0.16" points={wavePts} />
+          <circle cx={40 + level * 3.1} cy={65 - (level - 50) * 0.45} r="14" fill="currentColor" fillOpacity="0.12" />
+        </svg>
+      );
+    }
+
+    if (subject === 'hoa') {
+      const hueColor = level < 40 ? '#ef4444' : level > 65 ? '#3b82f6' : '#10b981';
+      return (
+        <svg viewBox="0 0 400 130" preserveAspectRatio="none" className="w-full h-full">
+          <circle cx={60 + level * 2.6} cy="65" r={22 + level * 0.25} fill={hueColor} fillOpacity="0.13" />
+          <circle cx={320 - level * 1.8} cy="45" r="18" fill={hueColor} fillOpacity="0.1" />
+          <circle cx={210} cy={95 - level * 0.4} r="12" fill={hueColor} fillOpacity="0.14" />
+        </svg>
+      );
+    }
+
+    const pts = Array.from({ length: 14 }, (_, i) => {
+      const x = i * 31;
+      const y = 105 - Math.pow(i / 13, 1.3) * (35 + level * 0.55);
+      return `${x},${y.toFixed(1)}`;
+    }).join(' ');
     return (
-      <svg viewBox="0 0 120 72" className="w-28 h-16 shrink-0 rounded-lg bg-surface border border-outline p-1">
-        <line x1="10" y1="54" x2="110" y2="54" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
-        <path d="M15,52 Q60,8 105,52" fill="none" stroke="#2563eb" strokeWidth="2.5" strokeDasharray="4 3" />
-        <circle cx="60" cy="30" r="6" fill="#f59e0b" />
-        <text x="60" y="66" textAnchor="middle" fill="currentColor" fontSize="8">Ứng dụng thực tế</text>
+      <svg viewBox="0 0 400 130" preserveAspectRatio="none" className="w-full h-full">
+        <polyline fill="none" stroke="currentColor" strokeWidth="3" strokeOpacity="0.15" points={pts} />
+        <circle cx={40 + level * 3.2} cy={100 - level * 0.65} r="16" fill="currentColor" fillOpacity="0.11" />
       </svg>
     );
-  }
-  if (subject === 'hoa') {
-    return (
-      <svg viewBox="0 0 120 72" className="w-28 h-16 shrink-0 rounded-lg bg-surface border border-outline p-1">
-        <rect x="28" y="14" width="24" height="40" rx="5" fill="#38bdf8" fillOpacity="0.3" stroke="#0284c7" strokeWidth="1.5" />
-        <rect x="68" y="14" width="24" height="40" rx="5" fill="#f59e0b" fillOpacity="0.3" stroke="#d97706" strokeWidth="1.5" />
-        <path d="M54 34 L66 34" stroke="currentColor" strokeWidth="2" />
-        <text x="60" y="66" textAnchor="middle" fill="currentColor" fontSize="8">Phản ứng đời sống</text>
-      </svg>
-    );
-  }
+  };
+
   return (
-    <svg viewBox="0 0 120 72" className="w-28 h-16 shrink-0 rounded-lg bg-surface border border-outline p-1">
-      <polyline points="14,52 38,38 62,44 86,20 106,14" fill="none" stroke="#2563eb" strokeWidth="2.5" />
-      <circle cx="86" cy="20" r="4" fill="#16a34a" />
-      <text x="60" y="66" textAnchor="middle" fill="currentColor" fontSize="8">Mô hình thực tiễn</text>
-    </svg>
+    <div
+      onMouseMove={handlePointerMove}
+      onClick={() => setPulse((p) => !p)}
+      className="relative overflow-hidden rounded-xl bg-subject-container/40 border-l-4 border-primary p-4 sm:p-5 flex flex-col gap-3 cursor-pointer transition hover:border-primary"
+      title="Rê chuột hoặc kéo thanh trượt để tương tác ví dụ thực tế"
+    >
+      {/* Nền đồ họa động tương tác phía sau */}
+      <div className="pointer-events-none absolute inset-0 text-primary">
+        {renderBackdropSvg()}
+      </div>
+
+      <div className="relative z-10 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wide text-primary">
+            Ví dụ thực tế minh họa · Tương tác trực tiếp
+          </span>
+          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface/80 border border-outline">
+            {pulse ? 'Đang khóa góc nhìn' : 'Rê chuột hoặc kéo thanh'}
+          </span>
+        </div>
+
+        <MathContent className="text-sm sm:text-base leading-relaxed">
+          {ragLesson.realWorldExample}
+        </MathContent>
+
+        <div className="mt-1 pt-2 border-t border-outline/60 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <input
+            type="range"
+            min="5"
+            max="95"
+            value={level}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => setLevel(Number(e.target.value))}
+            className="w-full sm:w-40 accent-primary"
+            aria-label="Điều chỉnh tham số ví dụ thực tế"
+          />
+          <span className="text-xs font-medium text-primary">
+            {getDynamicHint()}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -159,7 +254,6 @@ export default function LessonLeadSection({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* 1. TRÊN CÙNG: Khởi động tư duy + hiệu ứng nhảy chữ sinh động */}
       <section
         id="section-lead"
         ref={leadRef}
@@ -181,7 +275,6 @@ export default function LessonLeadSection({
         <MathContent className="text-base leading-relaxed">{body}</MathContent>
       </section>
 
-      {/* 2. Ở GIỮA: Trọng tâm bài học + Ví dụ thực tế minh họa sinh động */}
       <section
         id="section-core"
         ref={coreRef}
@@ -198,17 +291,7 @@ export default function LessonLeadSection({
         </div>
 
         {ragLesson.realWorldExample && (
-          <div className="rounded-xl bg-subject-container/40 border-l-4 border-primary p-4 sm:p-5 flex flex-col sm:flex-row items-start gap-4">
-            <RealWorldMiniVisual subject={ragLesson.subject} />
-            <div className="flex flex-col gap-1.5 min-w-0">
-              <span className="text-xs font-bold uppercase tracking-wide text-primary">
-                Ví dụ thực tế minh họa
-              </span>
-              <MathContent className="text-sm sm:text-base leading-relaxed">
-                {ragLesson.realWorldExample}
-              </MathContent>
-            </div>
-          </div>
+          <InteractiveRealWorldCard ragLesson={ragLesson} />
         )}
 
         {ragLesson.interactive?.prompt && (
@@ -245,7 +328,6 @@ export default function LessonLeadSection({
         )}
       </section>
 
-      {/* 3. DƯỚI CÙNG: Nút Hiểu / Chưa hiểu */}
       <div className="rounded-xl bg-surface-container border border-outline p-4 flex flex-wrap items-center justify-between gap-3">
         <span className="text-sm font-medium">Em đã hiểu rõ nội dung bài này chưa?</span>
         <div className="flex items-center gap-2">
