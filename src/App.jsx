@@ -50,14 +50,34 @@ function offlineSourceReply(sources, ragLesson) {
   ));
   return excerpts.join('\n\n');
 }
+function getLocalDateKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function computeDailyStreak(prevStreak = 1, lastDate = '') {
+  const today = getLocalDateKey(0);
+  const yesterday = getLocalDateKey(-1);
+  if (!lastDate) return { streak: 1, lastStudyDate: today };
+  if (lastDate === today) return { streak: Math.max(1, Number(prevStreak) || 1), lastStudyDate: today };
+  if (lastDate === yesterday) return { streak: (Number(prevStreak) || 1) + 1, lastStudyDate: today };
+  return { streak: 1, lastStudyDate: today };
+}
+
 function readSavedState() {
+  const today = getLocalDateKey(0);
   const defaults = {
     grade: '10',
     subject: 'toan',
     activeChapterIndex: 0,
     activeLessonIndex: 0,
     darkMode: false,
-    streak: 5,
+    streak: 1,
+    lastStudyDate: today,
     flashcards: clone(DEFAULT_FLASHCARDS),
     errorLog: clone(DEFAULT_ERROR_LOG),
     masteryMap: {},
@@ -65,9 +85,11 @@ function readSavedState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!saved || typeof saved !== 'object') return defaults;
+    const nextStreak = computeDailyStreak(saved.streak, saved.lastStudyDate);
     return {
       ...defaults,
       ...saved,
+      ...nextStreak,
       grade: ['10', '11', '12'].includes(String(saved.grade)) ? String(saved.grade) : '10',
       subject: SUBJECT_META[saved.subject] ? saved.subject : 'toan',
       flashcards: Array.isArray(saved.flashcards) && saved.flashcards.length ? saved.flashcards : defaults.flashcards,
