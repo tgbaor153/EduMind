@@ -87,43 +87,6 @@ export function LessonView({ grade, subject, chapters, activeChapterIndex, activ
       <article className="rounded-xl bg-surface border border-outline p-5 sm:p-8 flex flex-col gap-6 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-subject-container text-on-subject-container px-3 py-1 font-label text-label-sm">{meta.short} {grade} · KNTT</span><span className={`rounded-full px-3 py-1 font-label text-label-sm ${currentMastery>=75?'bg-success-container text-on-success-container':currentMastery>0?'bg-primary-container text-on-primary-container':'bg-surface-container text-on-surface-muted'}`}>{currentMastery>=75?`Làm chủ (${currentMastery}%)`:currentMastery>0?`Đang luyện (${currentMastery}%)`:'Mới khám phá'}</span></div>
         <div className="flex flex-wrap items-start justify-between gap-3"><h1 className="font-headline text-headline-lg text-on-surface text-balance max-w-3xl">{currentLesson}</h1><button type="button" onClick={onOpenExercises} className="inline-flex items-center gap-1.5 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-sm"><Icon>edit_note</Icon> Luyện tập 3 bước</button></div>
-     {ragStatus !== 'loading' && (
-  <details className={`rag-source-panel ${ragSources.length ? 'has-sources' : 'no-sources'} rounded-lg border p-4 sm:p-5`}>
-    <summary className="cursor-pointer flex flex-wrap items-center justify-between gap-2 font-title text-title-md">
-      <span className="flex items-center gap-2">
-        <Icon className="text-xl">{ragSources.length ? 'library_books' : 'menu_book'}</Icon>
-        Nguồn học liệu SGK đối chiếu
-      </span>
-      {ragSources.length > 0 && (
-        <span className="rag-source-verified font-label text-label-sm">
-          <Icon className="text-base">verified</Icon> Đã xác minh · {ragSources.length} đoạn
-        </span>
-      )}
-    </summary>
-    <div className="mt-3">
-      {ragSources.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          {ragSources.slice(0, 2).map((source) => (
-            <article className="rag-source-excerpt rounded-md border p-3 sm:p-4" key={source.chunkId}>
-              <p className="font-label text-label-sm text-on-surface-muted mb-2">
-                {citationForSource(source)}{source.sectionTitle ? ` · ${source.sectionTitle}` : ''}
-              </p>
-              <MathContent className="rag-source-text font-body text-body-sm text-on-surface leading-relaxed">
-                {source.text.trim()}
-              </MathContent>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="font-body text-body-sm text-on-surface-muted">
-          {ragStatus === 'unavailable'
-            ? 'Kho nguồn SGK chưa sẵn sàng. Bài học và mô phỏng vẫn dùng bình thường.'
-            : 'Chưa có trích đoạn SGK đã kiểm chứng cho bài này.'}
-        </p>
-      )}
-    </div>
-  </details>
-)}
         <div className="rounded-lg border border-outline overflow-hidden"><div className="grid grid-cols-3 bg-surface-container">{['1. Gợi mở tư duy','2. Bản chất cốt lõi','3. Mô phỏng trực quan'].map((step,index)=><div key={step} className={`p-2.5 sm:p-3 text-center font-label text-[10px] sm:text-label-sm ${index===0?'text-primary':''}`}>{step}</div>)}</div></div>
         <LessonLeadSection
             ragLesson={ragLesson}
