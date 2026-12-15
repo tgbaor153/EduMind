@@ -30,15 +30,46 @@ export default function LessonLeadSection({
 
   if (!ragLesson) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-lg bg-surface-sidebar border border-outline p-5 flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
+        <section className="rounded-lg bg-surface-sidebar border border-outline p-5 sm:p-6 flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-primary">1. Gợi mở tư duy</h3>
-          <MathContent className="text-sm leading-relaxed">{fallbackContent?.socratic || ''}</MathContent>
+          <MathContent className="text-base leading-relaxed">{fallbackContent?.socratic || ''}</MathContent>
         </section>
+
         <section className="rounded-lg bg-subject-container/50 border border-outline p-5 flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-primary">2. Bản chất cốt lõi</h3>
           <MathContent className="text-sm leading-relaxed">{fallbackContent?.core || ''}</MathContent>
         </section>
+
+        <div className="rounded-lg bg-surface-container border border-outline p-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm font-medium">Em đã nắm được nội dung bài này chưa?</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setUnderstoodState('yes');
+                if (typeof onUnderstood === 'function') onUnderstood();
+              }}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition ${
+                understoodState === 'yes'
+                  ? 'bg-success text-white border-success'
+                  : 'bg-surface border-outline hover:opacity-90'
+              }`}
+            >
+              {understoodState === 'yes' ? 'Đã hiểu (+5%)' : 'Hiểu'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setUnderstoodState('no');
+                if (typeof onNeedHelp === 'function') onNeedHelp();
+              }}
+              className="px-4 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:opacity-90 transition"
+            >
+              Chưa hiểu
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -50,70 +81,29 @@ export default function LessonLeadSection({
 
   return (
     <div className="flex flex-col gap-4">
+      <section className="rounded-lg bg-surface-sidebar border-2 border-primary/40 p-5 sm:p-6 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-primary">
+            1. Gợi mở tư duy
+          </span>
+          {ragLesson.sourceAvailability === 'available' && (
+            <span className="text-xs font-medium text-primary bg-primary-container px-2.5 py-0.5 rounded-full">
+              Chuẩn SGK
+            </span>
+          )}
+        </div>
+
+        {hook && (
+          <h2 className="text-lg sm:text-xl font-bold text-primary leading-snug">
+            {hook}
+          </h2>
+        )}
+        <MathContent className="text-sm sm:text-base leading-relaxed">{body}</MathContent>
+      </section>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-lg bg-surface-sidebar border border-outline p-5 flex flex-col justify-between gap-3">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-primary">1. Gợi mở tư duy</h3>
-              {ragLesson.sourceAvailability === 'available' && (
-                <span className="text-xs font-medium text-primary bg-primary-container px-2 py-0.5 rounded-full">
-                  Chuẩn SGK
-                </span>
-              )}
-            </div>
-
-            {hook && (
-              <p className="text-base font-bold text-primary leading-snug">
-                {hook}
-              </p>
-            )}
-            <MathContent className="text-sm leading-relaxed">{body}</MathContent>
-
-            {ragLesson.realWorldExample && (
-              <div className="mt-1 rounded-lg bg-surface-container border border-outline p-3 flex flex-col gap-1">
-                <span className="text-xs font-semibold text-primary">Ví dụ thực tế</span>
-                <MathContent className="text-sm leading-relaxed">{ragLesson.realWorldExample}</MathContent>
-              </div>
-            )}
-          </div>
-
-          <div className="pt-2 border-t border-outline flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs opacity-75">Em đã nắm được ý mở đầu?</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setUnderstoodState('yes');
-                  if (typeof onUnderstood === 'function') onUnderstood();
-                }}
-                className={`px-3 py-1 rounded-full text-xs font-semibold border transition ${
-                  understoodState === 'yes'
-                    ? 'bg-success text-white border-success'
-                    : 'bg-surface-container border-outline hover:opacity-90'
-                }`}
-              >
-                {understoodState === 'yes' ? 'Đã hiểu (+5%)' : 'Hiểu'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setUnderstoodState('no');
-                  if (typeof onNeedHelp === 'function') {
-                    onNeedHelp(
-                      `Em chưa hiểu rõ phần mở đầu bài "${ragLesson.lessonTitle}". Hãy giải thích lại thật dễ hiểu từ ví dụ thực tế của bài này.`
-                    );
-                  }
-                }}
-                className="px-3 py-1 rounded-full text-xs font-semibold bg-primary text-white hover:opacity-90 transition"
-              >
-                Không hiểu
-              </button>
-            </div>
-          </div>
-        </section>
-
         <section className="rounded-lg bg-subject-container/50 border border-outline p-5 flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-primary">2. Bản chất cốt lõi</h3>
+          <h3 className="text-sm font-semibold text-primary">2. Nội dung chính · Bản chất cốt lõi</h3>
           <MathContent className="text-sm leading-relaxed">{ragLesson.coreIdea || ''}</MathContent>
 
           {ragLesson.interactive?.prompt && (
@@ -124,6 +114,13 @@ export default function LessonLeadSection({
               </div>
             </div>
           )}
+        </section>
+
+        <section className="rounded-lg bg-surface-container border border-outline p-5 flex flex-col gap-2">
+          <h3 className="text-sm font-semibold text-primary">Ví dụ thực tế</h3>
+          <MathContent className="text-sm leading-relaxed">
+            {ragLesson.realWorldExample || ''}
+          </MathContent>
         </section>
       </div>
 
@@ -173,6 +170,36 @@ export default function LessonLeadSection({
           </span>
         </div>
       )}
+
+      <div className="rounded-lg bg-surface-container border border-outline p-4 flex flex-wrap items-center justify-between gap-3">
+        <span className="text-sm font-medium">Em đã hiểu rõ nội dung bài này chưa?</span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setUnderstoodState('yes');
+              if (typeof onUnderstood === 'function') onUnderstood();
+            }}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition ${
+              understoodState === 'yes'
+                ? 'bg-success text-white border-success'
+                : 'bg-surface border-outline hover:opacity-90'
+            }`}
+          >
+            {understoodState === 'yes' ? 'Đã hiểu (+5%)' : 'Hiểu'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setUnderstoodState('no');
+              if (typeof onNeedHelp === 'function') onNeedHelp();
+            }}
+            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:opacity-90 transition"
+          >
+            Chưa hiểu
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
