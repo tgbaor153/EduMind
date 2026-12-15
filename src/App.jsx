@@ -163,30 +163,23 @@ export default function App() {
   const currentMastery = masteryMap[lessonKey] || 0;
   const ragLesson = useMemo(() => resolveRagLesson(ragIndex.lessons, {
     subject: subjectKey,
-    grade: gradeKey,
-    chapter: activeChapter,
-    lesson: { title: currentLesson, index: activeLessonIndex },
-    appLessonKey: lessonKey,
-  }), [ragIndex.lessons, subjectKey, gradeKey, activeChapter, currentLesson, activeLessonIndex, lessonKey]);
-  const lessonVerifiedSources = useMemo(
-    () => verifiedSourcesForLesson(ragLesson, ragIndex.chunks),
-    [ragLesson, ragIndex.chunks],
-  );
-
-  useEffect(() => {
-    let active = true;
-    loadRagIndex().then((index) => {
-      if (active) setRagIndex(index);
-    });
-    return () => { active = false; };
-  }, []);
-
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch { /* Ignore storage quota errors. */ }
-  }, [saved]);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
+    function playPomodoroBell() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.8);
+  } catch { /* Ignore audio block */ }
+}
   }, [darkMode]);
 
   useEffect(() => {
