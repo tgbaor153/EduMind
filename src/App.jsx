@@ -306,11 +306,11 @@ export default function App() {
         const answer = data?.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('\n').trim();
         if (answer) return answer;
       } catch (error) {
-        if (retrievedSources.length) return `${offlineSourceReply(retrievedSources)}\n\n_(Không kết nối được Gemini API; nội dung nguồn vẫn được giữ để em đối chiếu.)_`;
-        return `${getOfflineTutorReply(prompt, mode, subjectKey, gradeKey, latestError)}\n\n_(Không kết nối được Gemini API; đã chuyển sang chế độ Offline Smart Tutor.)_`;
-      }
+      if (retrievedSources.length) return offlineSourceReply(retrievedSources, ragLesson);
+      return getOfflineTutorReply(prompt, mode, subjectKey, gradeKey, latestError);
     }
-    if (retrievedSources.length) return offlineSourceReply(retrievedSources);
+  }
+  if (retrievedSources.length) return offlineSourceReply(retrievedSources, ragLesson);
     return getOfflineTutorReply(prompt, mode, subjectKey, gradeKey, latestError);
   }, [aiApiKey, subjectKey, gradeKey, currentLesson, latestError, ragLesson, ragIndex.chunks]);
 
