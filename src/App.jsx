@@ -35,13 +35,21 @@ const tutorGuidanceFor = (subject, hasVerifiedSources) => {
   ].map((rule) => `- ${rule}`).join('\n');
 };
 
-function offlineSourceReply(sources) {
-  const excerpts = sources.slice(0, 2).map((source, index) => (
-    `**Trích đoạn ${index + 1}**\n${source.text.trim()}\n\n*Nguồn: ${citationForSource(source)}*`
+function offlineSourceReply(sources, ragLesson) {
+  if (ragLesson) {
+    const stepsText = (ragLesson.steps || [])
+      .map((s, i) => `- **Bước ${i + 1} (${s.title}):** ${s.text}`)
+      .join('\n');
+    const noteText = ragLesson.misconceptions?.length
+      ? `\n\n**Lưu ý tránh nhầm:** ${ragLesson.misconceptions[0]}`
+      : '';
+    return `**${ragLesson.lessonTitle}**\n${ragLesson.coreIdea}\n\n**Ví dụ thực tế:** ${ragLesson.realWorldExample}\n\n${stepsText}${noteText}`;
+  }
+  const excerpts = sources.slice(0, 1).map((source) => (
+    `${source.text.trim()}\n\n*Nguồn: ${citationForSource(source)}*`
   ));
-  return `Mình tìm thấy nội dung liên quan trong nguồn SGK đã kiểm chứng. Chế độ AI chưa kết nối nên mình chưa diễn giải thêm ngoài phần trích đoạn này.\n\n${excerpts.join('\n\n')}`;
+  return excerpts.join('\n\n');
 }
-
 function readSavedState() {
   const defaults = {
     grade: '10',
