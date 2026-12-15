@@ -68,6 +68,25 @@ function computeDailyStreak(prevStreak = 1, lastDate = '') {
   return { streak: 1, lastStudyDate: today };
 }
 
+function playPomodoroBell() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(880, context.currentTime);
+    gain.gain.setValueAtTime(0.12, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.8);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.8);
+    oscillator.onended = () => context.close();
+  } catch { /* Ignore audio playback restrictions. */ }
+}
+
 function readSavedState() {
   const today = getLocalDateKey(0);
   const defaults = {
@@ -163,23 +182,30 @@ export default function App() {
   const currentMastery = masteryMap[lessonKey] || 0;
   const ragLesson = useMemo(() => resolveRagLesson(ragIndex.lessons, {
     subject: subjectKey,
-    function playPomodoroBell() {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    gain.gain.setValueAtTime(0.12, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.8);
-  } catch { /* Ignore audio block */ }
-}
+    grade: gradeKey,
+    chapter: activeChapter,
+    lesson: { title: currentLesson, index: activeLessonIndex },
+    appLessonKey: lessonKey,
+  }), [ragIndex.lessons, subjectKey, gradeKey, activeChapter, currentLesson, activeLessonIndex, lessonKey]);
+  const lessonVerifiedSources = useMemo(
+    () => verifiedSourcesForLesson(ragLesson, ragIndex.chunks),
+    [ragLesson, ragIndex.chunks],
+  );
+
+  useEffect(() => {
+    let active = true;
+    loadRagIndex().then((index) => {
+      if (active) setRagIndex(index);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch { /* Ignore storage quota errors. */ }
+  }, [saved]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
 
   useEffect(() => {
@@ -194,6 +220,7 @@ export default function App() {
     if (!pomoRunning || pomoSeconds !== 0) return;
     setPomoRunning(false);
     setReminderOpen(true);
+    playPomodoroBell();
     if (pomoPhase === 'study') {
       setPomoPhase('break');
       setPomoSeconds(pomoBreakMinutes * 60);
