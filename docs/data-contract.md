@@ -75,9 +75,11 @@ teaching sequence for Math, Physics, and Chemistry.
    to the active lesson; without them, the app reports that source coverage is
    unavailable.
 
-The cloned repository does not include its ignored source corpus or published
-lesson data. Treat OCR output as a draft until each linked chunk and printed
-page number has been checked against the scan.
+The published corpus currently includes 242 ready lesson packages and 1,876
+linked OCR chunks. Structural checks confirm package references and metadata
+consistency, but the source scans are not included in this checkout. Treat the
+publisher's `verified` flag as a review claim until each chunk, formula, and
+printed page number is independently checked against its source scan.
 
 This is a small static curriculum retrieval setup: the selected lesson narrows
 the search to its source chunks, so the app does not need to download/index the

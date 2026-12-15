@@ -8,7 +8,7 @@ EduMind keeps its current React app, lesson state, simulations, and Gemini chat 
 - `public/data/ocr-chunks.jsonl`: one OCR chunk per line. Only chunks manually checked against the book should be published here.
 - `src/data/books.json`: curriculum book metadata copied from the upstream EduMind repository.
 
-The repository currently ships an empty lesson package and no OCR chunk records. That is intentional: the cloned repository did not include its ignored `public/data/` corpus, so no source text or page references are fabricated. The lesson screen reports that verified sources are not available until real records are published.
+The current published corpus contains 242 lesson packages marked `ready` and 1,876 OCR chunks marked `verified`. A structural audit confirmed that all package chunk references resolve, chunk IDs are unique, text is non-empty, and the linked subject, grade, book, chapter, and lesson metadata agree. This validates the data wiring and metadata only: the source PDFs/scans were not included in this checkout, so OCR wording, formulas, diagrams, and printed-page labels have not been independently checked against the books. Treat `verified` as the publisher's review status, not as an independent audit by this project.
 
 ## Lesson package
 
@@ -26,7 +26,7 @@ The repository currently ships an empty lesson package and no OCR chunk records.
 }
 ```
 
-Optional `appLessonKey` can bind a package directly to the existing app identity, for example `toan-10-0-0`. Otherwise EduMind matches subject, grade, chapter, and lesson title conservatively; ambiguous matches are rejected.
+Optional `appLessonKey` can bind a package directly to the existing app identity, for example `toan-10-0-0`. Otherwise EduMind matches subject, grade, chapter, and lesson title conservatively; when the app lesson title has a `Bài N` number, a unique matching package lesson number may resolve shortened title variants only when title and chapter similarity pass minimum thresholds. Ambiguous matches are rejected.
 
 ## OCR chunk
 

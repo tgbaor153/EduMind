@@ -415,7 +415,11 @@ export default function App() {
   currentLesson, lessonContent, currentMastery, masteryMap, simPreset,
   ragStatus: ragIndex.status, ragSources: lessonVerifiedSources,
   ragLesson,
-  onNeedHelp: () => openAiWithPrompt(`Em chưa hiểu rõ bài "${currentLesson}". Hãy giải thích lại thật dễ hiểu từ ví dụ thực tế.`),
+  onNeedHelp: (prompt) => openAiWithPrompt(prompt || `Em chưa hiểu rõ bài "${currentLesson}". Hãy giải thích lại thật dễ hiểu từ ví dụ thực tế.`, 'socratic'),
+  onBackHome: () => changeView('home'), onChooseLesson: chooseLesson,
+  onOpenExercises: () => openExercises('quiz'), onOpenAi: () => setAiOpen(true),
+  onBumpMastery: (delta) => bumpMastery(delta),
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">

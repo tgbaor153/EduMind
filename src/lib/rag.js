@@ -88,6 +88,19 @@ export function resolveRagLesson(lessons, { subject, grade, chapter, lesson, app
 
   const currentTitle = lesson?.title || '';
   const currentChapter = chapter?.title || '';
+  const lessonNumber = currentTitle.match(/^\s*bài\s*(\d+)/i)?.[1];
+  if (lessonNumber) {
+    const numberedCandidates = candidates.filter((item) => {
+      const packageNumber = String(item.id || item.lessonId || '').match(/(?:bai|lesson)[-_]?0*(\d+)/i)?.[1];
+      return packageNumber && Number(packageNumber) === Number(lessonNumber);
+    });
+    if (numberedCandidates.length === 1) {
+      const numbered = numberedCandidates[0];
+      if (tokenCoverage(currentTitle, numbered.lessonTitle) >= 0.5
+        && tokenJaccard(currentChapter, numbered.chapterTitle) >= 0.25) return numbered;
+    }
+  }
+
   const exact = candidates.filter((item) => normalize(item.lessonTitle) === normalize(currentTitle));
   if (exact.length === 1) return exact[0];
 
