@@ -58,6 +58,61 @@ function offlineSourceReply(sources, ragLesson) {
   return `Mình tìm thấy nội dung liên quan trong nguồn SGK đã kiểm chứng.\n\n${excerpts.join('\n\n')}${offlineNote}`;
 }
 
+function getLocalDateKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function normalizeLoadedStreak(prevStreak = 0, lastDate = '') {
+  const today = getLocalDateKey(0);
+  const yesterday = getLocalDateKey(-1);
+  const count = Math.max(0, Number(prevStreak) || 0);
+  if (!lastDate || count === 0) return { streak: 0, lastStudyDate: '' };
+  if (lastDate === today || lastDate === yesterday) return { streak: count, lastStudyDate: lastDate };
+  return { streak: 0, lastStudyDate: '' };
+}
+
+function applyStudyActivity(current) {
+  const today = getLocalDateKey(0);
+  const yesterday = getLocalDateKey(-1);
+  const prevCount = Math.max(0, Number(current.streak) || 0);
+  if (current.lastStudyDate === today) {
+    return { streak: Math.max(1, prevCount), lastStudyDate: today };
+  }
+  if (current.lastStudyDate === yesterday && prevCount > 0) {
+    return { streak: prevCount + 1, lastStudyDate: today };
+  }
+  return { streak: 1, lastStudyDate: today };
+}
+
+function playPomodoroBell() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const now = context.currentTime;
+    [880, 1046.5].forEach((freq, idx) => {
+      const start = now + idx * 0.22;
+      const osc = context.createOscillator();
+      const gain = context.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.65);
+      osc.connect(gain);
+      gain.connect(context.destination);
+      osc.start(start);
+      osc.stop(start + 0.66);
+      if (idx === 1) osc.onended = () => context.close();
+    });
+  } catch { /* Ignore audio playback restrictions. */ }
+}
+
 function readSavedState() {
   const defaults = {
     grade: '10',
@@ -65,7 +120,8 @@ function readSavedState() {
     activeChapterIndex: 0,
     activeLessonIndex: 0,
     darkMode: false,
-    streak: 5,
+    streak: 0,
+    lastStudyDate: '',
     flashcards: clone(DEFAULT_FLASHCARDS),
     errorLog: clone(DEFAULT_ERROR_LOG),
     masteryMap: {},
@@ -73,12 +129,13 @@ function readSavedState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!saved || typeof saved !== 'object') return defaults;
+    const nextStreak = normalizeLoadedStreak(saved.streak, saved.lastStudyDate);
     return {
       ...defaults,
       ...saved,
+      ...nextStreak,
       grade: ['10', '11', '12'].includes(String(saved.grade)) ? String(saved.grade) : '10',
       subject: SUBJECT_META[saved.subject] ? saved.subject : 'toan',
-      streak: Number.isFinite(Number(saved.streak)) && Number(saved.streak) > 0 ? Number(saved.streak) : defaults.streak,
       flashcards: Array.isArray(saved.flashcards) && saved.flashcards.length ? saved.flashcards : defaults.flashcards,
       errorLog: Array.isArray(saved.errorLog) ? saved.errorLog : defaults.errorLog,
       masteryMap: saved.masteryMap && typeof saved.masteryMap === 'object' ? saved.masteryMap : {},
@@ -188,7 +245,9 @@ export default function App() {
     if (!pomoRunning || pomoSeconds !== 0) return;
     setPomoRunning(false);
     setReminderOpen(true);
+    playPomodoroBell();
     if (pomoPhase === 'study') {
+      setSaved((current) => ({ ...current, ...applyStudyActivity(current) }));
       setPomoPhase('break');
       setPomoSeconds(pomoBreakMinutes * 60);
     } else {
@@ -224,6 +283,7 @@ export default function App() {
   const bumpMastery = useCallback((delta, key = lessonKey) => {
     setSaved((current) => ({
       ...current,
+      ...(delta > 0 ? applyStudyActivity(current) : {}),
       masteryMap: {
         ...current.masteryMap,
         [key]: Math.max(0, Math.min(100, (current.masteryMap[key] || 0) + delta)),
