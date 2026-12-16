@@ -69,7 +69,7 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
             </section>
             <section>
               <h3 className="mb-2 font-label text-label-sm text-on-surface-muted">Môn học</h3>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2">
                 {selectableSubjects.map(([key, meta]) => <button key={key} type="button" aria-pressed={subject === key} onClick={() => onChooseSubject(key)} className={`ed-selector-option is-subject min-h-10 rounded-xl border px-3 font-label text-label-sm transition-colors ${subject === key ? 'border-subject bg-subject text-on-subject shadow-sm' : 'border-outline bg-surface-container text-on-surface hover:border-subject'}`}><span>{meta.name}</span>{subject === key && icon('check_circle', 'text-lg')}</button>)}
               </div>
             </section>
