@@ -110,7 +110,7 @@ export function Sidebar({ view, grade, subject, dueCount, errorCount, pomoSecond
         <div className="flex items-center justify-between"><span className="font-label text-label-sm text-on-surface-muted">Pomodoro</span><span className="text-[10px] text-on-surface-muted">{pomoPhase==='study'?`Phiên học · ${pomoMinutes}/${pomoBreakMinutes}`:`Giải lao · ${pomoBreakMinutes} phút`}</span></div>
         <div className="font-mono text-2xl font-semibold text-primary text-center tabular-nums">{timeLabel}</div>
         <div className="grid grid-cols-3 gap-1.5">
-          {[{study:10,rest:5,label:'10/5'},{study:25,rest:5,label:'25/5'},{study:45,rest:10,label:'45/10'}].map((preset)=><button key={preset.label} type="button" onClick={()=>onSetPomodoroPreset?.(preset.study,preset.rest)} className={`rounded-md border px-2 py-1.5 font-label text-[10px] ${pomoMinutes===preset.study&&pomoBreakMinutes===preset.rest?'border-primary bg-primary-container text-on-primary-container':'border-outline bg-surface-container text-on-surface-muted hover:border-primary'}`}>{preset.label}</button>)}
+          {[{study:10,rest:5,label:'10/5'},{study:25,rest:5,label:'25/5'},{study:45,rest:10,label:'45/10'}].map((preset)=>{const selected=pomoMinutes===preset.study&&pomoBreakMinutes===preset.rest;return <button key={preset.label} type="button" aria-pressed={selected} onClick={()=>onSetPomodoroPreset?.(preset.study,preset.rest)} className={`ed-pomodoro-preset rounded-md border px-2 py-1.5 font-label text-[10px] ${selected?'border-primary bg-primary-container text-on-primary-container':'border-outline bg-surface-container text-on-surface-muted hover:border-primary'}`}>{preset.label}</button>;})}
         </div>
         <button type="button" onClick={onTogglePomodoro} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container border border-outline px-3 py-2 font-label text-label-sm hover:border-primary">{icon(pomoRunning?'pause':'play_arrow')} {pomoRunning?'Tạm dừng':'Bắt đầu phiên học'}</button>
       </div>
@@ -126,7 +126,7 @@ export function MobileNav({ view, dueCount, errorCount, onNavigate, onOpenAi }) 
     { id:'error-log', label:'Lỗi sai', icon:'warning', badge:errorCount },
   ];
   return <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md border-t border-outline grid grid-cols-5 h-16" aria-label="Điều hướng di động">
-    {items.map((item)=><button key={item.id} type="button" onClick={()=>onNavigate(item.id)} className={`relative flex flex-col items-center justify-center gap-0.5 font-label text-[10px] ${view===item.id?'text-primary font-semibold':'text-on-surface-muted'}`}>
+    {items.map((item)=><button key={item.id} type="button" aria-current={view===item.id?'page':undefined} onClick={()=>onNavigate(item.id)} className={`ed-mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 font-label text-[10px] ${view===item.id?'text-primary font-semibold':'text-on-surface-muted'}`}>
       {icon(item.icon,'text-xl')}<span>{item.label}</span>{item.badge>0&&<span className="absolute top-1.5 right-3 rounded-full bg-error text-on-error px-1.5 text-[9px]">{item.badge}</span>}
     </button>)}
     <button type="button" onClick={onOpenAi} className="flex flex-col items-center justify-center gap-0.5 text-primary font-label text-[10px]">{icon('auto_awesome','text-xl')}<span>Gia sư AI</span></button>
