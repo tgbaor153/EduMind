@@ -106,6 +106,11 @@ button:disabled { cursor: not-allowed; }
 /* Header */
 .ed-header { background: rgb(var(--c-surface) / .98) !important; backdrop-filter: none; border-color: rgb(var(--c-outline)); box-shadow: 0 1px 0 rgba(148,163,184,.08); }
 .ed-selector-popover { z-index:60; isolation:isolate; opacity:1 !important; background-color:rgb(var(--c-surface)) !important; border-color:rgb(var(--c-outline-strong)) !important; backdrop-filter:none !important; box-shadow:0 18px 42px rgba(15,23,42,.2) !important; }
+.ed-selector-trigger[aria-expanded="true"] { border-color:rgb(var(--c-primary)) !important; background-color:rgb(var(--c-primary-container)) !important; color:rgb(var(--c-on-primary-container)) !important; box-shadow:0 0 0 3px rgb(var(--c-primary) / .18); }
+.ed-selector-option { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ed-selector-option[aria-pressed="true"] { border-color:rgb(var(--c-primary)) !important; background:linear-gradient(135deg,#c84e37,#e17756) !important; color:#fff !important; font-weight:700 !important; box-shadow:0 4px 12px rgba(200,78,55,.24),0 0 0 2px rgba(200,78,55,.15) !important; }
+.ed-selector-option.is-subject[aria-pressed="true"] { border-color:#059669 !important; background:linear-gradient(135deg,#059669,#34d399) !important; color:#052e26 !important; box-shadow:0 4px 12px rgba(16,185,129,.25),0 0 0 2px rgba(16,185,129,.16) !important; }
+html.dark .ed-selector-option[aria-pressed="true"] { border-color:#6366f1 !important; background:linear-gradient(135deg,#4f46e5,#7c6cf0) !important; color:#fff !important; box-shadow:0 4px 14px rgba(99,102,241,.32),0 0 0 2px rgba(129,140,248,.22) !important; }
 .ed-header > div { max-width: 1560px; min-height: 76px; }
 .ed-brand-mark { width: 42px !important; height: 42px !important; border-radius: 14px !important; background: linear-gradient(145deg,#5b5ce6,#8067ef) !important; box-shadow: 0 8px 20px rgba(91,92,230,.24) !important; }
 .brand-subtitle { margin-top: 3px; color: rgb(var(--c-on-surface-muted)); font: 500 12px/1.3 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; white-space: nowrap; }

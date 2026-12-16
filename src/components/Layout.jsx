@@ -46,7 +46,7 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
           <button
             type="button"
             onClick={() => setSelectorOpen((open) => !open)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-outline bg-surface-container px-2.5 sm:px-3 font-label text-label-sm text-on-surface hover:border-primary hover:bg-primary-container transition-colors"
+            className="ed-selector-trigger inline-flex min-h-10 items-center gap-1.5 rounded-full border border-outline bg-surface-container px-2.5 sm:px-3 font-label text-label-sm text-on-surface hover:border-primary hover:bg-primary-container transition-colors"
             aria-label={`Chọn lớp và môn học. Hiện tại: lớp ${grade}, ${selectedSubject.name}`}
             aria-expanded={selectorOpen}
             aria-controls="ed-selector-menu"
@@ -64,13 +64,13 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
             <section className="mb-4">
               <h3 className="mb-2 font-label text-label-sm text-on-surface-muted">Khối lớp</h3>
               <div className="grid grid-cols-3 gap-2">
-                {['10', '11', '12'].map((item) => <button key={item} type="button" aria-pressed={grade === item} onClick={() => onChooseGrade(item)} className={`min-h-10 rounded-xl border px-2 font-label text-label-sm transition-colors ${grade === item ? 'border-primary bg-primary text-on-primary shadow-sm' : 'border-outline bg-surface-container text-on-surface hover:border-primary'}`}>Lớp {item}</button>)}
+                {['10', '11', '12'].map((item) => <button key={item} type="button" aria-pressed={grade === item} onClick={() => onChooseGrade(item)} className={`ed-selector-option min-h-10 rounded-xl border px-2 font-label text-label-sm transition-colors ${grade === item ? 'border-primary bg-primary text-on-primary shadow-sm' : 'border-outline bg-surface-container text-on-surface hover:border-primary'}`}><span>Lớp {item}</span>{grade === item && icon('check_circle', 'text-lg')}</button>)}
               </div>
             </section>
             <section>
               <h3 className="mb-2 font-label text-label-sm text-on-surface-muted">Môn học</h3>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {selectableSubjects.map(([key, meta]) => <button key={key} type="button" aria-pressed={subject === key} onClick={() => onChooseSubject(key)} className={`min-h-10 rounded-xl border px-3 font-label text-label-sm transition-colors ${subject === key ? 'border-subject bg-subject text-on-subject shadow-sm' : 'border-outline bg-surface-container text-on-surface hover:border-subject'}`}>{meta.name}</button>)}
+                {selectableSubjects.map(([key, meta]) => <button key={key} type="button" aria-pressed={subject === key} onClick={() => onChooseSubject(key)} className={`ed-selector-option is-subject min-h-10 rounded-xl border px-3 font-label text-label-sm transition-colors ${subject === key ? 'border-subject bg-subject text-on-subject shadow-sm' : 'border-outline bg-surface-container text-on-surface hover:border-subject'}`}><span>{meta.name}</span>{subject === key && icon('check_circle', 'text-lg')}</button>)}
               </div>
             </section>
             <button type="button" onClick={() => setSelectorOpen(false)} className="mt-4 w-full rounded-xl bg-primary-container px-4 py-2.5 font-label text-label-sm text-on-primary-container">Xong</button>
