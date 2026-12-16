@@ -172,7 +172,43 @@ function getOfflineTutorReply(prompt, mode, subject, grade, latestError) {
   }
   return `**Gia sư EduMind · ${topic.short} ${grade || '11'}**\n${socratic[subject || 'toan']}\n\nEm hãy thử trả lời câu hỏi gợi mở này. Mình sẽ dựa vào câu trả lời để hướng dẫn tiếp từng bước.`;
 }
+function buildChaptersFromRag(lessons, subject, grade, fallbackChapters) {
+  const scoped = (lessons || []).filter(
+    (item) => item?.status === 'ready' && item.subject === subject && Number(item.grade) === Number(grade)
+  );
+  if (!scoped.length) return fallbackChapters;
 
+  const svgBySubject = { toan: 'trig', ly: 'wave', hoa: 'molecule', van: 'book' };
+  const simBySubject = {
+    toan: 'Đồ thị & Lượng giác tương tác',
+    ly: 'Mô phỏng Vật lí trực quan',
+    hoa: 'Phòng thí nghiệm Hóa học ảo',
+    van: 'Sơ đồ phân tích tác phẩm',
+  };
+
+  const chapterMap = new Map();
+  scoped.forEach((item) => {
+    const chId = item.chapterId || item.chapterTitle || 'ch-default';
+    if (!chapterMap.has(chId)) {
+      chapterMap.set(chId, {
+        id: chId,
+        title: item.chapterTitle || 'Chương học',
+        svgType: svgBySubject[subject] || 'book',
+        sim: item.simulation?.title || simBySubject[subject] || 'Mô phỏng tương tác',
+        lessons: [],
+      });
+    }
+    const ch = chapterMap.get(chId);
+    if (item.lessonTitle && !ch.lessons.includes(item.lessonTitle)) {
+      ch.lessons.push(item.lessonTitle);
+    }
+  });
+
+  return [...chapterMap.values()].map((ch) => ({
+    ...ch,
+    lessonsCount: ch.lessons.length,
+  }));
+}
 export default function App() {
   const [saved, setSaved] = useState(readSavedState);
   const [view, setView] = useState('home');
