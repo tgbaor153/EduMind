@@ -234,7 +234,10 @@ export default function App() {
   const { grade, subject, activeChapterIndex, activeLessonIndex, darkMode, streak, flashcards, errorLog, masteryMap } = saved;
   const subjectKey = subject || 'toan';
   const gradeKey = grade || '11';
-  const chapters = CURRICULUM[subjectKey][gradeKey];
+  const chapters = useMemo(
+  () => buildChaptersFromRag(ragIndex.lessons, subjectKey, gradeKey, CURRICULUM[subjectKey][gradeKey]),
+  [ragIndex.lessons, subjectKey, gradeKey],
+  );  
   const activeChapter = chapters[activeChapterIndex] || chapters[0];
   const currentLesson = activeChapter.lessons[activeLessonIndex] || activeChapter.lessons[0];
   const lessonContent = LESSON_CONTENT[subjectKey] || LESSON_CONTENT.toan;
