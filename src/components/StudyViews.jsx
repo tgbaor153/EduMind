@@ -70,10 +70,14 @@ export function HomeView({ grade, subject, chapters, activeHook, hookRevealed, m
   </section>;
 }
 
-export function LessonView({ grade, subject, chapters, activeChapterIndex, activeLessonIndex, currentLesson, lessonContent, currentMastery, masteryMap, simPreset, ragStatus, ragSources = [], ragLesson, onNeedHelp, onBackHome, onChooseLesson, onOpenExercises, onOpenAi, onBumpMastery }) {
+export function LessonView({ grade, subject, chapters, activeChapterIndex, activeLessonIndex, currentLesson, lessonContent, currentMastery, masteryMap, simPreset, ragStatus, ragSources = [], ragLesson, onNeedHelp, onBackHome, onChooseLesson, onOpenExercises, onOpenAi, onBumpMastery, onRecordStudyActivity }) {
   const [outlineOpen, setOutlineOpen] = useState(false);
   const chapter = chapters[activeChapterIndex] || chapters[0];
   const meta = SUBJECT_META[subject];
+  const markAsStudied = () => {
+    onBumpMastery(5);
+    onRecordStudyActivity?.();
+  };
   return <section className="flex flex-col gap-6">
     <div className="rounded-lg bg-surface border border-outline px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-1.5 font-body text-body-sm text-on-surface-muted"><button onClick={onBackHome} className="hover:text-primary hover:underline font-medium">Trang chủ</button><span>›</span><span>Lớp {grade}</span><span>›</span><button onClick={onBackHome} className="hover:text-primary hover:underline font-medium">{meta.name}</button><span>›</span><span>{chapter.title.split(':')[0]}</span></div>
@@ -100,11 +104,11 @@ export function LessonView({ grade, subject, chapters, activeChapterIndex, activ
         <LessonLeadSection
             ragLesson={ragLesson}
             fallbackContent={lessonContent}
-            onUnderstood={() => onBumpMastery(5)}
+            onUnderstood={markAsStudied}
             onNeedHelp={onNeedHelp || (() => onOpenAi())}
           />
         <div className="flex flex-col gap-2"><h2 className="font-title text-title-md text-on-surface">3. {lessonContent.simTitle}</h2><p className="font-body text-body-sm text-on-surface-muted">{lessonContent.simSubtitle}</p><Simulation key={subject} subject={subject} externalPreset={simPreset} onBumpMastery={onBumpMastery}/></div>
-        <div className="rounded-lg bg-surface-container p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="font-label text-label-sm text-on-surface">Hoàn thành phần học</p><p className="font-body text-body-sm text-on-surface-muted">Luyện tập để củng cố kiến thức và tăng mức độ làm chủ.</p></div><button onClick={()=>onBumpMastery(5)} className="rounded-full bg-success text-on-success px-4 py-2 font-label text-label-sm">Đánh dấu đã học</button></div>
+        <div className="rounded-lg bg-surface-container p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="font-label text-label-sm text-on-surface">Hoàn thành phần học</p><p className="font-body text-body-sm text-on-surface-muted">Luyện tập để củng cố kiến thức và tăng mức độ làm chủ.</p></div><button onClick={markAsStudied} className="rounded-full bg-success text-on-success px-4 py-2 font-label text-label-sm">Đánh dấu đã học</button></div>
       </article>
     </div>
   </section>;

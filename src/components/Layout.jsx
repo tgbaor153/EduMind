@@ -78,7 +78,7 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <span className="streak-pill hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-sm">{icon('local_fire_department')} <span>{streak} ngày</span></span>
+          <span className="streak-pill hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-sm" title="Tăng streak khi hoàn thành phiên học, trả lời đúng câu luyện tập hoặc đánh dấu đã học">{icon('local_fire_department')} <span>{streak} ngày</span></span>
           <button type="button" onClick={onTogglePomodoro} className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-surface border border-outline px-3 py-2 font-mono text-mono-md text-on-surface hover:border-primary" title={pomoRunning ? 'Tạm dừng bộ đếm' : 'Bắt đầu bộ đếm'}>
             {icon(pomoRunning ? 'pause' : 'timer', 'text-primary')} <span className="tabular-nums">{timeLabel}</span>
           </button>
@@ -90,7 +90,7 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
   );
 }
 
-export function Sidebar({ view, grade, subject, dueCount, errorCount, pomoSeconds, pomoPhase, pomoRunning, pomoMinutes = 25, pomoBreakMinutes = 5, onNavigate, onOpenExercises, onTogglePomodoro, onSetPomodoroPreset, onOpenReminder }) {
+export function Sidebar({ view, grade, subject, dueCount, errorCount, pomoSeconds, pomoPhase, pomoRunning, pomoMinutes = 25, pomoBreakMinutes = 5, pomoPreset = '', onNavigate, onOpenExercises, onTogglePomodoro, onSetPomodoroPreset, onOpenReminder }) {
   const timeLabel = `${String(Math.floor(pomoSeconds / 60)).padStart(2, '0')}:${String(pomoSeconds % 60).padStart(2, '0')}`;
   return (
     <aside className="ed-sidebar hidden md:flex w-64 xl:w-72 shrink-0 rounded-xl bg-surface-sidebar border border-outline p-4 flex-col justify-between gap-5 md:sticky md:top-24">
@@ -110,7 +110,7 @@ export function Sidebar({ view, grade, subject, dueCount, errorCount, pomoSecond
         <div className="flex items-center justify-between"><span className="font-label text-label-sm text-on-surface-muted">Pomodoro</span><span className="text-[10px] text-on-surface-muted">{pomoPhase==='study'?`Phiên học · ${pomoMinutes}/${pomoBreakMinutes}`:`Giải lao · ${pomoBreakMinutes} phút`}</span></div>
         <div className="font-mono text-2xl font-semibold text-primary text-center tabular-nums">{timeLabel}</div>
         <div className="grid grid-cols-3 gap-1.5">
-          {[{study:10,rest:5,label:'10/5'},{study:25,rest:5,label:'25/5'},{study:45,rest:10,label:'45/10'}].map((preset)=>{const selected=pomoMinutes===preset.study&&pomoBreakMinutes===preset.rest;return <button key={preset.label} type="button" aria-pressed={selected} onClick={()=>onSetPomodoroPreset?.(preset.study,preset.rest)} className={`ed-pomodoro-preset rounded-md border px-2 py-1.5 font-label text-[10px] ${selected?'border-primary bg-primary-container text-on-primary-container':'border-outline bg-surface-container text-on-surface-muted hover:border-primary'}`}>{preset.label}</button>;})}
+          {[{study:10,rest:5,label:'10/5'},{study:25,rest:5,label:'25/5'},{study:45,rest:10,label:'45/10'}].map((preset)=>{const selected=pomoPreset===preset.label;return <button key={preset.label} type="button" aria-pressed={selected} onClick={()=>onSetPomodoroPreset?.(preset.study,preset.rest)} className={`ed-pomodoro-preset rounded-md border px-2 py-1.5 font-label text-[10px] ${selected?'border-primary bg-primary-container text-on-primary-container':'border-outline bg-surface-container text-on-surface-muted hover:border-primary'}`}>{preset.label}</button>;})}
         </div>
         <button type="button" onClick={onTogglePomodoro} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container border border-outline px-3 py-2 font-label text-label-sm hover:border-primary">{icon(pomoRunning?'pause':'play_arrow')} {pomoRunning?'Tạm dừng':'Bắt đầu phiên học'}</button>
       </div>

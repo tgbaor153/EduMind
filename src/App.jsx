@@ -189,7 +189,9 @@ export default function App() {
   const [pomoSeconds, setPomoSeconds] = useState(45 * 60);
   const [pomoMinutes, setPomoMinutes] = useState(45);
   const [pomoBreakMinutes, setPomoBreakMinutes] = useState(10);
+  const [pomoPreset, setPomoPreset] = useState('');
   const [pomoPhase, setPomoPhase] = useState('study');
+  const [pomoEndsAt, setPomoEndsAt] = useState(null);
   const [simPreset, setSimPreset] = useState(null);
   const [pomoRunning, setPomoRunning] = useState(false);
 
@@ -234,16 +236,17 @@ export default function App() {
   }, [darkMode]);
 
   useEffect(() => {
-    if (!pomoRunning) return undefined;
-    const timer = window.setInterval(() => {
-      setPomoSeconds((seconds) => Math.max(0, seconds - 1));
-    }, 1000);
+    if (!pomoRunning || !pomoEndsAt) return undefined;
+    const updateRemaining = () => setPomoSeconds(Math.max(0, Math.ceil((pomoEndsAt - Date.now()) / 1000)));
+    updateRemaining();
+    const timer = window.setInterval(updateRemaining, 1000);
     return () => window.clearInterval(timer);
-  }, [pomoRunning]);
+  }, [pomoRunning, pomoEndsAt]);
 
   useEffect(() => {
     if (!pomoRunning || pomoSeconds !== 0) return;
     setPomoRunning(false);
+    setPomoEndsAt(null);
     setReminderOpen(true);
     playPomodoroBell();
     if (pomoPhase === 'study') {
@@ -258,6 +261,10 @@ export default function App() {
 
   const patchSaved = useCallback((patch) => {
     setSaved((current) => ({ ...current, ...patch }));
+  }, []);
+
+  const recordStudyActivity = useCallback(() => {
+    setSaved((current) => ({ ...current, ...applyStudyActivity(current) }));
   }, []);
 
   const chooseGrade = useCallback((nextGrade) => {
@@ -283,7 +290,6 @@ export default function App() {
   const bumpMastery = useCallback((delta, key = lessonKey) => {
     setSaved((current) => ({
       ...current,
-      ...(delta > 0 ? applyStudyActivity(current) : {}),
       masteryMap: {
         ...current.masteryMap,
         [key]: Math.max(0, Math.min(100, (current.masteryMap[key] || 0) + delta)),
@@ -419,9 +425,22 @@ export default function App() {
   const openExercises = useCallback((tab = 'quiz') => setExercise({ open: true, tab }), []);
   const closeExercises = useCallback(() => setExercise((current) => ({ ...current, open: false })), []);
   const toggleTheme = useCallback(() => patchSaved({ darkMode: !darkMode }), [darkMode, patchSaved]);
-  const togglePomodoro = useCallback(() => setPomoRunning((running) => !running), []);
+  const togglePomodoro = useCallback(() => {
+    if (pomoRunning) {
+      const remainingSeconds = pomoEndsAt ? Math.max(0, Math.ceil((pomoEndsAt - Date.now()) / 1000)) : pomoSeconds;
+      setPomoSeconds(remainingSeconds);
+      if (remainingSeconds === 0) return;
+      setPomoEndsAt(null);
+      setPomoRunning(false);
+      return;
+    }
+    setPomoEndsAt(Date.now() + pomoSeconds * 1000);
+    setPomoRunning(true);
+  }, [pomoRunning, pomoEndsAt, pomoSeconds]);
   const setPomodoroPreset = useCallback((studyMinutes, breakMinutes) => {
     setPomoRunning(false);
+    setPomoEndsAt(null);
+    setPomoPreset(`${studyMinutes}/${breakMinutes}`);
     setPomoPhase('study');
     setPomoMinutes(studyMinutes);
     setPomoBreakMinutes(breakMinutes);
@@ -466,7 +485,7 @@ export default function App() {
   };
 
   const sidebarProps = {
-    view, grade, subject, dueCount, errorCount, pomoSeconds, pomoPhase, pomoRunning, pomoMinutes, pomoBreakMinutes,
+    view, grade, subject, dueCount, errorCount, pomoSeconds, pomoPhase, pomoRunning, pomoMinutes, pomoBreakMinutes, pomoPreset,
     onNavigate: changeView, onOpenExercises: () => openExercises('quiz'),
     onTogglePomodoro: togglePomodoro, onSetPomodoroPreset: setPomodoroPreset, onOpenReminder: () => setReminderOpen(true),
   };
@@ -488,6 +507,7 @@ export default function App() {
     onBackHome: () => changeView('home'), onChooseLesson: chooseLesson,
     onOpenExercises: () => openExercises('quiz'), onOpenAi: () => setAiOpen(true),
     onBumpMastery: (delta) => bumpMastery(delta),
+    onRecordStudyActivity: recordStudyActivity,
   };
 
   return (
@@ -537,7 +557,7 @@ export default function App() {
           tab={exercise.tab}
           onTabChange={(tab) => setExercise((current) => ({ ...current, tab }))}
           onClose={closeExercises}
-          onCorrect={() => bumpMastery(20)}
+          onCorrect={() => { bumpMastery(20); recordStudyActivity(); }}
           onMistake={recordMistake}
         />
       )}
