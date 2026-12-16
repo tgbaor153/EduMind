@@ -56,7 +56,7 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
             {icon(selectorOpen ? 'expand_less' : 'expand_more', 'text-base')}
           </button>
 
-          {selectorOpen && <div id="ed-selector-menu" role="dialog" aria-label="Chọn khối lớp và môn học" className="absolute left-0 top-full z-[60] mt-3 w-[min(390px,calc(100vw-24px))] rounded-2xl border border-outline bg-surface p-4 shadow-2xl sm:p-5">
+          {selectorOpen && <div id="ed-selector-menu" role="dialog" aria-label="Chọn khối lớp và môn học" className="ed-selector-popover absolute left-0 top-full z-[60] mt-3 w-[min(390px,calc(100vw-24px))] rounded-2xl border border-outline bg-surface p-4 shadow-2xl sm:p-5">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div><h2 className="font-title text-title-md text-on-surface">Không gian học tập</h2><p className="mt-1 font-body text-body-sm text-on-surface-muted">Chọn lớp và môn để xem nội dung phù hợp.</p></div>
               <button type="button" onClick={() => setSelectorOpen(false)} className="rounded-full p-1.5 text-on-surface-muted hover:bg-surface-container" aria-label="Đóng menu">{icon('close')}</button>

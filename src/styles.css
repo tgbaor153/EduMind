@@ -105,6 +105,7 @@ button:disabled { cursor: not-allowed; }
 
 /* Header */
 .ed-header { background: rgb(var(--c-surface) / .98) !important; backdrop-filter: none; border-color: rgb(var(--c-outline)); box-shadow: 0 1px 0 rgba(148,163,184,.08); }
+.ed-selector-popover { z-index:60; isolation:isolate; opacity:1 !important; background-color:rgb(var(--c-surface)) !important; border-color:rgb(var(--c-outline-strong)) !important; backdrop-filter:none !important; box-shadow:0 18px 42px rgba(15,23,42,.2) !important; }
 .ed-header > div { max-width: 1560px; min-height: 76px; }
 .ed-brand-mark { width: 42px !important; height: 42px !important; border-radius: 14px !important; background: linear-gradient(145deg,#5b5ce6,#8067ef) !important; box-shadow: 0 8px 20px rgba(91,92,230,.24) !important; }
 .brand-subtitle { margin-top: 3px; color: rgb(var(--c-on-surface-muted)); font: 500 12px/1.3 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif; white-space: nowrap; }
