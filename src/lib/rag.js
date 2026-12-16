@@ -74,6 +74,17 @@ function sameGrade(left, right) {
   return Number(left) === Number(right);
 }
 
+export function isCleanRagChunk(chunk) {
+  if (!chunk || chunk.ocrStatus !== 'verified') return false;
+  if (typeof chunk.text !== 'string') return false;
+  const text = chunk.text.trim();
+  if (text.length < 30) return false;
+  const alnum = (text.match(/[a-zA-ZÀ-ỹ0-9]/g) || []).length;
+  if (alnum / text.length < 0.45) return false;
+  if (/[|~_]{2,}|\.{5,}/.test(text)) return false;
+  return true;
+}
+
 export function resolveRagLesson(lessons, { subject, grade, chapter, lesson, appLessonKey }) {
   const candidates = (lessons || []).filter((item) => (
     item?.status === 'ready'
@@ -122,14 +133,12 @@ export function verifiedSourcesForLesson(lesson, chunks) {
   const wanted = new Set(lesson.sourceChunkIds || []);
   return (chunks || []).filter((chunk) => (
     wanted.has(chunk.chunkId)
-    && chunk.ocrStatus === 'verified'
+    && isCleanRagChunk(chunk)
     && chunk.subject === lesson.subject
     && sameGrade(chunk.grade, lesson.grade)
     && (!lesson.bookId || !chunk.bookId || chunk.bookId === lesson.bookId)
     && (!lesson.chapterId || !chunk.chapterId || chunk.chapterId === lesson.chapterId)
     && (!lesson.id || !chunk.lessonId || chunk.lessonId === lesson.id)
-    && typeof chunk.text === 'string'
-    && chunk.text.trim().length >= 30
   ));
 }
 
@@ -144,8 +153,6 @@ function queryTokens(value = '') {
 }
 
 function scoreSource(source, tokens, tokenWeights) {
-  // The lesson title is already used to scope the candidate package. Scoring it
-  // again would make every chunk in that lesson look relevant to the query.
   const body = contentTokens(`${source.sectionTitle || ''} ${source.text || ''}`);
   if (!body.length || !tokens.length) return { score: 0, matchRatio: 0 };
   const frequencies = new Map();
@@ -188,9 +195,6 @@ export function retrieveVerifiedSources(lesson, chunks, query, limit = 4) {
   });
   const ranked = sources.map((source, index) => ({ source, index, ...scoreSource(source, tokens, tokenWeights) }))
     .sort((a, b) => b.score - a.score || a.index - b.index);
-  // Generic prompts such as "giải thích lại bài này" can use the lesson's
-  // opening excerpts. A substantive query with no lexical match must abstain
-  // instead of attaching unrelated sources just because they belong to the lesson.
   if (!tokens.length) return ranked.slice(0, limit).map(({ source }) => source);
   const requiredPhrases = tokens.length >= 5 ? 2 : tokens.length >= 3 ? 1 : 0;
   const matched = ranked.filter((item) => (
