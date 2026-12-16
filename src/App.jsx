@@ -135,7 +135,7 @@ function readSavedState() {
       ...saved,
       ...nextStreak,
       grade: ['10', '11', '12'].includes(String(saved.grade)) ? String(saved.grade) : '10',
-      subject: SUBJECT_META[saved.subject] ? saved.subject : 'toan',
+      subject: SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan',
       flashcards: Array.isArray(saved.flashcards) && saved.flashcards.length ? saved.flashcards : defaults.flashcards,
       errorLog: Array.isArray(saved.errorLog) ? saved.errorLog : defaults.errorLog,
       masteryMap: saved.masteryMap && typeof saved.masteryMap === 'object' ? saved.masteryMap : {},
