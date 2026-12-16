@@ -26,7 +26,7 @@ npm run build
 - `src/lib/rag.js` matches the active lesson, filters to `ready` lesson packages and `verified` chunks, then ranks excerpts within that lesson.
 - `src/data/books.json` contains book metadata; `src/data/pedagogy-rules.json` contains tutoring guidance.
 
-The public RAG files are empty because the cloned repository did not include its ignored OCR corpus or published lesson data. EduMind reports this state and avoids inventing textbook citations. See [`docs/rag-data-contract.md`](docs/rag-data-contract.md) for the record format and verification rules.
+The published RAG corpus currently contains 242 ready lesson packages and 1,876 linked OCR chunks. Structural checks found valid JSONL, unique chunk IDs, and consistent lesson metadata. The repository marks these chunks as verified; their OCR text has not been independently compared with textbook scans in this checkout. See [`docs/rag-data-contract.md`](docs/rag-data-contract.md) for the record format, scope, and verification rules.
 
 To prepare source material locally, the repository retains these OCR scripts:
 

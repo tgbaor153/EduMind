@@ -1,215 +1,548 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 
-const CONFIG = {
-  toan: {
-    labels: ['Góc lượng giác α', 'Biên độ A', 'Tần số góc ω'],
-    min: [0, 0.5, 0.5], max: [360, 1.6, 2.5], step: [1, 0.1, 0.25], initial: [60, 1, 1],
+const SIM_PROFILES = {
+  'trig-circle': {
+    label: 'Đường tròn lượng giác & Sóng sin',
+    appHint: 'Ứng dụng: Đo góc nghiêng mái nhà, tính pha dòng điện xoay chiều và dao động cầu treo.',
+    sliders: [
+      { label: 'Góc α (°)', min: 0, max: 360, step: 5, def: 30 },
+      { label: 'Đối xứng (0: Tắt, 1: Bật)', min: 0, max: 1, step: 1, def: 1 },
+      { label: 'Bán kính R', min: 1, max: 5, step: 1, def: 1 },
+    ],
   },
-  ly: {
-    labels: ['Pha dao động (ωt + φ)', 'Biên độ A (cm)', 'Tần số góc ω (rad/s)'],
-    min: [0, 2, 1], max: [360, 10, 6], step: [5, 0.5, 0.5], initial: [60, 6, 2],
+  'function-graph': {
+    label: 'Đồ thị hàm số & Cực trị thực tiễn',
+    appHint: 'Ứng dụng: Tìm độ cao tối đa khi ném bóng, tối ưu lợi nhuận kinh doanh và lãi kép.',
+    sliders: [
+      { label: 'Hệ số a (×0.2)', min: -5, max: 5, step: 1, def: 2 },
+      { label: 'Hệ số b', min: -4, max: 4, step: 1, def: 0 },
+      { label: 'Hằng số c', min: -3, max: 3, step: 1, def: -1 },
+    ],
   },
-  hoa: {
-    labels: ['Nhiệt độ T (°C)', 'Áp suất P (atm)', 'Nồng độ NO₂ thêm (M)'],
-    min: [0, 1, 0.2], max: [100, 5, 2], step: [5, 0.2, 0.1], initial: [25, 1.6, 0.8],
+  'vector-2d': {
+    label: 'Vectơ hợp lực & Tọa độ phẳng',
+    appHint: 'Ứng dụng: Tính hợp lực kéo của 2 tàu lai dắt tàu lớn hoặc 2 dây cáp treo biển hiệu.',
+    sliders: [
+      { label: 'Góc lực F₁ (°)', min: 0, max: 180, step: 5, def: 25 },
+      { label: 'Độ lớn F₁ (N)', min: 20, max: 100, step: 5, def: 60 },
+      { label: 'Góc lực F₂ (°)', min: 0, max: 180, step: 5, def: 75 },
+    ],
   },
-  van: {
-    labels: ['Tiến trình văn bản (%)', 'Điểm nhìn (1: Ngoài → 3: Trong)', 'Nhịp điệu cảm xúc (%)'],
-    min: [0, 1, 20], max: [100, 3, 100], step: [5, 1, 5], initial: [55, 2, 65],
+  'calculus-integral': {
+    label: 'Tiếp tuyến đạo hàm & Tích phân diện tích',
+    appHint: 'Ứng dụng: Đọc tốc độ tức thời trên công-tơ-mét và tính diện tích đất cong không đều.',
+    sliders: [
+      { label: 'Hoành độ x₀ (×0.2)', min: -10, max: 10, step: 1, def: 5 },
+      { label: 'Số dải chia Riemann n', min: 4, max: 24, step: 2, def: 8 },
+      { label: 'Độ cong k', min: 1, max: 4, step: 1, def: 2 },
+    ],
+  },
+  'stats-chart': {
+    label: 'Biểu đồ phân bố & Độ phân tán số liệu',
+    appHint: 'Ứng dụng: Đánh giá sự đồng đều của điểm thi lớp học hoặc sai số kích thước linh kiện.',
+    sliders: [
+      { label: 'Trung bình μ', min: 4, max: 9, step: 1, def: 7 },
+      { label: 'Độ lệch chuẩn σ (×0.5)', min: 1, max: 6, step: 1, def: 2 },
+      { label: 'Cỡ mẫu (×10)', min: 2, max: 10, step: 1, def: 5 },
+    ],
+  },
+  'kinematics-motion': {
+    label: 'Quỹ đạo chuyển động & Tầm bay xa',
+    appHint: 'Ứng dụng: Tính khoảng cách phanh xe an toàn và góc phun nước / sút bóng xa nhất (45°).',
+    sliders: [
+      { label: 'Vận tốc đầu v₀ (m/s)', min: 10, max: 40, step: 2, def: 24 },
+      { label: 'Góc ném α (°)', min: 15, max: 75, step: 5, def: 45 },
+      { label: 'Gia tốc g (m/s²)', min: 8, max: 12, step: 1, def: 10 },
+    ],
+  },
+  'newton-forces': {
+    label: 'Mặt phẳng nghiêng, Ma sát & Hợp lực',
+    appHint: 'Ứng dụng: Thiết kế dốc xe lăn vừa sức đẩy và tính lực hãm phanh trên đường dốc.',
+    sliders: [
+      { label: 'Góc nghiêng α (°)', min: 10, max: 45, step: 5, def: 25 },
+      { label: 'Lực kéo F (N)', min: 10, max: 120, step: 5, def: 65 },
+      { label: 'Hệ số ma sát μ (×0.05)', min: 1, max: 10, step: 1, def: 4 },
+    ],
+  },
+  'pendulum-wave': {
+    label: 'Dao động điều hòa & Sóng cơ',
+    appHint: 'Ứng dụng: Giải thích nhịp đồng hồ quả lắc, giảm xóc ô tô và sóng âm đàn ghi-ta.',
+    sliders: [
+      { label: 'Pha góc ωt (°)', min: 0, max: 360, step: 10, def: 60 },
+      { label: 'Biên độ A (cm)', min: 2, max: 10, step: 1, def: 6 },
+      { label: 'Tần số f (Hz)', min: 1, max: 5, step: 1, def: 2 },
+    ],
+  },
+  'circuit-ohm': {
+    label: 'Mạch điện, Định luật Ohm & Công suất điện',
+    appHint: 'Ứng dụng: Chọn aptomat phù hợp cho máy lạnh/bếp từ và ước tính số điện tiêu thụ.',
+    sliders: [
+      { label: 'Hiệu điện thế U (V)', min: 6, max: 220, step: 6, def: 24 },
+      { label: 'Điện trở R (Ω)', min: 4, max: 60, step: 2, def: 12 },
+      { label: 'Thời gian bật (giờ)', min: 1, max: 12, step: 1, def: 4 },
+    ],
+  },
+  'thermo-gas': {
+    label: 'Khí lí tưởng & Pít-tông nhiệt động lực',
+    appHint: 'Ứng dụng: Giải thích vì sao không nên bơm lốp xe quá căng vào mùa hè nắng nóng.',
+    sliders: [
+      { label: 'Nhiệt độ T (K)', min: 250, max: 500, step: 25, def: 300 },
+      { label: 'Thể tích V (L)', min: 2, max: 10, step: 1, def: 5 },
+      { label: 'Lượng khí n (mol)', min: 1, max: 4, step: 1, def: 2 },
+    ],
+  },
+  'nuclear-decay': {
+    label: 'Đường cong phân rã phóng xạ',
+    appHint: 'Ứng dụng: Định tuổi cổ vật bằng đồng vị Carbon-14 và tính liều xạ trị y học.',
+    sliders: [
+      { label: 'Số chu kì đã qua (t/T)', min: 0, max: 5, step: 1, def: 2 },
+      { label: 'Lượng ban đầu N₀ (%)', min: 100, max: 100, step: 1, def: 100 },
+      { label: 'Chu kì bán rã T (năm)', min: 10, max: 100, step: 10, def: 50 },
+    ],
+  },
+  'atom-orbitals': {
+    label: 'Mô hình lớp vỏ Electron nguyên tử',
+    appHint: 'Ứng dụng: Nhìn số electron lớp ngoài cùng để biết ngay tính kim loại, phi kim hay khí hiếm.',
+    sliders: [
+      { label: 'Số hiệu nguyên tử Z', min: 1, max: 18, step: 1, def: 11 },
+      { label: 'Góc quay electron (°)', min: 0, max: 360, step: 15, def: 45 },
+      { label: 'Ion (-1..+1)', min: -1, max: 1, step: 1, def: 0 },
+    ],
+  },
+  'chem-equilibrium': {
+    label: 'Cân bằng hóa học 2NO₂ ⇌ N₂O₄',
+    appHint: 'Ứng dụng: Chọn áp suất và nhiệt độ tối ưu khi sản xuất phân đạm amoniac (NH₃).',
+    sliders: [
+      { label: 'Nhiệt độ (°C)', min: 0, max: 100, step: 5, def: 45 },
+      { label: 'Áp suất (atm)', min: 1, max: 5, step: 1, def: 2 },
+      { label: 'Xúc tác (0/1)', min: 0, max: 1, step: 1, def: 1 },
+    ],
+  },
+  'ph-titration': {
+    label: 'Thang đo pH & Chất chỉ thị màu',
+    appHint: 'Ứng dụng: Kiểm tra độ chua đất trồng, nước uống và cân bằng acid dạ dày.',
+    sliders: [
+      { label: 'Giá trị pH', min: 1, max: 14, step: 1, def: 7 },
+      { label: 'Thể tích dd (mL)', min: 10, max: 100, step: 10, def: 50 },
+      { label: 'Nhiệt độ (°C)', min: 20, max: 40, step: 5, def: 25 },
+    ],
+  },
+  'redox-battery': {
+    label: 'Pin điện hóa & Dòng electron',
+    appHint: 'Ứng dụng: Nguyên lí pin điện thoại, ắc quy xe máy và gắn kẽm chống rỉ vỏ tàu biển.',
+    sliders: [
+      { label: 'Cặp cực (1:Zn-Cu, 2:Fe-Cu, 3:Mg-Cu)', min: 1, max: 3, step: 1, def: 1 },
+      { label: 'Nồng độ muối (×0.2M)', min: 1, max: 5, step: 1, def: 3 },
+      { label: 'Pha chạy electron (°)', min: 0, max: 360, step: 15, def: 90 },
+    ],
+  },
+  'organic-structure': {
+    label: 'Chuyển hóa Hữu cơ & Ứng dụng đời sống',
+    appHint: 'Ứng dụng: Tạo hương thơm trái cây (ester), nấu xà phòng và chế tạo nhựa polymer.',
+    sliders: [
+      { label: 'Số nguyên tử C mạch chính', min: 1, max: 6, step: 1, def: 2 },
+      { label: 'Nhiệt độ phản ứng (°C)', min: 25, max: 120, step: 5, def: 75 },
+      { label: 'Hiệu suất xúc tác (%)', min: 40, max: 95, step: 5, def: 80 },
+    ],
   },
 };
 
-const presets = {
-  toan: [
-    { label: '0°', values: [0, 1, 1] }, { label: '30°', values: [30, 1, 1] },
-    { label: '45°', values: [45, 1, 1] }, { label: '60°', values: [60, 1, 1] },
-    { label: '90°', values: [90, 1, 1] }, { label: '120°', values: [120, 1, 1] },
-    { label: '150°', values: [150, 1, 1] }, { label: '180°', values: [180, 1, 1] },
-  ],
-  ly: [
-    { label: 'Biên dương (+A)', values: [0, 6, 2] }, { label: 'VTCB (v max)', values: [90, 6, 2] },
-    { label: 'Biên âm (-A)', values: [180, 6, 2] },
-  ],
-  hoa: [
-    { label: 'Chuẩn (25°C)', values: [25, 1.6, 0.8] }, { label: 'Đun nóng (85°C)', values: [85, 1.6, 0.8] },
-    { label: 'Nén áp suất cao', values: [25, 4.6, 0.8] },
-  ],
-  van: [
-    { label: 'Mở đầu', values: [15, 1, 40] }, { label: 'Bước ngoặt', values: [45, 2, 65] },
-    { label: 'Cao trào nội tâm', values: [75, 3, 85] }, { label: 'Kết mở', values: [95, 3, 70] },
-  ],
-};
-
-const pathFrom = (fn, x0, x1, step = 3) => {
-  const pts = [];
-  for (let x = x0; x <= x1; x += step) pts.push(`${x === x0 ? 'M' : 'L'} ${x.toFixed(1)} ${fn(x).toFixed(1)}`);
-  return pts.join(' ');
-};
-
-function TrigDiagram({ values, showSin, showCos, showSymmetry, onDrag }) {
-  const [degree, amp, frequency] = values;
-  const rad = degree * Math.PI / 180;
-  const radius = Math.min(92, 68 * amp);
-  const cx = 135, cy = 145;
-  const x = cx + radius * Math.cos(rad), y = cy - radius * Math.sin(rad);
-  const symDegree = (180 - degree + 360) % 360;
-  const sx = cx + radius * Math.cos(symDegree * Math.PI / 180);
-  const sy = cy - radius * Math.sin(symDegree * Math.PI / 180);
-  const sinPath = pathFrom((px) => cy - radius * Math.sin(((px - 305) / 420) * Math.PI * 2 * frequency + rad), 305, 725, 3);
-  const cosPath = pathFrom((px) => cy - radius * Math.cos(((px - 305) / 420) * Math.PI * 2 * frequency + rad), 305, 725, 3);
-  return <svg viewBox="0 0 760 290" className="w-full select-none touch-none" role="img" aria-label="Mô phỏng đường tròn lượng giác và đồ thị sin, cos" onPointerDown={onDrag} onPointerMove={onDrag}>
-    <rect x="0" y="0" width="760" height="290" rx="12" fill="var(--sim-bg)" />
-    <g stroke="var(--sim-axis)" strokeWidth="1.2"><line x1="35" y1={cy} x2="265" y2={cy}/><line x1={cx} y1="28" x2={cx} y2="262"/><line x1="305" y1={cy} x2="735" y2={cy}/><line x1="305" y1="36" x2="305" y2="254"/></g>
-    <circle cx={cx} cy={cy} r={radius} fill="none" stroke="var(--sim-primary)" strokeWidth="2.5" />
-    <circle cx={cx} cy={cy} r="3" fill="var(--sim-text)" />
-    <line x1={cx} y1={cy} x2={x} y2={y} stroke="var(--sim-primary)" strokeWidth="2.5" />
-    <line x1={x} y1={y} x2={x} y2={cy} stroke="#0D9488" strokeDasharray="4 4" strokeWidth="1.5" />
-    <line x1={cx} y1={y} x2={x} y2={y} stroke="#D97706" strokeDasharray="4 4" strokeWidth="1.5" />
-    {showSymmetry && <><line x1={cx} y1={sy} x2={sx} y2={sy} stroke="#D97706" strokeDasharray="5 4"/><circle cx={sx} cy={sy} r="6" fill="#D97706"/><text x={sx+9} y={sy-8} fontSize="11" fill="#D97706">M₂</text></>}
-    <circle cx={x} cy={y} r="7" fill="#7C3AED" stroke="white" strokeWidth="2"/><text x={x+10} y={y-9} fill="var(--sim-text)" fontSize="12" fontWeight="700">M₁</text>
-    <text x="140" y="20" fill="var(--sim-text)" fontSize="12">Đường tròn đơn vị</text>
-    <text x="38" y="160" fill="var(--sim-muted)" fontSize="10">−1</text><text x="250" y="160" fill="var(--sim-muted)" fontSize="10">1</text>
-    {showSin && <path d={sinPath} fill="none" stroke="#0D9488" strokeWidth="2.3"/>}
-    {showCos && <path d={cosPath} fill="none" stroke="#D97706" strokeWidth="2.3"/>}
-    <text x="330" y="22" fill="var(--sim-text)" fontSize="12">Đồ thị theo pha</text>
-    <text x="318" y="276" fill="var(--sim-muted)" fontSize="10">0</text><text x="710" y="276" fill="var(--sim-muted)" fontSize="10">2π</text>
-  </svg>;
+function defaultSimKeyForSubject(subject) {
+  if (subject === 'ly') return 'pendulum-wave';
+  if (subject === 'hoa') return 'chem-equilibrium';
+  if (subject === 'van') return 'none';
+  return 'trig-circle';
 }
 
-function PhysicsDiagram({ values }) {
-  const [degree, amp, omega] = values;
-  const rad = degree * Math.PI / 180;
-  const displacement = amp * Math.cos(rad);
-  const velocity = -omega * amp * Math.sin(rad);
-  const xMass = 170 + 70 * Math.cos(rad);
-  const wave = pathFrom((px) => 142 - 35 * Math.cos(((px - 320) / 390) * Math.PI * 2 + rad), 320, 720, 3);
-  const spring = Array.from({ length: 9 }, (_, i) => `${35 + i * ((xMass - 50) / 9)} ${i % 2 ? 92 : 128}`).join(' ');
-  return <svg viewBox="0 0 760 290" className="w-full" role="img" aria-label="Mô phỏng con lắc lò xo và dao động điều hòa">
-    <rect width="760" height="290" rx="12" fill="var(--sim-bg)"/>
-    <line x1="24" y1="110" x2="285" y2="110" stroke="var(--sim-axis)" strokeWidth="2"/><path d={`M 35 110 L ${spring}`} fill="none" stroke="#0D9488" strokeWidth="3"/>
-    <rect x={xMass-18} y="88" width="38" height="44" rx="6" fill="#7C3AED"/><line x1="170" y1="56" x2="170" y2="180" stroke="var(--sim-axis)" strokeDasharray="4 4"/>
-    <path d={`M ${xMass} 82 L ${xMass + Math.sign(velocity || 1)*Math.min(45,Math.abs(velocity)*5)} 55`} stroke="#0D9488" strokeWidth="3" fill="none"/><text x="24" y="35" fill="var(--sim-text)" fontSize="13">Con lắc lò xo</text>
-    <line x1="305" y1="142" x2="730" y2="142" stroke="var(--sim-axis)"/><path d={wave} fill="none" stroke="#7C3AED" strokeWidth="2.7"/><line x1="320" y1="40" x2="320" y2="240" stroke="var(--sim-axis)" strokeDasharray="4 4"/><text x="330" y="28" fill="var(--sim-text)" fontSize="12">Đồ thị li độ x(t)</text>
-    <text x="24" y="220" fill="var(--sim-text)" fontSize="13">x = {displacement.toFixed(2)} cm</text><text x="24" y="244" fill="var(--sim-text)" fontSize="13">v = {velocity.toFixed(2)} cm/s</text><text x="24" y="268" fill="var(--sim-muted)" fontSize="11">T = {(2*Math.PI/omega).toFixed(2)} s</text>
-  </svg>;
-}
+export function Simulation({ subject, ragLesson, externalPreset, onBumpMastery }) {
+  const simMeta = ragLesson?.simulation;
+  const simKey = simMeta ? simMeta.simKey : defaultSimKeyForSubject(subject);
 
-function ChemistryDiagram({ values }) {
-  const [temp, pressure, extra] = values;
-  const no2Ratio = Math.max(0.12, Math.min(0.88, 0.35 + (temp - 25) * 0.0048 - (pressure - 1.5) * 0.09 + (extra - 0.8) * 0.14));
-  const dots = Array.from({ length: 22 }, (_, i) => ({ x: 60 + ((i * 47 + Math.round(temp)) % 250), y: 52 + ((i * 59 + Math.round(pressure * 13)) % 150), color: i / 22 < no2Ratio ? '#B45309' : '#64748B' }));
-  const status = no2Ratio > .52 ? 'Chuyển dịch nghịch: tạo thêm NO₂' : no2Ratio < .4 ? 'Chuyển dịch thuận: tạo thêm N₂O₄' : 'Cân bằng động';
-  return <svg viewBox="0 0 760 290" className="w-full" role="img" aria-label="Mô phỏng cân bằng hóa học NO2 và N2O4">
-    <rect width="760" height="290" rx="12" fill="var(--sim-bg)"/>
-    <rect x="25" y="30" width="330" height="220" rx="22" fill={`rgba(180,83,9,${0.06+no2Ratio*.24})`} stroke="var(--sim-axis)" strokeWidth="2"/>
-    {dots.map((dot, i)=><circle key={i} cx={dot.x} cy={dot.y} r="8" fill={dot.color} opacity=".82"/>)}
-    <text x="390" y="70" fill="var(--sim-text)" fontSize="20" fontWeight="700">2NO₂ ⇌ N₂O₄</text>
-    <text x="390" y="112" fill="var(--sim-muted)" fontSize="14">Tỉ lệ NO₂ ước tính: {(no2Ratio*100).toFixed(0)}%</text>
-    <rect x="390" y="132" width="300" height="15" rx="8" fill="var(--sim-axis)"/><rect x="390" y="132" width={300*no2Ratio} height="15" rx="8" fill="#B45309"/>
-    <text x="390" y="184" fill="var(--sim-text)" fontSize="14">{status}</text>
-    <text x="390" y="218" fill="var(--sim-muted)" fontSize="12">Tăng nhiệt độ ưu tiên chiều thu nhiệt.</text>
-    <text x="390" y="238" fill="var(--sim-muted)" fontSize="12">Tăng áp suất ưu tiên phía ít mol khí hơn.</text>
-  </svg>;
-}
+  if (simMeta && simMeta.enabled === false) return null;
+  if (!simKey || simKey === 'none') return null;
 
-function LiteratureDiagram({ values }) {
-  const [progress, viewpoint, rhythm] = values;
-  const depth = (viewpoint - 1) / 2;
-  const path = pathFrom((x) => 210 - (Math.sin((x/760)*Math.PI*2) * (22 + rhythm*.55) + (x/760)*35), 30, 730, 4);
-  return <svg viewBox="0 0 760 290" className="w-full" role="img" aria-label="Mô phỏng điểm nhìn và nhịp điệu tự sự">
-    <rect width="760" height="290" rx="12" fill="var(--sim-bg)"/>
-    <line x1="35" y1="230" x2="730" y2="230" stroke="var(--sim-axis)"/><line x1="35" y1="42" x2="35" y2="230" stroke="var(--sim-axis)"/>
-    <path d={path} fill="none" stroke="#D97706" strokeWidth="3"/><line x1={35 + progress*6.9} y1="45" x2={35 + progress*6.9} y2="230" stroke="#7C3AED" strokeDasharray="5 4" strokeWidth="2"/>
-    <circle cx={35 + progress*6.9} cy={210 - (Math.sin((progress/100)*Math.PI*2) * (22 + rhythm*.55) + (progress/100)*35)} r="8" fill="#7C3AED"/>
-    <text x="55" y="35" fill="var(--sim-text)" fontSize="13" fontWeight="600">Đường cong nhịp điệu cảm xúc</text>
-    <text x="55" y="260" fill="var(--sim-muted)" fontSize="12">Mở đầu</text><text x="660" y="260" fill="var(--sim-muted)" fontSize="12">Kết thúc</text>
-    <rect x="560" y="55" width="135" height="58" rx="10" fill={`rgba(217,119,6,${.12 + depth*.25})`} stroke="#D97706"/><text x="578" y="80" fill="var(--sim-text)" fontSize="12">Điểm nhìn</text><text x="578" y="100" fill="var(--sim-text)" fontSize="18" fontWeight="700">{viewpoint===1?'Bên ngoài':viewpoint===2?'Gần nhân vật':'Nội tâm'}</text>
-  </svg>;
-}
-
-export function Simulation({ subject, externalPreset, onBumpMastery }) {
-  const config = CONFIG[subject] || CONFIG.toan;
-  const [values, setValues] = useState(config.initial);
-  const [showSin, setShowSin] = useState(true);
-  const [showCos, setShowCos] = useState(false);
-  const [showSymmetry, setShowSymmetry] = useState(false);
+  const profile = SIM_PROFILES[simKey] || SIM_PROFILES['trig-circle'];
+  const [values, setValues] = useState(() => profile.sliders.map((s) => s.def));
   const [playing, setPlaying] = useState(false);
-  const svgRef = useRef(null);
-  const dragging = useRef(false);
 
-  useEffect(() => { setValues(config.initial); setPlaying(false); }, [subject]);
   useEffect(() => {
-    if (!externalPreset || externalPreset.subject !== subject) return;
-    const nextValues = [externalPreset.s1 ?? config.initial[0], externalPreset.s2 ?? config.initial[1], externalPreset.s3 ?? config.initial[2]];
-    if (nextValues.every((value) => Number.isFinite(Number(value)))) {
-      setValues(nextValues.map(Number));
-    }
-    if (typeof externalPreset.showSin === 'boolean') setShowSin(externalPreset.showSin);
-    if (typeof externalPreset.showCos === 'boolean') setShowCos(externalPreset.showCos);
-    if (typeof externalPreset.showSymmetry === 'boolean') setShowSymmetry(externalPreset.showSymmetry);
+    setValues(profile.sliders.map((s) => s.def));
     setPlaying(false);
-  }, [externalPreset?.id, subject, config.initial]);
+  }, [simKey, ragLesson?.id]);
+
+  useEffect(() => {
+    if (!externalPreset) return;
+    setValues((prev) => [
+      externalPreset.s1 ?? prev[0],
+      externalPreset.s2 ?? prev[1],
+      externalPreset.s3 ?? prev[2],
+    ]);
+  }, [externalPreset]);
+
   useEffect(() => {
     if (!playing) return undefined;
-    const id = window.setInterval(() => setValues((old) => {
-      const next = old.slice();
-      next[0] += subject === 'hoa' || subject === 'van' ? 5 : 5;
-      if (next[0] > config.max[0]) next[0] = config.min[0];
-      return next;
-    }), 100);
-    return () => window.clearInterval(id);
-  }, [playing, subject, config.max, config.min]);
+    const timer = setInterval(() => {
+      setValues((prev) => {
+        const s0 = profile.sliders[0];
+        const next = prev[0] + s0.step;
+        return [next > s0.max ? s0.min : next, prev[1], prev[2]];
+      });
+    }, 120);
+    return () => clearInterval(timer);
+  }, [playing, profile]);
 
-  const updateSlider = (index, value) => setValues((old) => old.map((current, i) => i === index ? Number(value) : current));
-  const applyPreset = (preset) => { setValues(preset.values); setPlaying(false); };
-  const onPointer = (event) => {
-    if (subject !== 'toan' || (!dragging.current && event.type !== 'pointerdown')) return;
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const sx = ((event.clientX - rect.left) / rect.width) * 760;
-    const sy = ((event.clientY - rect.top) / rect.height) * 290;
-    if (event.type === 'pointerdown' && sx > 265) return;
-    const deg = (Math.round(Math.atan2(145 - sy, sx - 135) * 180 / Math.PI) + 360) % 360;
-    dragging.current = true;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-    updateSlider(0, deg);
-    if (event.type === 'pointerup') { dragging.current = false; onBumpMastery?.(4); }
+  const readout = useMemo(() => {
+    const [v0, v1, v2] = values;
+    switch (simKey) {
+      case 'trig-circle': {
+        const rad = (v0 * Math.PI) / 180;
+        return `α = ${v0}° · sin(α) = ${Math.sin(rad).toFixed(2)} · cos(α) = ${Math.cos(rad).toFixed(2)}`;
+      }
+      case 'function-graph': {
+        const a = (v0 * 0.2).toFixed(1);
+        return `y = ${a}x² + ${v1}x + ${v2} · Tại x = 1: y = ${(v0 * 0.2 + v1 + v2).toFixed(1)}`;
+      }
+      case 'vector-2d': {
+        const dAngle = Math.abs(v2 - v0);
+        const f2 = 50;
+        const sum = Math.sqrt(v1 * v1 + f2 * f2 + 2 * v1 * f2 * Math.cos((dAngle * Math.PI) / 180));
+        return `|F₁| = ${v1} N, |F₂| = ${f2} N, lệch ${dAngle}° → Hợp lực F ≈ ${sum.toFixed(1)} N`;
+      }
+      case 'calculus-integral': {
+        const x0 = v0 * 0.2;
+        const slope = 2 * v2 * 0.3 * x0;
+        return `Tại x₀ = ${x0.toFixed(1)}: độ dốc tiếp tuyến ≈ ${slope.toFixed(2)} · Chia n = ${v1} dải`;
+      }
+      case 'stats-chart':
+        return `Trung bình μ = ${v0} · Độ lệch chuẩn σ = ${(v1 * 0.5).toFixed(1)} · Cỡ mẫu n = ${v2 * 10}`;
+      case 'kinematics-motion': {
+        const rad = (v1 * Math.PI) / 180;
+        const range = (v0 * v0 * Math.sin(2 * rad)) / v2;
+        const hMax = (v0 * v0 * Math.sin(rad) ** 2) / (2 * v2);
+        return `Tầm bay xa L ≈ ${range.toFixed(1)} m · Độ cao cực đại H ≈ ${hMax.toFixed(1)} m`;
+      }
+      case 'newton-forces': {
+        const mu = v2 * 0.05;
+        const rad = (v0 * Math.PI) / 180;
+        const fms = mu * 50 * Math.cos(rad);
+        const fNet = v1 - 50 * Math.sin(rad) - fms;
+        return `Ma sát Fms ≈ ${fms.toFixed(1)} N · Hợp lực kéo ≈ ${fNet.toFixed(1)} N (vật 5 kg)`;
+      }
+      case 'pendulum-wave': {
+        const x = v1 * Math.cos((v0 * Math.PI) / 180);
+        return `Li độ x = ${x.toFixed(2)} cm · Chu kì T = ${(1 / v2).toFixed(2)} s · Biên độ ${v1} cm`;
+      }
+      case 'circuit-ohm': {
+        const i = v0 / v1;
+        const p = v0 * i;
+        const kwh = (p * v2) / 1000;
+        return `Dòng điện I = ${i.toFixed(2)} A · Công suất P = ${p.toFixed(1)} W · Điện năng ≈ ${kwh.toFixed(2)} kWh`;
+      }
+      case 'thermo-gas': {
+        const p = (v2 * 0.082 * v0) / v1;
+        return `Áp suất khí p ≈ ${p.toFixed(2)} atm (T = ${v0} K, V = ${v1} L)`;
+      }
+      case 'nuclear-decay': {
+        const rem = v1 * Math.pow(0.5, v0);
+        return `Sau ${v0} chu kì (${v0 * v2} năm): còn lại ${rem.toFixed(2)}% số hạt nhân ban đầu`;
+      }
+      case 'atom-orbitals': {
+        const shells = v0 <= 2 ? 1 : v0 <= 10 ? 2 : 3;
+        return `Z = ${v0} · ${shells} lớp electron · Điện tích ion: ${v2 >= 0 ? `+${v2}` : v2}`;
+      }
+      case 'chem-equilibrium': {
+        const no2Ratio = Math.min(90, Math.max(15, 25 + v0 * 0.6 - v1 * 8));
+        return `Tỉ lệ NO₂ (nâu đỏ) ≈ ${no2Ratio.toFixed(0)}% · Tăng áp suất đẩy cân bằng sang N₂O₄ không màu`;
+      }
+      case 'ph-titration': {
+        const env = v0 < 6 ? 'Môi trường Acid (quỳ hóa đỏ)' : v0 > 8 ? 'Môi trường Base (quỳ hóa xanh)' : 'Trung tính (an toàn)';
+        return `pH = ${v0} → ${env}`;
+      }
+      case 'redox-battery': {
+        const eMap = { 1: 'Zn/Cu (E° = 1,10 V)', 2: 'Fe/Cu (E° = 0,78 V)', 3: 'Mg/Cu (E° = 2,71 V)' };
+        return `Pin ${eMap[v0]} · Nồng độ ${(v1 * 0.2).toFixed(1)} M`;
+      }
+      case 'organic-structure': {
+        const yields = Math.min(98, Math.round(v2 * (0.7 + v1 / 400)));
+        return `Mạch ${v0}C · Nhiệt độ ${v1}°C · Hiệu suất tạo sản phẩm ước tính ~${yields}%`;
+      }
+      default:
+        return '';
+    }
+  }, [simKey, values]);
+
+  const renderSvg = () => {
+    const [v0, v1, v2] = values;
+
+    if (simKey === 'trig-circle' || simKey === 'pendulum-wave') {
+      const rad = (v0 * Math.PI) / 180;
+      const cx = 160 + Math.cos(rad) * 58;
+      const cy = 90 - Math.sin(rad) * 58;
+      const wavePts = Array.from({ length: 28 }, (_, i) => {
+        const x = 18 + i * 10;
+        const y = 90 - Math.sin(i * 0.35 * (simKey === 'pendulum-wave' ? v2 : 1) + rad) * (simKey === 'pendulum-wave' ? v1 * 4 : 36);
+        return `${x},${y.toFixed(1)}`;
+      }).join(' ');
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <line x1="20" y1="90" x2="300" y2="90" stroke="currentColor" strokeOpacity="0.2" />
+          {simKey === 'trig-circle' ? (
+            <>
+              <line x1="160" y1="15" x2="160" y2="165" stroke="currentColor" strokeOpacity="0.2" />
+              <circle cx="160" cy="90" r="58" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
+              <line x1="160" y1="90" x2={cx} y2={cy} stroke="#2563eb" strokeWidth="2.5" />
+              <circle cx={cx} cy={cy} r="5" fill="#2563eb" />
+              {v1 === 1 && <circle cx={320 - cx} cy={cy} r="4" fill="#f59e0b" />}
+              <text x="225" y="30" fill="currentColor" fontSize="10">sin(α) = {Math.sin(rad).toFixed(2)}</text>
+            </>
+          ) : (
+            <polyline fill="none" stroke="#2563eb" strokeWidth="2.5" points={wavePts} />
+          )}
+        </svg>
+      );
+    }
+
+    if (simKey === 'vector-2d') {
+      const r1 = (v0 * Math.PI) / 180;
+      const r2 = (v2 * Math.PI) / 180;
+      const x1 = 70 + Math.cos(r1) * v1 * 1.1;
+      const y1 = 140 - Math.sin(r1) * v1 * 0.85;
+      const x2 = 70 + Math.cos(r2) * 55;
+      const y2 = 140 - Math.sin(r2) * 55;
+      const xr = x1 + (x2 - 70);
+      const yr = y1 + (y2 - 140);
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <line x1="70" y1="140" x2={x1} y2={y1} stroke="#2563eb" strokeWidth="2.5" />
+          <line x1="70" y1="140" x2={x2} y2={y2} stroke="#f59e0b" strokeWidth="2.5" />
+          <line x1="70" y1="140" x2={xr} y2={yr} stroke="#16a34a" strokeWidth="3" strokeDasharray="5 3" />
+          <circle cx="70" cy="140" r="5" fill="currentColor" />
+          <text x={x1 + 5} y={y1} fill="#2563eb" fontSize="10" fontWeight="bold">F₁</text>
+          <text x={x2 + 5} y={y2} fill="#f59e0b" fontSize="10" fontWeight="bold">F₂</text>
+          <text x={xr + 5} y={yr} fill="#16a34a" fontSize="10" fontWeight="bold">Hợp lực F</text>
+        </svg>
+      );
+    }
+
+    if (simKey === 'newton-forces') {
+      const rad = (v0 * Math.PI) / 180;
+      const topY = 150 - Math.tan(rad) * 180;
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <polygon points={`60,150 260,150 60,${Math.max(30, topY)}`} fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeOpacity="0.4" />
+          <rect x="145" y="100" width="28" height="20" rx="3" fill="#2563eb" transform={`rotate(${v0} 159 110)`} />
+          <line x1="159" y1="110" x2="159" y2="152" stroke="#ef4444" strokeWidth="2" />
+          <text x="164" y="148" fill="#ef4444" fontSize="10" fontWeight="bold">P</text>
+          <line x1="159" y1="110" x2="195" y2="95" stroke="#16a34a" strokeWidth="2" />
+          <text x="198" y="95" fill="#16a34a" fontSize="10" fontWeight="bold">F kéo = {v1} N</text>
+        </svg>
+      );
+    }
+
+    if (simKey === 'circuit-ohm') {
+      const bright = Math.min(1, (v0 / v1) / 3);
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <rect x="65" y="38" width="190" height="104" rx="12" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="2.5" />
+          <rect x="52" y="75" width="26" height="30" rx="4" fill="#2563eb" />
+          <text x="65" y="94" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="bold">{v0}V</text>
+          <rect x="135" y="28" width="50" height="20" rx="4" fill="#f59e0b" />
+          <text x="160" y="42" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="bold">{v1}Ω</text>
+          <circle cx="255" cy="90" r="16" fill={`rgba(250, 204, 21, ${0.2 + bright * 0.8})`} stroke="#ca8a04" strokeWidth="2" />
+          <text x="160" y="128" textAnchor="middle" fill="currentColor" fontSize="11">I = {(v0 / v1).toFixed(2)} A</text>
+        </svg>
+      );
+    }
+
+    if (simKey === 'thermo-gas') {
+      const pistonX = 70 + (v1 / 10) * 160;
+      const count = v2 * 3;
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <rect x="45" y="45" width="220" height="90" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2.5" />
+          <rect x={pistonX} y="47" width="14" height="86" fill="#64748b" />
+          <line x1={pistonX + 14} y1="90" x2="290" y2="90" stroke="#64748b" strokeWidth="5" />
+          {Array.from({ length: count }, (_, i) => (
+            <circle
+              key={i}
+              cx={60 + ((i * 29 + v0) % Math.max(20, pistonX - 65))}
+              cy={60 + ((i * 23) % 60)}
+              r="4"
+              fill="#ef4444"
+            />
+          ))}
+          <text x="55" y="34" fill="currentColor" fontSize="10">T = {v0} K · V = {v1} L</text>
+        </svg>
+      );
+    }
+
+    if (simKey === 'redox-battery') {
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <rect x="45" y="65" width="75" height="85" rx="6" fill="#38bdf8" fillOpacity="0.25" stroke="currentColor" strokeOpacity="0.4" />
+          <rect x="200" y="65" width="75" height="85" rx="6" fill="#3b82f6" fillOpacity="0.25" stroke="currentColor" strokeOpacity="0.4" />
+          <rect x="65" y="48" width="14" height="80" fill="#94a3b8" />
+          <rect x="240" y="48" width="14" height="80" fill="#d97706" />
+          <path d="M 72 48 L 72 28 L 247 28 L 247 48" fill="none" stroke="#2563eb" strokeWidth="2.5" />
+          <circle cx="160" cy="28" r="13" fill="#fff" stroke="#2563eb" strokeWidth="2" />
+          <text x="160" y="32" textAnchor="middle" fill="#2563eb" fontSize="9" fontWeight="bold">e⁻ →</text>
+          <path d="M 105 90 Q 160 65 215 90" fill="none" stroke="#f59e0b" strokeWidth="8" strokeOpacity="0.6" />
+        </svg>
+      );
+    }
+
+    if (simKey === 'stats-chart') {
+      const sigma = v1 * 0.5;
+      const bars = [1, 2, 3, 4, 5, 6, 7].map((x) => {
+        const h = Math.round(105 * Math.exp(-Math.pow(x - (v0 - 2), 2) / (2 * sigma * sigma)));
+        return { x, h: Math.max(12, h) };
+      });
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <line x1="35" y1="150" x2="290" y2="150" stroke="currentColor" strokeOpacity="0.3" />
+          {bars.map((b, idx) => (
+            <rect key={idx} x={45 + idx * 33} y={150 - b.h} width="22" height={b.h} rx="4" fill="#2563eb" fillOpacity="0.85" />
+          ))}
+        </svg>
+      );
+    }
+
+    if (simKey === 'organic-structure') {
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <rect x="25" y="65" width="80" height="46" rx="8" fill="#2563eb" fillOpacity="0.15" stroke="#2563eb" />
+          <text x="65" y="92" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="bold">Mạch {v0}C</text>
+          <line x1="108" y1="88" x2="195" y2="88" stroke="#f59e0b" strokeWidth="3" />
+          <text x="152" y="78" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="bold">{v1}°C · {v2}%</text>
+          <rect x="200" y="65" width="95" height="46" rx="8" fill="#16a34a" fillOpacity="0.15" stroke="#16a34a" />
+          <text x="247" y="92" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="bold">Sản phẩm</text>
+        </svg>
+      );
+    }
+
+    if (simKey === 'function-graph' || simKey === 'calculus-integral' || simKey === 'nuclear-decay') {
+      const pts = Array.from({ length: 31 }, (_, i) => {
+        const xNorm = (i - 15) / 5;
+        let yVal = 0;
+        if (simKey === 'function-graph') yVal = v0 * 0.2 * xNorm * xNorm + v1 * 0.3 * xNorm + v2 * 0.4;
+        else if (simKey === 'calculus-integral') yVal = v2 * 0.25 * xNorm * xNorm - 1;
+        else yVal = 2.5 * Math.pow(0.5, i / 6) - 1.2;
+        const px = 20 + i * 9.3;
+        const py = Math.max(15, Math.min(165, 110 - yVal * 22));
+        return `${px.toFixed(1)},${py.toFixed(1)}`;
+      }).join(' ');
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <line x1="20" y1="110" x2="300" y2="110" stroke="currentColor" strokeOpacity="0.2" />
+          <line x1="160" y1="15" x2="160" y2="165" stroke="currentColor" strokeOpacity="0.2" />
+          <polyline fill="none" stroke="#2563eb" strokeWidth="2.5" points={pts} />
+        </svg>
+      );
+    }
+
+    if (simKey === 'kinematics-motion') {
+      const rad = (v1 * Math.PI) / 180;
+      const pts = Array.from({ length: 26 }, (_, i) => {
+        const t = i * 0.16;
+        const x = 25 + v0 * Math.cos(rad) * t * 3.8;
+        const y = 155 - Math.max(0, v0 * Math.sin(rad) * t - 0.5 * v2 * t * t) * 3.8;
+        return `${Math.min(305, x).toFixed(1)},${Math.max(15, y).toFixed(1)}`;
+      }).join(' ');
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <line x1="20" y1="155" x2="305" y2="155" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
+          <polyline fill="none" stroke="#ea580c" strokeWidth="2.5" strokeDasharray="5 3" points={pts} />
+          <circle cx="25" cy="155" r="5" fill="#2563eb" />
+        </svg>
+      );
+    }
+
+    if (simKey === 'atom-orbitals') {
+      const shells = v0 <= 2 ? 1 : v0 <= 10 ? 2 : 3;
+      const angle = (v1 * Math.PI) / 180;
+      return (
+        <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+          <circle cx="160" cy="90" r="11" fill="#ef4444" />
+          <text x="160" y="94" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="bold">+{v0}</text>
+          {Array.from({ length: shells }, (_, s) => {
+            const r = 28 + s * 22;
+            const ex = 160 + Math.cos(angle + s) * r;
+            const ey = 90 + Math.sin(angle + s) * r;
+            return (
+              <g key={s}>
+                <circle cx="160" cy="90" r={r} fill="none" stroke="currentColor" strokeOpacity="0.3" />
+                <circle cx={ex} cy={ey} r="4" fill="#2563eb" />
+              </g>
+            );
+          })}
+        </svg>
+      );
+    }
+
+    const fill = simKey === 'ph-titration'
+      ? (v0 < 5 ? '#ef4444' : v0 < 7 ? '#f59e0b' : v0 === 7 ? '#22c55e' : '#3b82f6')
+      : `rgba(180, 83, 9, ${(0.15 + (v0 / 120) * 0.65).toFixed(2)})`;
+    return (
+      <svg viewBox="0 0 320 180" className="w-full h-48 rounded-md bg-surface border border-outline">
+        <rect x="115" y="30" width="90" height="120" rx="10" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="2" />
+        <rect x="118" y="65" width="84" height="82" rx="6" fill={fill} />
+        <text x="160" y="112" textAnchor="middle" fill="#fff" fontSize="13" fontWeight="bold">
+          {simKey === 'ph-titration' ? `pH ${v0}` : `${v0}°C`}
+        </text>
+      </svg>
+    );
   };
 
-  const trig = subject === 'toan';
-  const diagram = subject === 'ly'
-    ? <PhysicsDiagram values={values}/>
-    : subject === 'hoa'
-      ? <ChemistryDiagram values={values}/>
-      : subject === 'van'
-        ? <LiteratureDiagram values={values}/>
-        : <div ref={svgRef} onPointerDown={onPointer} onPointerMove={onPointer} onPointerUp={onPointer} onPointerCancel={() => { dragging.current = false; }}><TrigDiagram values={values} showSin={showSin} showCos={showCos} showSymmetry={showSymmetry}/></div>;
+  return (
+    <div className="rounded-xl bg-surface-sidebar border border-outline p-4 sm:p-5 flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-sm sm:text-base font-bold text-primary">
+            {simMeta?.title || profile.label}
+          </h3>
+          <p className="text-xs sm:text-sm opacity-80 mt-0.5">{profile.appHint}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setPlaying((p) => !p);
+            if (typeof onBumpMastery === 'function') onBumpMastery(2);
+          }}
+          className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:opacity-90 transition"
+        >
+          {playing ? 'Tạm dừng' : 'Chạy mô phỏng'}
+        </button>
+      </div>
 
-  const readouts = subject === 'toan'
-    ? [{ label: 'sin(α)', value: Math.sin(values[0]*Math.PI/180).toFixed(3) }, { label: 'cos(α)', value: Math.cos(values[0]*Math.PI/180).toFixed(3) }, { label: 'tan(α)', value: Math.abs(Math.cos(values[0]*Math.PI/180))<.001?'Không xác định':(Math.tan(values[0]*Math.PI/180)).toFixed(3) }, { label: 'Góc phần tư', value: values[0]%90===0?'Trên trục':`Phần tư ${Math.floor(values[0]/90)+1}` }]
-    : subject === 'ly'
-      ? [{ label: 'Li độ x', value: `${(values[1]*Math.cos(values[0]*Math.PI/180)).toFixed(2)} cm` }, { label: 'Vận tốc v', value: `${(-values[2]*values[1]*Math.sin(values[0]*Math.PI/180)).toFixed(2)} cm/s` }, { label: 'Gia tốc a', value: `${(-(values[2]**2)*values[1]*Math.cos(values[0]*Math.PI/180)).toFixed(2)} cm/s²` }, { label: 'Chu kì T', value: `${(2*Math.PI/values[2]).toFixed(2)} s` }]
-      : subject === 'hoa'
-        ? [{ label: 'Nhiệt độ', value: `${values[0]} °C` }, { label: 'Áp suất', value: `${values[1]} atm` }, { label: 'NO₂ bổ sung', value: `${values[2].toFixed(1)} M` }, { label: 'Trạng thái', value: 'Cân bằng động' }]
-        : [{ label: 'Tiến trình', value: `${values[0]}%` }, { label: 'Điểm nhìn', value: ['','Bên ngoài','Gần nhân vật','Nội tâm'][values[1]] }, { label: 'Nhịp điệu', value: `${values[2]}%` }, { label: 'Mạch truyện', value: values[0]>=70?'Cao trào':'Đang phát triển' }];
+      {renderSvg()}
 
-  return <section className="rounded-xl bg-background border border-outline p-4 sm:p-6 flex flex-col gap-4">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h2 className="font-title text-title-md text-on-surface">Mô phỏng tương tác</h2><p className="font-body text-body-sm text-on-surface-muted mt-1">Điều chỉnh tham số và quan sát mô hình thay đổi theo thời gian.</p></div>
-      <div className="flex gap-2"><button type="button" onClick={() => setPlaying((v)=>!v)} className="rounded-full bg-primary text-on-primary px-3.5 py-2 font-label text-label-sm">{playing?'Ⅱ Tạm dừng':'▶ Chạy mô phỏng'}</button><button type="button" onClick={()=>{setValues(config.initial);setPlaying(false);setShowSin(true);setShowCos(false);setShowSymmetry(false);}} className="rounded-full bg-surface border border-outline px-3.5 py-2 font-label text-label-sm text-on-surface">Đặt lại</button></div>
+      <div className="rounded-lg bg-surface-container border border-outline px-3.5 py-2.5 text-xs sm:text-sm font-medium text-primary">
+        {readout}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {profile.sliders.map((slider, idx) => (
+          <label key={slider.label} className="flex flex-col gap-1 text-xs">
+            <span className="flex justify-between font-medium">
+              <span>{slider.label}</span>
+              <span className="text-primary font-semibold">{values[idx]}</span>
+            </span>
+            <input
+              type="range"
+              min={slider.min}
+              max={slider.max}
+              step={slider.step}
+              value={values[idx]}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                setValues((prev) => prev.map((x, i) => (i === idx ? val : x)));
+              }}
+            />
+          </label>
+        ))}
+      </div>
     </div>
-    {trig && <div className="flex flex-wrap items-center gap-2 rounded-lg bg-surface border border-outline px-3 py-2.5">
-      <span className="font-label text-label-sm text-on-surface-muted mr-1">Hiển thị:</span>
-      <button type="button" onClick={()=>setShowSin(v=>!v)} className={`rounded-full px-3 py-1 font-label text-label-sm ${showSin?'bg-teal-700 text-white':'bg-surface-container text-on-surface'}`}>sin(x)</button>
-      <button type="button" onClick={()=>setShowCos(v=>!v)} className={`rounded-full px-3 py-1 font-label text-label-sm ${showCos?'bg-amber-600 text-white':'bg-surface-container text-on-surface'}`}>cos(x)</button>
-      <button type="button" onClick={()=>setShowSymmetry(v=>!v)} className={`rounded-full px-3 py-1 font-label text-label-sm ${showSymmetry?'bg-primary text-on-primary':'bg-surface-container text-on-surface'}`}>Đối xứng sin(x)=m</button>
-    </div>}
-    <div className="rounded-lg bg-surface border border-outline p-2 sm:p-3 overflow-hidden sim-visual">{diagram}</div>
-    <div className="flex flex-wrap items-center gap-2"><span className="font-label text-label-sm text-on-surface-muted">Thiết lập nhanh:</span>{presets[subject].map((preset)=><button key={preset.label} type="button" onClick={()=>applyPreset(preset)} className="rounded-full bg-surface-container border border-outline px-3 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">{preset.label}</button>)}</div>
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      {config.labels.map((label,index)=><label key={label} className="rounded-lg bg-surface border border-outline p-3 flex flex-col gap-2"><span className="font-label text-label-sm text-on-surface-muted">{label}</span><span className="font-mono text-primary font-semibold">{Number(values[index]).toFixed(index===0?0:1)}</span><input type="range" min={config.min[index]} max={config.max[index]} step={config.step[index]} value={values[index]} onChange={(event)=>updateSlider(index,event.target.value)} className="w-full accent-violet-700"/></label>)}
-    </div>
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">{readouts.map((item)=><div key={item.label} className="rounded-lg bg-surface-container p-3"><p className="font-label text-label-sm text-on-surface-muted">{item.label}</p><p className="font-mono text-mono-md text-on-surface mt-1">{item.value}</p></div>)}</div>
-    <p className="font-body text-[11px] text-on-surface-muted">Mô hình mang tính trực quan hóa học tập; các giá trị mô phỏng được dùng để quan sát xu hướng.</p>
-  </section>;
+  );
 }
+
+export default Simulation;

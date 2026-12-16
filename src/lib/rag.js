@@ -74,6 +74,17 @@ function sameGrade(left, right) {
   return Number(left) === Number(right);
 }
 
+export function isCleanRagChunk(chunk) {
+  if (!chunk || chunk.ocrStatus !== 'verified') return false;
+  if (typeof chunk.text !== 'string') return false;
+  const text = chunk.text.trim();
+  if (text.length < 30) return false;
+  const alnum = (text.match(/[a-zA-ZÀ-ỹ0-9]/g) || []).length;
+  if (alnum / text.length < 0.45) return false;
+  if (/[|~_]{2,}|\.{5,}/.test(text)) return false;
+  return true;
+}
+
 export function resolveRagLesson(lessons, { subject, grade, chapter, lesson, appLessonKey }) {
   const candidates = (lessons || []).filter((item) => (
     item?.status === 'ready'
@@ -88,6 +99,19 @@ export function resolveRagLesson(lessons, { subject, grade, chapter, lesson, app
 
   const currentTitle = lesson?.title || '';
   const currentChapter = chapter?.title || '';
+  const lessonNumber = currentTitle.match(/^\s*bài\s*(\d+)/i)?.[1];
+  if (lessonNumber) {
+    const numberedCandidates = candidates.filter((item) => {
+      const packageNumber = String(item.id || item.lessonId || '').match(/(?:bai|lesson)[-_]?0*(\d+)/i)?.[1];
+      return packageNumber && Number(packageNumber) === Number(lessonNumber);
+    });
+    if (numberedCandidates.length === 1) {
+      const numbered = numberedCandidates[0];
+      if (tokenCoverage(currentTitle, numbered.lessonTitle) >= 0.5
+        && tokenJaccard(currentChapter, numbered.chapterTitle) >= 0.25) return numbered;
+    }
+  }
+
   const exact = candidates.filter((item) => normalize(item.lessonTitle) === normalize(currentTitle));
   if (exact.length === 1) return exact[0];
 
@@ -109,46 +133,77 @@ export function verifiedSourcesForLesson(lesson, chunks) {
   const wanted = new Set(lesson.sourceChunkIds || []);
   return (chunks || []).filter((chunk) => (
     wanted.has(chunk.chunkId)
-    && chunk.ocrStatus === 'verified'
+    && isCleanRagChunk(chunk)
     && chunk.subject === lesson.subject
     && sameGrade(chunk.grade, lesson.grade)
     && (!lesson.bookId || !chunk.bookId || chunk.bookId === lesson.bookId)
     && (!lesson.chapterId || !chunk.chapterId || chunk.chapterId === lesson.chapterId)
     && (!lesson.id || !chunk.lessonId || chunk.lessonId === lesson.id)
-    && typeof chunk.text === 'string'
-    && chunk.text.trim().length > 0
   ));
 }
 
-const STOP_WORDS = new Set('va la cua cho trong voi mot nhung cac em minh ban bai hoc nao gi nhu the nao tai sao hay duoc de tu khi den co khong'.split(' '));
+const STOP_WORDS = new Set('va la cua cho trong voi mot nhung cac em minh ban bai hoc nao nay gi nhu the nao tai sao hay duoc de tu khi den co khong giai thich lai tom tat noi dung tong quan'.split(' '));
 
-function queryTokens(value = '') {
+function contentTokens(value = '') {
   return meaningfulTokens(value).filter((token) => token.length > 1 && !STOP_WORDS.has(token));
 }
 
-function scoreSource(source, tokens) {
-  const body = queryTokens(`${source.sectionTitle || ''} ${source.lessonTitle || ''} ${source.text || ''}`);
-  if (!body.length || !tokens.length) return 0;
+function queryTokens(value = '') {
+  return [...new Set(contentTokens(value))];
+}
+
+function scoreSource(source, tokens, tokenWeights) {
+  const body = contentTokens(`${source.sectionTitle || ''} ${source.text || ''}`);
+  if (!body.length || !tokens.length) return { score: 0, matchRatio: 0 };
   const frequencies = new Map();
   body.forEach((token) => frequencies.set(token, (frequencies.get(token) || 0) + 1));
   let score = 0;
-  tokens.forEach((token) => {
+  let matchedWeight = 0;
+  let matchedTokenCount = 0;
+  tokens.forEach((token, index) => {
     const frequency = frequencies.get(token) || 0;
-    if (frequency) score += Math.min(2, 1 + Math.log2(frequency)) + (tokenCoverage(source.lessonTitle, token) ? 0.2 : 0);
+    if (frequency) {
+      const weight = tokenWeights[index];
+      matchedWeight += weight;
+      matchedTokenCount += 1;
+      score += weight * Math.min(2, 1 + Math.log2(frequency));
+    }
   });
-  return score / Math.sqrt(body.length);
+  const bodyBigrams = new Set(body.slice(1).map((token, index) => `${body[index]} ${token}`));
+  const queryBigrams = tokens.slice(1).map((token, index) => `${tokens[index]} ${token}`);
+  const matchedPhraseCount = queryBigrams.filter((phrase) => bodyBigrams.has(phrase)).length;
+  const totalWeight = tokenWeights.reduce((sum, weight) => sum + weight, 0);
+  return {
+    score: score / Math.sqrt(body.length),
+    matchRatio: totalWeight ? matchedWeight / totalWeight : 0,
+    matchedTokenCount,
+    matchedPhraseCount,
+  };
 }
 
 export function retrieveVerifiedSources(lesson, chunks, query, limit = 4) {
   const sources = verifiedSourcesForLesson(lesson, chunks);
   if (!sources.length) return [];
   const tokens = queryTokens(query);
-  const ranked = sources.map((source, index) => ({ source, index, score: scoreSource(source, tokens) }))
+  const tokenWeights = tokens.map((token) => {
+    const documentFrequency = sources.reduce((count, source) => (
+      count + (new Set(contentTokens(`${source.sectionTitle || ''} ${source.text || ''}`)).has(token) ? 1 : 0)
+    ), 0);
+    const documentCount = sources.length;
+    const inverseFrequency = Math.log(1 + ((documentCount - documentFrequency + 0.5) / (documentFrequency + 0.5)));
+    return 1 + inverseFrequency;
+  });
+  const ranked = sources.map((source, index) => ({ source, index, ...scoreSource(source, tokens, tokenWeights) }))
     .sort((a, b) => b.score - a.score || a.index - b.index);
-  const matched = ranked.filter((item) => item.score > 0).slice(0, limit);
-  // A question can use different wording from the OCR. In that case, stay inside
-  // the selected, verified lesson package and provide only its first few chunks.
-  return (matched.length ? matched : ranked.slice(0, limit)).map(({ source }) => source);
+  if (!tokens.length) return ranked.slice(0, limit).map(({ source }) => source);
+  const requiredPhrases = tokens.length >= 5 ? 2 : tokens.length >= 3 ? 1 : 0;
+  const matched = ranked.filter((item) => (
+    item.score > 0
+    && item.matchRatio >= 0.75
+    && item.matchedTokenCount >= Math.min(2, tokens.length)
+    && item.matchedPhraseCount >= requiredPhrases
+  )).slice(0, limit);
+  return matched.map(({ source }) => source);
 }
 
 export function formatRagSources(sources) {

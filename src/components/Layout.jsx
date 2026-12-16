@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SUBJECT_META } from '../data/appData.js';
 
 const icon = (name, className = '') => <span className={`material-symbols-outlined ${className}`.trim()} aria-hidden="true">{name}</span>;
@@ -11,53 +11,86 @@ const navItems = [
 
 export function Header({ grade, subject, streak, dueCount, errorCount, darkMode, pomoSeconds, pomoPhase, pomoRunning, onChooseGrade, onChooseSubject, onToggleTheme, onTogglePomodoro, onOpenAi, onHome }) {
   const [selectorOpen, setSelectorOpen] = useState(false);
+  const selectorRef = useRef(null);
+  const selectableSubjects = Object.entries(SUBJECT_META).filter(([key]) => key !== 'van');
+  const selectedSubject = selectableSubjects.find(([key]) => key === subject)?.[1] || SUBJECT_META.toan;
   const timeLabel = `${String(Math.floor(pomoSeconds / 60)).padStart(2, '0')}:${String(pomoSeconds % 60).padStart(2, '0')}`;
+
+  useEffect(() => {
+    if (!selectorOpen) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!selectorRef.current?.contains(event.target)) setSelectorOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setSelectorOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [selectorOpen]);
+
   return (
     <header className="ed-header sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-outline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[72px] flex items-center justify-between gap-3">
-        <button type="button" onClick={onHome} className="flex items-center gap-2.5 text-left shrink-0" aria-label="EduMind trang chủ">
-          <span className="ed-brand-mark w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">{icon('school', 'text-2xl')}</span>
-          <span className="flex flex-col">
-            <span className="font-headline text-title-md font-bold text-on-surface leading-tight">EduMind</span>
-            <span className="brand-subtitle">THPT Trần Quý Cáp <i/> AI Learning</span>
-          </span>
-        </button>
+        <div className="relative flex items-center gap-2 shrink-0" ref={selectorRef}>
+          <button type="button" onClick={onHome} className="flex items-center gap-2.5 text-left shrink-0" aria-label="EduMind trang chủ">
+            <span className="ed-brand-mark w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">{icon('school', 'text-2xl')}</span>
+            <span className="flex flex-col">
+              <span className="font-headline text-title-md font-bold text-on-surface leading-tight">EduMind</span>
+              <span className="brand-subtitle">THPT Trần Quý Cáp <i/> AI Learning</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectorOpen((open) => !open)}
+            className="ed-selector-trigger inline-flex min-h-10 items-center gap-1.5 rounded-full border border-outline bg-surface-container px-2.5 sm:px-3 font-label text-label-sm text-on-surface hover:border-primary hover:bg-primary-container transition-colors"
+            aria-label={`Chọn lớp và môn học. Hiện tại: lớp ${grade}, ${selectedSubject.name}`}
+            aria-expanded={selectorOpen}
+            aria-controls="ed-selector-menu"
+          >
+            {icon('tune', 'text-primary')}
+            <span className="hidden sm:inline">Lớp {grade} · {selectedSubject.short}</span>
+            {icon(selectorOpen ? 'expand_less' : 'expand_more', 'text-base')}
+          </button>
 
-        <div className="hidden lg:flex items-center gap-5">
-          <div className="flex flex-col gap-1">
-            <span className="font-label text-[10px] text-on-surface-muted uppercase tracking-wide">Khối lớp</span>
-            <div className="inline-flex items-center gap-1 rounded-full bg-surface-container p-1 border border-outline">
-              {['10', '11', '12'].map((item) => <button key={item} type="button" aria-pressed={grade === item} onClick={() => onChooseGrade(item)} className={`rounded-full px-3 py-1 font-label text-label-sm transition-colors ${grade === item ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'}`}>Lớp {item}</button>)}
+          {selectorOpen && <div id="ed-selector-menu" role="dialog" aria-label="Chọn khối lớp và môn học" className="ed-selector-popover absolute left-0 top-full z-[60] mt-3 w-[min(390px,calc(100vw-24px))] rounded-2xl border border-outline bg-surface p-4 shadow-2xl sm:p-5">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div><h2 className="font-title text-title-md text-on-surface">Không gian học tập</h2><p className="mt-1 font-body text-body-sm text-on-surface-muted">Chọn lớp và môn để xem nội dung phù hợp.</p></div>
+              <button type="button" onClick={() => setSelectorOpen(false)} className="rounded-full p-1.5 text-on-surface-muted hover:bg-surface-container" aria-label="Đóng menu">{icon('close')}</button>
             </div>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="font-label text-[10px] text-on-surface-muted uppercase tracking-wide">Môn học</span>
-            <div className="inline-flex items-center gap-1 rounded-full bg-surface-container p-1 border border-outline">
-              {Object.entries(SUBJECT_META).map(([key, meta]) => <button key={key} type="button" aria-pressed={subject === key} onClick={() => onChooseSubject(key)} className={`rounded-full px-3 py-1 font-label text-label-sm transition-colors ${subject === key ? 'bg-subject text-on-subject shadow-sm' : 'text-on-surface-muted hover:text-on-surface'}`}>{meta.short}</button>)}
-            </div>
-          </div>
+            <section className="mb-4">
+              <h3 className="mb-2 font-label text-label-sm text-on-surface-muted">Khối lớp</h3>
+              <div className="grid grid-cols-3 gap-2">
+                {['10', '11', '12'].map((item) => <button key={item} type="button" aria-pressed={grade === item} onClick={() => onChooseGrade(item)} className={`ed-selector-option min-h-10 rounded-xl border px-2 font-label text-label-sm transition-colors ${grade === item ? 'border-primary bg-primary text-on-primary shadow-sm' : 'border-outline bg-surface-container text-on-surface hover:border-primary'}`}><span>Lớp {item}</span>{grade === item && icon('check_circle', 'text-lg')}</button>)}
+              </div>
+            </section>
+            <section>
+              <h3 className="mb-2 font-label text-label-sm text-on-surface-muted">Môn học</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {selectableSubjects.map(([key, meta]) => <button key={key} type="button" aria-pressed={subject === key} onClick={() => onChooseSubject(key)} className={`ed-selector-option is-subject min-h-10 rounded-xl border px-3 font-label text-label-sm transition-colors ${subject === key ? 'border-subject bg-subject text-on-subject shadow-sm' : 'border-outline bg-surface-container text-on-surface hover:border-subject'}`}><span>{meta.name}</span>{subject === key && icon('check_circle', 'text-lg')}</button>)}
+              </div>
+            </section>
+            <button type="button" onClick={() => setSelectorOpen(false)} className="mt-4 w-full rounded-xl bg-primary-container px-4 py-2.5 font-label text-label-sm text-on-primary-container">Xong</button>
+          </div>}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <span className="streak-pill hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-sm">{icon('local_fire_department')} <span>{streak} ngày</span></span>
+          <span className="streak-pill hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-sm" title="Tăng streak khi hoàn thành phiên học, trả lời đúng câu luyện tập hoặc đánh dấu đã học">{icon('local_fire_department')} <span>{streak} ngày</span></span>
           <button type="button" onClick={onTogglePomodoro} className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-surface border border-outline px-3 py-2 font-mono text-mono-md text-on-surface hover:border-primary" title={pomoRunning ? 'Tạm dừng bộ đếm' : 'Bắt đầu bộ đếm'}>
             {icon(pomoRunning ? 'pause' : 'timer', 'text-primary')} <span className="tabular-nums">{timeLabel}</span>
           </button>
           <button type="button" onClick={onToggleTheme} className="theme-toggle" aria-label={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'} aria-pressed={darkMode}><span>{icon(darkMode ? 'light_mode' : 'dark_mode')}</span><span className="theme-toggle-label">{darkMode ? 'Tối' : 'Sáng'}</span></button>
           <button type="button" onClick={onOpenAi} className="ai-header-button hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-sm hover:bg-primary-hover">{icon('auto_awesome')} Gia sư AI</button>
-          <button type="button" onClick={() => setSelectorOpen((open) => !open)} className="lg:hidden inline-flex items-center gap-1 rounded-full bg-surface-container border border-outline px-3 py-2 font-label text-label-sm">{icon('tune')} <span>{grade && subject ? `${grade} · ${SUBJECT_META[subject].short}` : 'Chọn lớp · môn'}</span></button>
         </div>
       </div>
-      {selectorOpen && <div className="lg:hidden border-t border-outline bg-surface px-4 py-3 flex flex-col gap-3">
-        <div><p className="font-label text-label-sm text-on-surface-muted mb-2">Khối lớp</p><div className="flex gap-2">{['10','11','12'].map((item)=><button key={item} onClick={()=>{onChooseGrade(item);setSelectorOpen(false);}} className={`rounded-full px-4 py-1.5 text-label-sm ${grade===item?'bg-primary text-on-primary':'bg-surface-container text-on-surface'}`}>Lớp {item}</button>)}</div></div>
-        <div><p className="font-label text-label-sm text-on-surface-muted mb-2">Môn học</p><div className="flex flex-wrap gap-2">{Object.entries(SUBJECT_META).map(([key,meta])=><button key={key} onClick={()=>{onChooseSubject(key);setSelectorOpen(false);}} className={`rounded-full px-4 py-1.5 text-label-sm ${subject===key?'bg-subject text-on-subject':'bg-surface-container text-on-surface'}`}>{meta.name}</button>)}</div></div>
-        <button onClick={()=>setSelectorOpen(false)} className="self-end text-primary font-label text-label-sm">Đóng</button>
-      </div>}
     </header>
   );
 }
 
-export function Sidebar({ view, grade, subject, dueCount, errorCount, pomoSeconds, pomoPhase, pomoRunning, pomoMinutes = 25, pomoBreakMinutes = 5, onNavigate, onOpenExercises, onTogglePomodoro, onSetPomodoroPreset, onOpenReminder }) {
+export function Sidebar({ view, grade, subject, dueCount, errorCount, pomoSeconds, pomoPhase, pomoRunning, pomoMinutes = 25, pomoBreakMinutes = 5, pomoPreset = '', onNavigate, onOpenExercises, onTogglePomodoro, onSetPomodoroPreset, onOpenReminder }) {
   const timeLabel = `${String(Math.floor(pomoSeconds / 60)).padStart(2, '0')}:${String(pomoSeconds % 60).padStart(2, '0')}`;
   return (
     <aside className="ed-sidebar hidden md:flex w-64 xl:w-72 shrink-0 rounded-xl bg-surface-sidebar border border-outline p-4 flex-col justify-between gap-5 md:sticky md:top-24">
@@ -77,7 +110,7 @@ export function Sidebar({ view, grade, subject, dueCount, errorCount, pomoSecond
         <div className="flex items-center justify-between"><span className="font-label text-label-sm text-on-surface-muted">Pomodoro</span><span className="text-[10px] text-on-surface-muted">{pomoPhase==='study'?`Phiên học · ${pomoMinutes}/${pomoBreakMinutes}`:`Giải lao · ${pomoBreakMinutes} phút`}</span></div>
         <div className="font-mono text-2xl font-semibold text-primary text-center tabular-nums">{timeLabel}</div>
         <div className="grid grid-cols-3 gap-1.5">
-          {[{study:10,rest:5,label:'10/5'},{study:25,rest:5,label:'25/5'},{study:45,rest:10,label:'45/10'}].map((preset)=><button key={preset.label} type="button" onClick={()=>onSetPomodoroPreset?.(preset.study,preset.rest)} className={`rounded-md border px-2 py-1.5 font-label text-[10px] ${pomoMinutes===preset.study&&pomoBreakMinutes===preset.rest?'border-primary bg-primary-container text-on-primary-container':'border-outline bg-surface-container text-on-surface-muted hover:border-primary'}`}>{preset.label}</button>)}
+          {[{study:10,rest:5,label:'10/5'},{study:25,rest:5,label:'25/5'},{study:45,rest:10,label:'45/10'}].map((preset)=>{const selected=pomoPreset===preset.label;return <button key={preset.label} type="button" aria-pressed={selected} onClick={()=>onSetPomodoroPreset?.(preset.study,preset.rest)} className={`ed-pomodoro-preset rounded-md border px-2 py-1.5 font-label text-[10px] ${selected?'border-primary bg-primary-container text-on-primary-container':'border-outline bg-surface-container text-on-surface-muted hover:border-primary'}`}>{preset.label}</button>;})}
         </div>
         <button type="button" onClick={onTogglePomodoro} className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-container border border-outline px-3 py-2 font-label text-label-sm hover:border-primary">{icon(pomoRunning?'pause':'play_arrow')} {pomoRunning?'Tạm dừng':'Bắt đầu phiên học'}</button>
       </div>
@@ -93,7 +126,7 @@ export function MobileNav({ view, dueCount, errorCount, onNavigate, onOpenAi }) 
     { id:'error-log', label:'Lỗi sai', icon:'warning', badge:errorCount },
   ];
   return <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md border-t border-outline grid grid-cols-5 h-16" aria-label="Điều hướng di động">
-    {items.map((item)=><button key={item.id} type="button" onClick={()=>onNavigate(item.id)} className={`relative flex flex-col items-center justify-center gap-0.5 font-label text-[10px] ${view===item.id?'text-primary font-semibold':'text-on-surface-muted'}`}>
+    {items.map((item)=><button key={item.id} type="button" aria-current={view===item.id?'page':undefined} onClick={()=>onNavigate(item.id)} className={`ed-mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 font-label text-[10px] ${view===item.id?'text-primary font-semibold':'text-on-surface-muted'}`}>
       {icon(item.icon,'text-xl')}<span>{item.label}</span>{item.badge>0&&<span className="absolute top-1.5 right-3 rounded-full bg-error text-on-error px-1.5 text-[9px]">{item.badge}</span>}
     </button>)}
     <button type="button" onClick={onOpenAi} className="flex flex-col items-center justify-center gap-0.5 text-primary font-label text-[10px]">{icon('auto_awesome','text-xl')}<span>Gia sư AI</span></button>

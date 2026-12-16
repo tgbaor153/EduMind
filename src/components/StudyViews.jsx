@@ -1,8 +1,8 @@
+import LessonLeadSection from './LessonLeadSection';
 import React, { useMemo, useState } from 'react';
 import { SUBJECT_META } from '../data/appData.js';
 import { MathContent } from './MathContent.jsx';
 import { Simulation } from './Simulation.jsx';
-import { citationForSource } from '../lib/rag.js';
 
 const Icon = ({ children, className = '' }) => <span className={`material-symbols-outlined ${className}`.trim()} aria-hidden="true">{children}</span>;
 
@@ -36,15 +36,15 @@ export function HomeView({ grade, subject, chapters, activeHook, hookRevealed, m
           <div><span className="rounded-full bg-subject-container text-on-subject-container px-3 py-1 font-label text-label-sm">{hook.tag}</span><p className="font-label text-label-sm text-primary mt-4">BÍ MẬT KHOA HỌC HÔM NAY</p></div>
           <h1 className="font-display text-display-lg-mobile sm:text-display-lg text-on-surface text-balance">{hook.question}</h1>
           <p className="font-body text-body-md text-on-surface-muted">{hook.teaser}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">{hook.guesses.map((guess,index)=><button key={guess.label} type="button" onClick={()=>{setSelectedGuess(index);onRevealHook();}} className={`rounded-lg border p-3.5 text-left font-body text-body-sm transition-colors ${selectedGuess===index?'border-primary bg-primary-container text-on-primary-container':'border-outline bg-surface-container hover:border-primary text-on-surface'}`}>{guess.label}</button>)}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">{hook.guesses.map((guess,index)=><button key={guess.label} type="button" aria-pressed={selectedGuess===index} onClick={()=>{setSelectedGuess(index);onRevealHook();}} className={`ed-home-choice rounded-lg border p-3.5 text-left font-body text-body-sm transition-colors ${selectedGuess===index?'border-primary bg-primary-container text-on-primary-container':'border-outline bg-surface-container hover:border-primary text-on-surface'}`}><span>{guess.label}</span>{selectedGuess===index&&<Icon>check_circle</Icon>}</button>)}</div>
           {hookRevealed && <div className="rounded-md bg-success-container text-on-success-container p-3.5 font-body text-body-sm"><strong>{selectedGuess!==null&&hook.guesses[selectedGuess]?.isBest?'Chính xác!':'Cùng khám phá nhé!'}</strong> {hook.reveal}</div>}
           <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>{onChooseSubject(hook.subject);onChooseGrade(hook.grade||'11');}} className="self-start inline-flex items-center gap-1.5 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-sm hover:bg-primary-hover">Khám phá bài học này <Icon>arrow_forward</Icon></button><button type="button" onClick={()=>{setSelectedGuess(null);onChangeHook();}} className="inline-flex items-center gap-1.5 rounded-full bg-surface-container border border-outline px-4 py-2 font-label text-label-sm text-on-surface"> <Icon>refresh</Icon> Đổi câu dẫn dắt</button></div>
         </div>
         <div className="bg-surface-sidebar p-6 flex flex-col items-center justify-center gap-4"><ChapterIllustration type={hook.svgType}/><p className="font-label text-label-sm text-on-surface-muted text-center">{hook.caption}</p><div className="rounded-xl bg-surface border border-outline p-4 w-full max-w-xs"><p className="font-label text-label-sm text-on-surface-muted mb-2">BẮT ĐẦU HÀNH TRÌNH</p><p className="font-title text-title-md text-on-surface">Chọn khối lớp và môn học</p><p className="font-body text-body-sm text-on-surface-muted mt-1">Bạn có thể thay đổi lựa chọn bất cứ lúc nào.</p></div></div>
       </div>
       <div className="rounded-xl bg-surface border border-outline p-5 sm:p-6 flex flex-col gap-4"><div><h2 className="font-title text-title-md text-on-surface">Thiết lập không gian học tập</h2><p className="font-body text-body-sm text-on-surface-muted">Chọn khối lớp và môn học để xem mục lục theo chương trình Kết nối tri thức.</p></div>
-        <div><p className="font-label text-label-sm text-on-surface-muted mb-2">Khối lớp</p><div className="flex flex-wrap gap-2">{['10','11','12'].map(item=><button key={item} onClick={()=>onChooseGrade(item)} className={`rounded-full px-4 py-2 font-label text-label-sm ${grade===item?'bg-primary text-on-primary':'bg-surface-container border border-outline text-on-surface'}`}>Lớp {item}</button>)}</div></div>
-        <div><p className="font-label text-label-sm text-on-surface-muted mb-2">Môn học</p><div className="flex flex-wrap gap-2">{subjectOptions.map(([key,item])=><button key={key} onClick={()=>onChooseSubject(key)} className={`rounded-full px-4 py-2 font-label text-label-sm ${subject===key?'bg-subject text-on-subject':'bg-surface-container border border-outline text-on-surface'}`}>{item.name}</button>)}</div></div>
+        <div><p className="font-label text-label-sm text-on-surface-muted mb-2">Khối lớp</p><div className="flex flex-wrap gap-2">{['10','11','12'].map(item=><button key={item} type="button" aria-pressed={grade===item} onClick={()=>onChooseGrade(item)} className={`ed-home-selector rounded-full px-4 py-2 font-label text-label-sm ${grade===item?'bg-primary text-on-primary':'bg-surface-container border border-outline text-on-surface'}`}>Lớp {item}{grade===item&&<Icon>check_circle</Icon>}</button>)}</div></div>
+        <div><p className="font-label text-label-sm text-on-surface-muted mb-2">Môn học</p><div className="flex flex-wrap gap-2">{subjectOptions.map(([key,item])=><button key={key} type="button" aria-pressed={subject===key} onClick={()=>onChooseSubject(key)} className={`ed-home-selector is-subject rounded-full px-4 py-2 font-label text-label-sm ${subject===key?'bg-subject text-on-subject':'bg-surface-container border border-outline text-on-surface'}`}>{item.name}{subject===key&&<Icon>check_circle</Icon>}</button>)}</div></div>
       </div>
     </> : <>
       <div className="course-intro">
@@ -70,10 +70,14 @@ export function HomeView({ grade, subject, chapters, activeHook, hookRevealed, m
   </section>;
 }
 
-export function LessonView({ grade, subject, chapters, activeChapterIndex, activeLessonIndex, currentLesson, lessonContent, currentMastery, masteryMap, simPreset, ragStatus, ragSources = [], onBackHome, onChooseLesson, onOpenExercises, onOpenAi, onBumpMastery }) {
+export function LessonView({ grade, subject, chapters, activeChapterIndex, activeLessonIndex, currentLesson, lessonContent, currentMastery, masteryMap, simPreset, ragStatus, ragSources = [], ragLesson, onNeedHelp, onBackHome, onChooseLesson, onOpenExercises, onOpenAi, onBumpMastery, onRecordStudyActivity }) {
   const [outlineOpen, setOutlineOpen] = useState(false);
   const chapter = chapters[activeChapterIndex] || chapters[0];
   const meta = SUBJECT_META[subject];
+  const markAsStudied = () => {
+    onBumpMastery(5);
+    onRecordStudyActivity?.();
+  };
   return <section className="flex flex-col gap-6">
     <div className="rounded-lg bg-surface border border-outline px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-1.5 font-body text-body-sm text-on-surface-muted"><button onClick={onBackHome} className="hover:text-primary hover:underline font-medium">Trang chủ</button><span>›</span><span>Lớp {grade}</span><span>›</span><button onClick={onBackHome} className="hover:text-primary hover:underline font-medium">{meta.name}</button><span>›</span><span>{chapter.title.split(':')[0]}</span></div>
@@ -84,25 +88,27 @@ export function LessonView({ grade, subject, chapters, activeChapterIndex, activ
         {chapters.map((item,cIndex)=><div key={item.id} className="flex flex-col gap-1.5"><h3 className="font-label text-label-sm text-on-surface px-2">{item.title}</h3>{item.lessons.map((lesson,lIndex)=><button key={`${cIndex}-${lIndex}`} onClick={()=>{onChooseLesson(cIndex,lIndex);setOutlineOpen(false);}} className={`text-left rounded-md px-3 py-2 font-body text-body-sm transition-colors ${cIndex===activeChapterIndex&&lIndex===activeLessonIndex?'bg-primary-container text-on-primary-container font-semibold border-l-4 border-primary':'text-on-surface-muted hover:bg-surface hover:text-on-surface'}`}>{lesson}</button>)}</div>)}
       </aside>
       <article className="rounded-xl bg-surface border border-outline p-5 sm:p-8 flex flex-col gap-6 min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-subject-container text-on-subject-container px-3 py-1 font-label text-label-sm">{meta.short} {grade} · KNTT</span><span className={`rounded-full px-3 py-1 font-label text-label-sm ${currentMastery>=75?'bg-success-container text-on-success-container':currentMastery>0?'bg-primary-container text-on-primary-container':'bg-surface-container text-on-surface-muted'}`}>{currentMastery>=75?`Làm chủ (${currentMastery}%)`:currentMastery>0?`Đang luyện (${currentMastery}%)`:'Mới khám phá'}</span></div>
-        <div className="flex flex-wrap items-start justify-between gap-3"><h1 className="font-headline text-headline-lg text-on-surface text-balance max-w-3xl">{currentLesson}</h1><button type="button" onClick={onOpenExercises} className="inline-flex items-center gap-1.5 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-sm"><Icon>edit_note</Icon> Luyện tập 3 bước</button></div>
-        {ragStatus !== 'loading' && <section className={`rag-source-panel ${ragSources.length ? 'has-sources' : 'no-sources'} rounded-lg border p-4 sm:p-5`} aria-label="Nguồn học liệu đã kiểm chứng">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2"><Icon className="text-xl">{ragSources.length ? 'library_books' : 'menu_book'}</Icon><h2 className="font-title text-title-md">Nguồn học liệu</h2></div>
-            {ragSources.length > 0 && <span className="rag-source-verified font-label text-label-sm"><Icon className="text-base">verified</Icon> Đã xác minh · {Math.min(ragSources.length, 2)} đoạn xem trước</span>}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-subject-container text-on-subject-container px-3 py-1 font-label text-label-sm">{meta.short} {grade} · KNTT</span>
+            {ragStatus !== 'loading' && ragSources.length > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-success-container text-on-success-container px-2.5 py-1 font-label text-label-sm">
+                <Icon className="text-sm">verified</Icon> Chuẩn SGK
+              </span>
+            )}
           </div>
-          {ragSources.length > 0 ? <div className="flex flex-col gap-3">{ragSources.slice(0, 2).map((source) => <article className="rag-source-excerpt rounded-md border p-3 sm:p-4" key={source.chunkId}>
-            <p className="font-label text-label-sm text-on-surface-muted mb-2">{citationForSource(source)}{source.sectionTitle ? ` · ${source.sectionTitle}` : ''}</p>
-            <MathContent className="rag-source-text font-body text-body-sm text-on-surface leading-relaxed">{source.text.trim()}</MathContent>
-          </article>)}</div> : <p className="font-body text-body-sm text-on-surface-muted">{ragStatus === 'unavailable' ? 'Kho nguồn SGK chưa sẵn sàng. Bài học và mô phỏng vẫn dùng bình thường.' : 'Chưa có trích đoạn SGK đã kiểm chứng cho bài này. Gia sư sẽ không tự tạo số trang hoặc trích dẫn.'}</p>}
-        </section>}
-        <div className="rounded-lg border border-outline overflow-hidden"><div className="grid grid-cols-3 bg-surface-container">{['1. Gợi mở tư duy','2. Bản chất cốt lõi','3. Mô phỏng trực quan'].map((step,index)=><div key={step} className={`p-2.5 sm:p-3 text-center font-label text-[10px] sm:text-label-sm ${index===0?'text-primary':''}`}>{step}</div>)}</div></div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <section className="rounded-lg bg-surface-sidebar border border-outline p-5 flex flex-col gap-2"><div className="flex items-center gap-2 text-primary"><Icon>psychology</Icon><h2 className="font-title text-title-md">1. Gợi mở tư duy</h2></div><MathContent className="font-body text-body-md text-on-surface text-pretty leading-relaxed">{lessonContent.socratic}</MathContent></section>
-          <section className="rounded-lg bg-subject-container/50 border border-outline p-5 flex flex-col gap-2"><div className="flex items-center gap-2 text-on-subject-container"><Icon>lightbulb</Icon><h2 className="font-title text-title-md">2. Bản chất cốt lõi</h2></div><MathContent className="font-body text-body-md text-on-surface text-pretty leading-relaxed">{lessonContent.core}</MathContent></section>
+          <span className={`rounded-full px-3 py-1 font-label text-label-sm ${currentMastery>=75?'bg-success-container text-on-success-container':currentMastery>0?'bg-primary-container text-on-primary-container':'bg-surface-container text-on-surface-muted'}`}>{currentMastery>=75?`Làm chủ (${currentMastery}%)`:currentMastery>0?`Đang luyện (${currentMastery}%)`:'Mới khám phá'}</span>
         </div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><h1 className="font-headline text-headline-lg text-on-surface text-balance max-w-3xl">{currentLesson}</h1><button type="button" onClick={onOpenExercises} className="inline-flex items-center gap-1.5 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-sm"><Icon>edit_note</Icon> Luyện tập 3 bước</button></div>
+        <div className="rounded-lg border border-outline overflow-hidden"><div className="grid grid-cols-3 bg-surface-container">{['1. Gợi mở tư duy','2. Bản chất cốt lõi','3. Mô phỏng trực quan'].map((step,index)=><div key={step} className={`p-2.5 sm:p-3 text-center font-label text-[10px] sm:text-label-sm ${index===0?'text-primary':''}`}>{step}</div>)}</div></div>
+        <LessonLeadSection
+            ragLesson={ragLesson}
+            fallbackContent={lessonContent}
+            onUnderstood={markAsStudied}
+            onNeedHelp={onNeedHelp || (() => onOpenAi())}
+          />
         <div className="flex flex-col gap-2"><h2 className="font-title text-title-md text-on-surface">3. {lessonContent.simTitle}</h2><p className="font-body text-body-sm text-on-surface-muted">{lessonContent.simSubtitle}</p><Simulation key={subject} subject={subject} externalPreset={simPreset} onBumpMastery={onBumpMastery}/></div>
-        <div className="rounded-lg bg-surface-container p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="font-label text-label-sm text-on-surface">Hoàn thành phần học</p><p className="font-body text-body-sm text-on-surface-muted">Luyện tập để củng cố kiến thức và tăng mức độ làm chủ.</p></div><button onClick={()=>onBumpMastery(5)} className="rounded-full bg-success text-on-success px-4 py-2 font-label text-label-sm">Đánh dấu đã học</button></div>
+        <div className="rounded-lg bg-surface-container p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="font-label text-label-sm text-on-surface">Hoàn thành phần học</p><p className="font-body text-body-sm text-on-surface-muted">Luyện tập để củng cố kiến thức và tăng mức độ làm chủ.</p></div><button onClick={markAsStudied} className="rounded-full bg-success text-on-success px-4 py-2 font-label text-label-sm">Đánh dấu đã học</button></div>
       </article>
     </div>
   </section>;
