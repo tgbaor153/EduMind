@@ -8,9 +8,9 @@ EduMind uses Google only to sign a learner in. It does not request Gmail inbox a
 2. In Google Cloud Console, create an OAuth client with application type **Web application**.
 3. In Supabase **Authentication → Sign In / Providers → Google**, enable Google and enter the Google OAuth Client ID and Client Secret. Keep the Google Client Secret in Supabase only; never put it in `.env`, Vite variables, or Git.
 4. Copy the Supabase callback URL shown on that Google provider page into the Google OAuth client's **Authorized redirect URIs**.
-5. In Supabase **Authentication → URL Configuration**, set the local site URL to `http://localhost:5173/` for development and add `http://localhost:5173/**` to the redirect allow list. For a deployed site, set the production origin and add its exact redirect URL. Add the web origins to the Google OAuth client too.
+5. In Supabase **Authentication → URL Configuration**, set the local site URL to `http://localhost:5173/` for normal Vite development and allow the exact local origins you use, for example `http://localhost:5173/**`, `http://127.0.0.1:4180/**`, and `http://localhost:4180/**` when using the shared preview. For a deployed site, set the production origin and add its exact redirect URL. Add the web origins to the Google OAuth client too.
 
-The callback URL used by Google and the final URL users return to are different: Google returns to Supabase's callback; Supabase then redirects to EduMind. See [Supabase's Google provider guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) and [redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls).
+The callback URL used by Google and the final URL users return to are different: Google returns to Supabase's callback; Supabase then redirects to EduMind. For this product, enable Google sign-in only; it uses the learner's Google identity and email address, not Gmail inbox access. See [Supabase's Google provider guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) and [redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls).
 
 ## 2. Create the private progress table
 

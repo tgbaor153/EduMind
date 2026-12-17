@@ -10,7 +10,7 @@ const navItems = [
   { id: 'error-log', icon: 'warning', label: 'Sổ lỗi sai cá nhân' },
 ];
 
-export function Header({ grade, subject, streak, dueCount, errorCount, darkMode, pomoSeconds, pomoPhase, pomoRunning, accountUser, accountStatus, syncStatus, accountError, onGoogleSignIn, onSignOut, onChooseGrade, onChooseSubject, onToggleTheme, onTogglePomodoro, onOpenAi, onHome }) {
+export function Header({ grade, subject, streak, dueCount, errorCount, darkMode, pomoSeconds, pomoPhase, pomoRunning, accountUser, accountStatus, syncStatus, accountError, accountBusy = false, onGoogleSignIn, onSignOut, onRetryAccountSync, onChooseGrade, onChooseSubject, onToggleTheme, onTogglePomodoro, onOpenAi, onHome }) {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const selectorRef = useRef(null);
@@ -93,17 +93,21 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
               {accountUser ? <>
                 <p className="font-label text-label-sm text-on-surface-muted">Đang đăng nhập</p>
                 <p className="mt-1 break-all font-body text-body-sm font-semibold text-on-surface">{accountUser.email || 'Tài khoản Google'}</p>
-                <p className="mt-2 flex items-center gap-1.5 font-body text-[12px] text-on-surface-muted">{icon(syncStatus === 'synced' ? 'cloud_done' : syncStatus === 'saving' ? 'cloud_upload' : syncStatus === 'error' ? 'cloud_off' : 'cloud_sync')}{syncStatus === 'synced' ? 'Đã đồng bộ dữ liệu học tập' : syncStatus === 'saving' ? 'Đang lưu dữ liệu lên tài khoản…' : syncStatus === 'offline' ? 'Đang dùng bản lưu trên thiết bị' : syncStatus === 'error' ? 'Đồng bộ gặp lỗi' : 'Đang tải dữ liệu tài khoản…'}</p>
+                <p className="mt-2 flex items-center gap-1.5 font-body text-body-sm text-on-surface-muted" role="status">{icon(syncStatus === 'synced' ? 'cloud_done' : syncStatus === 'saving' ? 'cloud_upload' : syncStatus === 'error' || syncStatus === 'offline' ? 'cloud_off' : 'cloud_sync')}{syncStatus === 'synced' ? 'Đã đồng bộ dữ liệu học tập' : syncStatus === 'saving' ? 'Đang lưu dữ liệu lên tài khoản…' : syncStatus === 'offline' ? 'Ngoại tuyến · dữ liệu được giữ trên thiết bị' : syncStatus === 'error' ? 'Chưa đồng bộ được dữ liệu' : 'Đang tải dữ liệu tài khoản…'}</p>
+                {accountError && <p className="mt-2 font-body text-body-sm text-error" role="alert">{accountError}</p>}
+                {(syncStatus === 'offline' || syncStatus === 'error') && <button type="button" onClick={onRetryAccountSync} className="mt-3 min-h-11 w-full rounded-xl border border-outline bg-surface-container px-3 py-2 font-label text-label-sm font-semibold text-on-surface hover:border-primary">Thử đồng bộ lại</button>}
                 <button type="button" onClick={onSignOut} className="mt-4 w-full rounded-xl border border-outline bg-surface-container px-3 py-2 font-label text-label-sm text-on-surface hover:border-primary">Đăng xuất</button>
               </> : accountStatus === 'unconfigured' ? <>
                 <h2 className="font-title text-title-md text-on-surface">Đăng nhập bằng Google</h2>
-                <p className="mt-2 font-body text-body-sm leading-relaxed text-on-surface-muted">Tính năng đã được chuẩn bị nhưng cần kết nối dự án Supabase và bật Google OAuth. Hiện dữ liệu vẫn lưu trên trình duyệt này.</p>
-                {accountError && <p className="mt-2 text-[12px] text-error">{accountError}</p>}
+                <p className="mt-2 font-body text-body-sm leading-relaxed text-on-surface-muted">Dùng tài khoản Google cá nhân để đồng bộ flashcard, sổ lỗi sai và tiến độ giữa các thiết bị. EduMind chỉ dùng email để nhận diện tài khoản, không xin quyền đọc Gmail.</p>
+                <p className="mt-2 rounded-lg border border-outline bg-surface-container px-3 py-2 font-body text-[13px] leading-relaxed text-on-surface-muted" role="status">Đăng nhập đang chờ cấu hình Supabase và Google OAuth; dữ liệu hiện vẫn lưu trên thiết bị này.</p>
+                {accountError && <p className="mt-2 font-body text-body-sm text-error" role="alert">{accountError}</p>}
+                <button type="button" onClick={onGoogleSignIn} disabled={accountBusy} className="mt-3 min-h-12 w-full rounded-xl bg-primary px-3 py-2.5 font-label text-label-sm font-semibold text-on-primary disabled:cursor-wait disabled:opacity-70">{accountBusy ? 'Đang kết nối…' : 'Tiếp tục với Google'}</button>
               </> : accountStatus === 'loading' ? <p className="font-body text-body-sm text-on-surface-muted">Đang kiểm tra phiên đăng nhập…</p> : <>
                 <h2 className="font-title text-title-md text-on-surface">Lưu dữ liệu theo tài khoản</h2>
                 <p className="mt-2 font-body text-body-sm leading-relaxed text-on-surface-muted">Đăng nhập Google để đồng bộ flashcard, sổ lỗi sai và tiến độ học cá nhân giữa các thiết bị.</p>
-                {accountError && <p className="mt-2 text-[12px] text-error">{accountError}</p>}
-                <button type="button" onClick={onGoogleSignIn} className="mt-4 w-full rounded-xl bg-primary px-3 py-2.5 font-label text-label-sm font-semibold text-on-primary">Tiếp tục với Google</button>
+                {accountError && <p className="mt-2 font-body text-body-sm text-error" role="alert">{accountError}</p>}
+                <button type="button" onClick={onGoogleSignIn} disabled={accountBusy} className="mt-4 min-h-12 w-full rounded-xl bg-primary px-3 py-2.5 font-label text-label-sm font-semibold text-on-primary disabled:cursor-wait disabled:opacity-70">{accountBusy ? 'Đang kết nối…' : 'Tiếp tục với Google'}</button>
               </>}
             </section>}
           </div>
@@ -162,15 +166,16 @@ export function Footer({ onNavigate }) {
   return <footer className="ed-footer bg-surface border-t border-outline mt-auto py-5"><div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-on-surface-muted font-body text-body-sm"><span>© EduMind · Học tập Số & Gia sư AI Gắn Mô phỏng</span><div className="flex flex-wrap items-center gap-4"><button onClick={()=>onNavigate('home')} className="hover:underline">Trang chủ</button><button onClick={()=>onNavigate('library')} className="hover:underline">Kho học liệu</button><button onClick={()=>onNavigate('flashcard')} className="hover:underline">Flashcard ôn tập</button><button onClick={()=>onNavigate('error-log')} className="hover:underline">Sổ lỗi sai cá nhân</button></div></div></footer>;
 }
 
-export function ProgressMigrationDialog({ email, onImport, onStartFresh, onCancel }) {
+export function ProgressMigrationDialog({ email, type = 'new', onImport, onStartFresh, onCancel }) {
   if (!email) return null;
+  const hasConflict = type === 'conflict';
   return <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/55 p-4" role="presentation">
     <section className="w-full max-w-lg rounded-2xl border border-outline bg-surface p-5 shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="progress-migration-title">
       <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">{icon('cloud_sync', 'text-2xl')}</span>
-      <h2 id="progress-migration-title" className="mt-3 font-headline text-headline-md text-on-surface">Chọn dữ liệu cho tài khoản mới</h2>
+      <h2 id="progress-migration-title" className="mt-3 font-headline text-headline-md text-on-surface">{hasConflict ? 'Chọn bản tiến độ muốn giữ' : 'Chọn dữ liệu cho tài khoản mới'}</h2>
       <p className="mt-2 break-all font-label text-label-sm text-primary">{email}</p>
-      <p className="mt-3 font-body text-body-sm leading-relaxed text-on-surface-muted">Tài khoản này chưa có dữ liệu trên đám mây. Em có thể đưa dữ liệu đang lưu trên thiết bị này vào tài khoản, hoặc bắt đầu một hồ sơ học tập trống. Bản lưu trên thiết bị không bị xóa.</p>
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row"><button type="button" onClick={onImport} className="flex-1 rounded-xl bg-primary px-4 py-3 font-label text-label-sm font-semibold text-on-primary">Đồng bộ dữ liệu trên máy</button><button type="button" onClick={onStartFresh} className="flex-1 rounded-xl border border-outline bg-surface-container px-4 py-3 font-label text-label-sm text-on-surface">Bắt đầu hồ sơ mới</button></div>
+      <p className="mt-3 font-body text-body-sm leading-relaxed text-on-surface-muted">{hasConflict ? 'Có tiến độ mới trên thiết bị và trên tài khoản. Chọn bản muốn tiếp tục sử dụng. Bản còn lại không bị xóa khỏi thiết bị hoặc đám mây.' : 'Tài khoản này chưa có dữ liệu học tập trên đám mây. Em có thể đồng bộ dữ liệu đang lưu trên thiết bị hoặc bắt đầu hồ sơ mới. Bản lưu trên thiết bị không bị xóa.'}</p>
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row"><button type="button" onClick={onImport} className="min-h-12 flex-1 rounded-xl bg-primary px-4 py-3 font-label text-label-sm font-semibold text-on-primary">{hasConflict ? 'Dùng bản trên thiết bị' : 'Đồng bộ dữ liệu trên máy'}</button><button type="button" onClick={onStartFresh} className="min-h-12 flex-1 rounded-xl border border-outline bg-surface-container px-4 py-3 font-label text-label-sm text-on-surface">{hasConflict ? 'Dùng bản trên tài khoản' : 'Bắt đầu hồ sơ mới'}</button></div>
       <button type="button" onClick={onCancel} className="mt-3 w-full rounded-xl px-3 py-2 font-label text-label-sm text-on-surface-muted hover:bg-surface-container">Đăng xuất và quay lại</button>
     </section>
   </div>;

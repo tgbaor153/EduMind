@@ -6,6 +6,29 @@ import { MathContent } from './MathContent.jsx';
 
 const Icon = ({ children, className = '' }) => <span className={`material-symbols-outlined ${className}`.trim()} aria-hidden="true">{children}</span>;
 const normalizeSearch = (value = '') => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLocaleLowerCase('vi').trim();
+const sectionHeading = /^(?:(?:I{1,3}|IV|V?I{0,3})\.\s|(?:\d+(?:\.\d+)*|[a-z])[.)]\s|MỤC TIÊU\b|KHỞI ĐỘNG\b|LUYỆN TẬP\b|VẬN DỤNG\b|TÌM HIỂU\b|HOẠT ĐỘNG\b|VÍ DỤ\b|CÂU HỎI\b|BÀI TẬP\b|GHI NHỚ\b|EM CÓ BIẾT\b|KẾT NỐI\b|MỞ ĐẦU\b|KẾT LUẬN\b|NHẬN XÉT\b)/i;
+
+function formatOcrParagraphs(value = '') {
+  const paragraphs = [];
+  let current = '';
+  const flush = () => {
+    if (current) paragraphs.push(current.trim());
+    current = '';
+  };
+  String(value).replace(/\r/g, '').split('\n').forEach((rawLine) => {
+    const line = rawLine.trim().replace(/[ \t]{2,}/g, ' ');
+    if (!line) { flush(); return; }
+    if (sectionHeading.test(line)) {
+      flush();
+      paragraphs.push(line);
+      return;
+    }
+    current = current ? `${current} ${line}` : line;
+    if (current.length > 420 || (current.length > 90 && /[.!?;:]$/.test(line))) flush();
+  });
+  flush();
+  return paragraphs;
+}
 
 export function RagLibraryView({ status, lessons = [], chunks = [], subject: currentSubject = 'toan', grade: currentGrade = '10' }) {
   const [subject, setSubject] = useState(currentSubject);
@@ -128,7 +151,7 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
           </header>
           <div className="mt-4 flex flex-col gap-3">{selectedLesson.sources.map((source, index) => <details key={source.chunkId} className="rag-library-source" open={index === 0}>
             <summary className="flex cursor-pointer list-none items-start justify-between gap-3"><span className="min-w-0"><span className="block font-label text-label-sm font-semibold text-on-surface">{source.sectionTitle || `Đoạn trích ${index + 1}`}</span><span className="mt-1 block font-body text-[11px] text-on-surface-muted">{citationForSource(source)}{source.chapterTitle ? ` · ${source.chapterTitle}` : ''}</span></span><Icon className="shrink-0 text-on-surface-muted">expand_more</Icon></summary>
-            <MathContent className="rag-library-source-text mt-3 font-body text-body-sm leading-relaxed text-on-surface">{source.text.trim()}</MathContent>
+            <MathContent className="rag-library-source-text mt-3 font-body text-on-surface">{formatOcrParagraphs(source.text).map((paragraph, paragraphIndex) => <p key={`${source.chunkId}-p${paragraphIndex}`}>{paragraph}</p>)}</MathContent>
           </details>)}</div>
         </> : <div className="flex min-h-64 flex-col items-center justify-center text-center"><Icon className="text-4xl text-on-surface-muted">menu_book</Icon><h2 className="mt-2 font-title text-title-md text-on-surface">Chọn một bài học</h2><p className="mt-1 max-w-sm font-body text-body-sm text-on-surface-muted">Danh sách bên trái sẽ mở các đoạn học liệu đã gắn với đúng chương và bài.</p></div>}
       </article>

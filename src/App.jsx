@@ -206,6 +206,7 @@ export default function App() {
   const [pomoRunning, setPomoRunning] = useState(false);
   const [supabaseClient, setSupabaseClient] = useState(null);
   const [accountUser, setAccountUser] = useState(null);
+  const [accountBusy, setAccountBusy] = useState(false);
   const [accountStatus, setAccountStatus] = useState(supabaseConfigured ? 'loading' : 'unconfigured');
   const [syncStatus, setSyncStatus] = useState(supabaseConfigured ? 'checking' : 'local');
   const [cloudReadyUserId, setCloudReadyUserId] = useState(null);
@@ -609,25 +610,74 @@ export default function App() {
 
   const signInWithGoogle = useCallback(async () => {
     if (!supabaseClient) {
-      setAccountError('Cần cấu hình VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY trước.');
+      setAccountError('Chưa kết nối dịch vụ đăng nhập. Hãy cấu hình Supabase và bật Google OAuth theo hướng dẫn trong docs/account-sync-setup.md.');
       return;
     }
+    if (accountBusy) return;
+    setAccountBusy(true);
     setAccountError('');
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin,
-        queryParams: { prompt: 'select_account' },
-      },
-    });
-    if (error) setAccountError(error.message);
-  }, [supabaseClient]);
+    try {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: { prompt: 'select_account' },
+        },
+      });
+      if (error) setAccountError(`Không thể mở đăng nhập Google: ${error.message}`);
+    } catch (error) {
+      setAccountError(`Không thể kết nối đăng nhập Google: ${error.message || 'hãy thử lại sau'}`);
+    } finally {
+      setAccountBusy(false);
+    }
+  }, [supabaseClient, accountBusy]);
 
   const signOutFromGoogle = useCallback(async () => {
     if (!supabaseClient) return;
     const { error } = await supabaseClient.auth.signOut();
     if (error) setAccountError(error.message);
   }, [supabaseClient]);
+
+  const retryAccountSync = useCallback(async () => {
+    const userId = accountUser?.id;
+    if (!supabaseClient || !userId) return;
+    setAccountError('');
+    setMigrationPrompt(null);
+    setCloudReadyUserId(null);
+    setCloudWriteUserId(null);
+    setSyncStatus('loading');
+    const storageKey = `${STORAGE_KEY}::user::${userId}`;
+    let cached = null;
+    let hasPendingLocalChanges = false;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) cached = normalizeSavedState(JSON.parse(raw));
+      hasPendingLocalChanges = localStorage.getItem(`${storageKey}::pending`) === 'true';
+      const { loadStudentProgress } = await import('./lib/supabase.js');
+      const progress = await loadStudentProgress(userId);
+      if (progress && typeof progress === 'object' && !Array.isArray(progress)) {
+        const cloudState = normalizeSavedState(progress);
+        if (cached && hasPendingLocalChanges) {
+          setSaved(cached);
+          setMigrationPrompt({ type: 'conflict', userId, email: accountUser.email || '', localState: cached, cloudState });
+          setSyncStatus('choose');
+          return;
+        }
+        setSaved(cloudState);
+        setCloudReadyUserId(userId);
+        setCloudWriteUserId(userId);
+        setSyncStatus('synced');
+        return;
+      }
+      const localState = cached || readSavedState(STORAGE_KEY);
+      setSaved(createEmptyStudentState());
+      setMigrationPrompt({ userId, email: accountUser.email || '', localState });
+      setSyncStatus('choose');
+    } catch (error) {
+      setAccountError(`Chưa đồng bộ được. Dữ liệu trên thiết bị vẫn được giữ nguyên. ${error.message || 'Kiểm tra kết nối rồi thử lại.'}`);
+      setSyncStatus(cached ? 'offline' : 'error');
+    }
+  }, [accountUser, supabaseClient]);
 
   const resolveMigration = useCallback((importLocalData) => {
     if (!migrationPrompt || migrationPrompt.userId !== accountUser?.id) return;
@@ -673,8 +723,9 @@ export default function App() {
   const headerProps = {
     grade, subject, streak, dueCount, errorCount, darkMode,
     pomoSeconds, pomoPhase, pomoRunning, pomoMinutes, pomoBreakMinutes,
-    accountUser, accountStatus, syncStatus, accountError,
+    accountUser, accountStatus, syncStatus, accountError, accountBusy,
     onGoogleSignIn: signInWithGoogle, onSignOut: signOutFromGoogle,
+    onRetryAccountSync: retryAccountSync,
     onChooseGrade: chooseGrade, onChooseSubject: chooseSubject,
     onToggleTheme: toggleTheme, onTogglePomodoro: togglePomodoro,
     onOpenAi: () => setAiOpen(true), onHome: () => changeView('home'),
@@ -748,6 +799,7 @@ export default function App() {
       />
       <ProgressMigrationDialog
         email={migrationPrompt?.email || ''}
+        type={migrationPrompt?.type || 'new'}
         onImport={() => resolveMigration(true)}
         onStartFresh={() => resolveMigration(false)}
         onCancel={signOutFromGoogle}
