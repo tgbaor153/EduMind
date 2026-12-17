@@ -4,12 +4,24 @@ const MATH_DELIMITERS = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<
 
 function renderTextWithMath(value, keyPrefix, katex) {
   if (!katex) return value;
-  const parts = String(value).split(MATH_DELIMITERS);
+  const source = String(value);
+  const hasOrphanDollar = (source.match(/(?<!\\)\$(?!\$)/g) || []).length % 2 === 1;
+  const hasOrphanDisplayDollar = (source.match(/\$\$/g) || []).length % 2 === 1;
+  const hasOrphanParenthesis = (source.match(/\\\(/g) || []).length !== (source.match(/\\\)/g) || []).length;
+  const hasOrphanBracket = (source.match(/\\\[/g) || []).length !== (source.match(/\\\]/g) || []).length;
+  const parts = source.split(MATH_DELIMITERS);
   return parts.map((part, index) => {
     const key = `${keyPrefix}-${index}`;
     const displayMode = part.startsWith('$$') || part.startsWith('\\[');
     const isMath = displayMode || part.startsWith('\\(') || (part.startsWith('$') && part.endsWith('$'));
-    if (!isMath) return part;
+    if (!isMath) {
+      let readable = part;
+      if (hasOrphanDollar) readable = readable.replace(/(?<!\\)\$(?!\$)/g, '');
+      if (hasOrphanDisplayDollar) readable = readable.replace(/\$\$/g, '');
+      if (hasOrphanParenthesis) readable = readable.replace(/\\[()]/g, '');
+      if (hasOrphanBracket) readable = readable.replace(/\\[\[\]]/g, '');
+      return readable;
+    }
 
     const expression = (displayMode
       ? part.startsWith('$$') ? part.slice(2, -2) : part.slice(2, -2)
@@ -34,7 +46,17 @@ function containsMath(children) {
   let found = false;
   Children.forEach(children, (child) => {
     if (found) return;
-    if (typeof child === 'string' && MATH_DELIMITERS.test(child)) found = true;
+    if (typeof child === 'string') {
+      const hasExpression = MATH_DELIMITERS.test(child);
+      MATH_DELIMITERS.lastIndex = 0;
+      const hasStrayMarker = (
+        (child.match(/(?<!\\)\$(?!\$)/g) || []).length % 2 === 1
+        || (child.match(/\$\$/g) || []).length % 2 === 1
+        || (child.match(/\\\(/g) || []).length !== (child.match(/\\\)/g) || []).length
+        || (child.match(/\\\[/g) || []).length !== (child.match(/\\\]/g) || []).length
+      );
+      if (hasExpression || hasStrayMarker) found = true;
+    }
     else if (Array.isArray(child) && containsMath(child)) found = true;
     else if (isValidElement(child) && child.props.children != null && containsMath(child.props.children)) found = true;
   });

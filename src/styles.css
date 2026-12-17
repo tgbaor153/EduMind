@@ -100,6 +100,7 @@ button:disabled { cursor: not-allowed; }
 .sim-visual svg { display:block; max-height:340px; }
 .math-content { min-width:0; overflow-wrap:anywhere; }
 .math-content .katex { font-size:1.08em; line-height:1.45; }
+.math-content .katex .text { font-family:'Be Vietnam Pro','Segoe UI',Arial,sans-serif; }
 .math-rendered-display { display:block; max-width:100%; overflow-x:auto; overflow-y:hidden; padding:0.35rem 0.15rem; }
 .math-rendered-display .katex-display { margin:0; }
 ::-webkit-scrollbar { width: 9px; height: 9px; }
