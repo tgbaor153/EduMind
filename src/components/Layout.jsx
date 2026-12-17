@@ -5,12 +5,14 @@ const icon = (name, className = '') => <span className={`material-symbols-outlin
 const navItems = [
   { id: 'home', icon: 'home', label: 'Trang chủ khám phá' },
   { id: 'lesson', icon: 'menu_book', label: 'Bài học & Mô phỏng' },
+  { id: 'library', icon: 'library_books', label: 'Kho học liệu' },
   { id: 'flashcard', icon: 'style', label: 'Flashcard ôn tập' },
   { id: 'error-log', icon: 'warning', label: 'Sổ lỗi sai cá nhân' },
 ];
 
-export function Header({ grade, subject, streak, dueCount, errorCount, darkMode, pomoSeconds, pomoPhase, pomoRunning, onChooseGrade, onChooseSubject, onToggleTheme, onTogglePomodoro, onOpenAi, onHome }) {
+export function Header({ grade, subject, streak, dueCount, errorCount, darkMode, pomoSeconds, pomoPhase, pomoRunning, accountUser, accountStatus, syncStatus, accountError, onGoogleSignIn, onSignOut, onChooseGrade, onChooseSubject, onToggleTheme, onTogglePomodoro, onOpenAi, onHome }) {
   const [selectorOpen, setSelectorOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const selectorRef = useRef(null);
   const selectableSubjects = Object.entries(SUBJECT_META).filter(([key]) => key !== 'van');
   const selectedSubject = selectableSubjects.find(([key]) => key === subject)?.[1] || SUBJECT_META.toan;
@@ -77,12 +79,34 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
           </div>}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <span className="streak-pill hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-sm" title="Tăng streak khi hoàn thành phiên học, trả lời đúng câu luyện tập hoặc đánh dấu đã học">{icon('local_fire_department')} <span>{streak} ngày</span></span>
           <button type="button" onClick={onTogglePomodoro} className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-surface border border-outline px-3 py-2 font-mono text-mono-md text-on-surface hover:border-primary" title={pomoRunning ? 'Tạm dừng bộ đếm' : 'Bắt đầu bộ đếm'}>
             {icon(pomoRunning ? 'pause' : 'timer', 'text-primary')} <span className="tabular-nums">{timeLabel}</span>
           </button>
           <button type="button" onClick={onToggleTheme} className="theme-toggle" aria-label={darkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'} aria-pressed={darkMode}><span>{icon(darkMode ? 'light_mode' : 'dark_mode')}</span><span className="theme-toggle-label">{darkMode ? 'Tối' : 'Sáng'}</span></button>
+          <div className="ed-account-control relative">
+            <button type="button" onClick={() => setAccountOpen((open) => !open)} className="ed-account-button" aria-label={accountUser ? `Tài khoản ${accountUser.email || ''}` : 'Tài khoản'} aria-expanded={accountOpen}>
+              {icon(accountUser ? 'account_circle' : 'person')}<span className="hidden lg:inline">{accountUser ? (accountUser.user_metadata?.full_name || accountUser.email || 'Tài khoản') : 'Tài khoản'}</span>{accountUser && icon('cloud_done', 'ed-account-cloud')}
+            </button>
+            {accountOpen && <section className="ed-account-popover absolute right-0 top-full z-[70] mt-3 w-[min(340px,calc(100vw-24px))] rounded-2xl border border-outline bg-surface p-4 shadow-2xl" aria-label="Trạng thái tài khoản">
+              {accountUser ? <>
+                <p className="font-label text-label-sm text-on-surface-muted">Đang đăng nhập</p>
+                <p className="mt-1 break-all font-body text-body-sm font-semibold text-on-surface">{accountUser.email || 'Tài khoản Google'}</p>
+                <p className="mt-2 flex items-center gap-1.5 font-body text-[12px] text-on-surface-muted">{icon(syncStatus === 'synced' ? 'cloud_done' : syncStatus === 'saving' ? 'cloud_upload' : syncStatus === 'error' ? 'cloud_off' : 'cloud_sync')}{syncStatus === 'synced' ? 'Đã đồng bộ dữ liệu học tập' : syncStatus === 'saving' ? 'Đang lưu dữ liệu lên tài khoản…' : syncStatus === 'offline' ? 'Đang dùng bản lưu trên thiết bị' : syncStatus === 'error' ? 'Đồng bộ gặp lỗi' : 'Đang tải dữ liệu tài khoản…'}</p>
+                <button type="button" onClick={onSignOut} className="mt-4 w-full rounded-xl border border-outline bg-surface-container px-3 py-2 font-label text-label-sm text-on-surface hover:border-primary">Đăng xuất</button>
+              </> : accountStatus === 'unconfigured' ? <>
+                <h2 className="font-title text-title-md text-on-surface">Đăng nhập bằng Google</h2>
+                <p className="mt-2 font-body text-body-sm leading-relaxed text-on-surface-muted">Tính năng đã được chuẩn bị nhưng cần kết nối dự án Supabase và bật Google OAuth. Hiện dữ liệu vẫn lưu trên trình duyệt này.</p>
+                {accountError && <p className="mt-2 text-[12px] text-error">{accountError}</p>}
+              </> : accountStatus === 'loading' ? <p className="font-body text-body-sm text-on-surface-muted">Đang kiểm tra phiên đăng nhập…</p> : <>
+                <h2 className="font-title text-title-md text-on-surface">Lưu dữ liệu theo tài khoản</h2>
+                <p className="mt-2 font-body text-body-sm leading-relaxed text-on-surface-muted">Đăng nhập Google để đồng bộ flashcard, sổ lỗi sai và tiến độ học cá nhân giữa các thiết bị.</p>
+                {accountError && <p className="mt-2 text-[12px] text-error">{accountError}</p>}
+                <button type="button" onClick={onGoogleSignIn} className="mt-4 w-full rounded-xl bg-primary px-3 py-2.5 font-label text-label-sm font-semibold text-on-primary">Tiếp tục với Google</button>
+              </>}
+            </section>}
+          </div>
           <button type="button" onClick={onOpenAi} className="ai-header-button hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-sm hover:bg-primary-hover">{icon('auto_awesome')} Gia sư AI</button>
         </div>
       </div>
@@ -122,10 +146,11 @@ export function MobileNav({ view, dueCount, errorCount, onNavigate, onOpenAi }) 
   const items = [
     { id:'home', label:'Khám phá', icon:'home' },
     { id:'lesson', label:'Bài học', icon:'menu_book' },
+    { id:'library', label:'Học liệu', icon:'library_books' },
     { id:'flashcard', label:'Flashcard', icon:'style', badge:dueCount },
     { id:'error-log', label:'Lỗi sai', icon:'warning', badge:errorCount },
   ];
-  return <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md border-t border-outline grid grid-cols-5 h-16" aria-label="Điều hướng di động">
+  return <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md border-t border-outline grid grid-cols-6 h-16" aria-label="Điều hướng di động">
     {items.map((item)=><button key={item.id} type="button" aria-current={view===item.id?'page':undefined} onClick={()=>onNavigate(item.id)} className={`ed-mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 font-label text-[10px] ${view===item.id?'text-primary font-semibold':'text-on-surface-muted'}`}>
       {icon(item.icon,'text-xl')}<span>{item.label}</span>{item.badge>0&&<span className="absolute top-1.5 right-3 rounded-full bg-error text-on-error px-1.5 text-[9px]">{item.badge}</span>}
     </button>)}
@@ -134,7 +159,21 @@ export function MobileNav({ view, dueCount, errorCount, onNavigate, onOpenAi }) 
 }
 
 export function Footer({ onNavigate }) {
-  return <footer className="ed-footer bg-surface border-t border-outline mt-auto py-5"><div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-on-surface-muted font-body text-body-sm"><span>© EduMind · Học tập Số & Gia sư AI Gắn Mô phỏng</span><div className="flex flex-wrap items-center gap-4"><button onClick={()=>onNavigate('home')} className="hover:underline">Trang chủ</button><button onClick={()=>onNavigate('flashcard')} className="hover:underline">Flashcard ôn tập</button><button onClick={()=>onNavigate('error-log')} className="hover:underline">Sổ lỗi sai cá nhân</button></div></div></footer>;
+  return <footer className="ed-footer bg-surface border-t border-outline mt-auto py-5"><div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-on-surface-muted font-body text-body-sm"><span>© EduMind · Học tập Số & Gia sư AI Gắn Mô phỏng</span><div className="flex flex-wrap items-center gap-4"><button onClick={()=>onNavigate('home')} className="hover:underline">Trang chủ</button><button onClick={()=>onNavigate('library')} className="hover:underline">Kho học liệu</button><button onClick={()=>onNavigate('flashcard')} className="hover:underline">Flashcard ôn tập</button><button onClick={()=>onNavigate('error-log')} className="hover:underline">Sổ lỗi sai cá nhân</button></div></div></footer>;
+}
+
+export function ProgressMigrationDialog({ email, onImport, onStartFresh, onCancel }) {
+  if (!email) return null;
+  return <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/55 p-4" role="presentation">
+    <section className="w-full max-w-lg rounded-2xl border border-outline bg-surface p-5 shadow-2xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="progress-migration-title">
+      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-container text-on-primary-container">{icon('cloud_sync', 'text-2xl')}</span>
+      <h2 id="progress-migration-title" className="mt-3 font-headline text-headline-md text-on-surface">Chọn dữ liệu cho tài khoản mới</h2>
+      <p className="mt-2 break-all font-label text-label-sm text-primary">{email}</p>
+      <p className="mt-3 font-body text-body-sm leading-relaxed text-on-surface-muted">Tài khoản này chưa có dữ liệu trên đám mây. Em có thể đưa dữ liệu đang lưu trên thiết bị này vào tài khoản, hoặc bắt đầu một hồ sơ học tập trống. Bản lưu trên thiết bị không bị xóa.</p>
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row"><button type="button" onClick={onImport} className="flex-1 rounded-xl bg-primary px-4 py-3 font-label text-label-sm font-semibold text-on-primary">Đồng bộ dữ liệu trên máy</button><button type="button" onClick={onStartFresh} className="flex-1 rounded-xl border border-outline bg-surface-container px-4 py-3 font-label text-label-sm text-on-surface">Bắt đầu hồ sơ mới</button></div>
+      <button type="button" onClick={onCancel} className="mt-3 w-full rounded-xl px-3 py-2 font-label text-label-sm text-on-surface-muted hover:bg-surface-container">Đăng xuất và quay lại</button>
+    </section>
+  </div>;
 }
 
 export function ReminderPopup({ open, onClose, dueCount, errorCount, streak, onFlashcards, onErrors }) {

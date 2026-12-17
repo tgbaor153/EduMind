@@ -26,7 +26,9 @@ npm run build
 - `src/lib/rag.js` matches the active lesson, filters to `ready` lesson packages and `verified` chunks, then ranks excerpts within that lesson.
 - `src/data/books.json` contains book metadata; `src/data/pedagogy-rules.json` contains tutoring guidance.
 
-The published RAG corpus currently contains 242 ready lesson packages and 1,876 linked OCR chunks. Structural checks found valid JSONL, unique chunk IDs, and consistent lesson metadata. The repository marks these chunks as verified; their OCR text has not been independently compared with textbook scans in this checkout. See [`docs/rag-data-contract.md`](docs/rag-data-contract.md) for the record format, scope, and verification rules.
+The published RAG corpus currently contains 242 ready lesson packages and 1,864 eligible excerpts for Toán, Vật lí, and Hóa học in Grades 10–12. Twelve rejected OCR-noise records remain in the source file for auditability but are not linked or shown. The app's **Kho học liệu** page browses excerpts by subject, grade, book, chapter, and lesson. The repository marks eligible chunks as verified; their OCR has not been independently compared with textbook scans in this checkout. See [`docs/rag-data-contract.md`](docs/rag-data-contract.md) for coverage and verification limits.
+
+After the RAG catalog loads, the study view also derives its chapter list from those lesson packages so learners can open all 242 lessons. Topic-specific examples appear throughout; 218 lessons have matching interactive models and the remaining review or conceptual lessons stay without a model when one would be misleading.
 
 To prepare source material locally, the repository retains these OCR scripts:
 
@@ -43,6 +45,10 @@ OCR drafts, scans, and review artifacts belong in ignored `corpus/` or root `dat
 ## Gemini tutor
 
 Learners can enter their own Gemini API key in the tutor settings. The app keeps that key in the browser session; never commit a personal key, `.env` file, or credential to this repository. When verified lesson sources are available, the tutor receives the matching excerpts and citation metadata. Without them, the tutor is instructed not to invent page references and the app reports the source limitation.
+
+## Google account sync
+
+Google sign-in and per-account progress sync use Supabase Auth and a row-level secured `student_progress` table. Setup steps, the SQL migration, Google OAuth callback configuration, and the required environment variables are in [`docs/account-sync-setup.md`](docs/account-sync-setup.md). Do not put a Supabase service-role/secret key or Google client secret in the browser environment or repository. Until the Supabase URL and publishable key are configured, EduMind keeps using browser-local progress.
 
 ## Working together
 

@@ -14,6 +14,7 @@
     "publish:lessons": "python scripts/publish_verified_chunks.py"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "@tesseract.js-data/eng": "^1.0.0",
     "@tesseract.js-data/vie": "^1.0.0",
     "react": "18.3.1",

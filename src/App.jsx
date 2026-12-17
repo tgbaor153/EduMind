@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CURRICULUM,
   DEFAULT_ERROR_LOG,
@@ -12,8 +12,11 @@ import {
 } from './data/appData.js';
 import PEDAGOGY_RULES from './data/pedagogy-rules.json';
 import { citationForSource, formatRagSources, loadRagIndex, resolveRagLesson, retrieveVerifiedSources, verifiedSourcesForLesson } from './lib/rag.js';
-import { Header, Sidebar, MobileNav, Footer, ReminderPopup } from './components/Layout.jsx';
+import { supabaseConfigured } from './lib/supabaseConfig.js';
+import { Header, Sidebar, MobileNav, Footer, ReminderPopup, ProgressMigrationDialog } from './components/Layout.jsx';
 import { HomeView, LessonView, FlashcardView, ErrorLogView } from './components/StudyViews.jsx';
+import { RagLibraryView } from './components/RagLibraryView.jsx';
+import { buildCurriculumFromRag } from './lib/curriculumFromRag.js';
 import { ExerciseModal } from './components/ExerciseModal.jsx';
 import { AiPanel } from './components/AiPanel.jsx';
 
@@ -113,7 +116,7 @@ function playPomodoroBell() {
   } catch { /* Ignore audio playback restrictions. */ }
 }
 
-function readSavedState() {
+function normalizeSavedState(saved) {
   const defaults = {
     grade: '10',
     subject: 'toan',
@@ -126,23 +129,30 @@ function readSavedState() {
     errorLog: clone(DEFAULT_ERROR_LOG),
     masteryMap: {},
   };
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return defaults;
+  const nextStreak = normalizeLoadedStreak(saved.streak, saved.lastStudyDate);
+  return {
+    ...defaults,
+    ...saved,
+    ...nextStreak,
+    grade: ['10', '11', '12'].includes(String(saved.grade)) ? String(saved.grade) : '10',
+    subject: SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan',
+    flashcards: Array.isArray(saved.flashcards) ? saved.flashcards : defaults.flashcards,
+    errorLog: Array.isArray(saved.errorLog) ? saved.errorLog : defaults.errorLog,
+    masteryMap: saved.masteryMap && typeof saved.masteryMap === 'object' && !Array.isArray(saved.masteryMap) ? saved.masteryMap : {},
+  };
+}
+
+function readSavedState(storageKey = STORAGE_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (!saved || typeof saved !== 'object') return defaults;
-    const nextStreak = normalizeLoadedStreak(saved.streak, saved.lastStudyDate);
-    return {
-      ...defaults,
-      ...saved,
-      ...nextStreak,
-      grade: ['10', '11', '12'].includes(String(saved.grade)) ? String(saved.grade) : '10',
-      subject: SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan',
-      flashcards: Array.isArray(saved.flashcards) && saved.flashcards.length ? saved.flashcards : defaults.flashcards,
-      errorLog: Array.isArray(saved.errorLog) ? saved.errorLog : defaults.errorLog,
-      masteryMap: saved.masteryMap && typeof saved.masteryMap === 'object' ? saved.masteryMap : {},
-    };
+    return normalizeSavedState(JSON.parse(localStorage.getItem(storageKey) || 'null'));
   } catch {
-    return defaults;
+    return normalizeSavedState(null);
   }
+}
+
+function createEmptyStudentState() {
+  return { ...normalizeSavedState(null), flashcards: [], errorLog: [], masteryMap: {}, streak: 0, lastStudyDate: '' };
 }
 
 function getOfflineTutorReply(prompt, mode, subject, grade, latestError) {
@@ -194,11 +204,26 @@ export default function App() {
   const [pomoEndsAt, setPomoEndsAt] = useState(null);
   const [simPreset, setSimPreset] = useState(null);
   const [pomoRunning, setPomoRunning] = useState(false);
+  const [supabaseClient, setSupabaseClient] = useState(null);
+  const [accountUser, setAccountUser] = useState(null);
+  const [accountStatus, setAccountStatus] = useState(supabaseConfigured ? 'loading' : 'unconfigured');
+  const [syncStatus, setSyncStatus] = useState(supabaseConfigured ? 'checking' : 'local');
+  const [cloudReadyUserId, setCloudReadyUserId] = useState(null);
+  const [cloudWriteUserId, setCloudWriteUserId] = useState(null);
+  const [migrationPrompt, setMigrationPrompt] = useState(null);
+  const [accountError, setAccountError] = useState('');
+  const accountUserRef = useRef(null);
+  const cloudSaveQueueRef = useRef(Promise.resolve());
+  const savedVersionRef = useRef(0);
 
   const { grade, subject, activeChapterIndex, activeLessonIndex, darkMode, streak, flashcards, errorLog, masteryMap } = saved;
   const subjectKey = subject || 'toan';
   const gradeKey = grade || '11';
-  const chapters = CURRICULUM[subjectKey][gradeKey];
+  const fallbackChapters = CURRICULUM[subjectKey]?.[gradeKey] || [];
+  const chapters = useMemo(
+    () => buildCurriculumFromRag(ragIndex.lessons, subjectKey, gradeKey, fallbackChapters),
+    [ragIndex.lessons, subjectKey, gradeKey, fallbackChapters],
+  );
   const activeChapter = chapters[activeChapterIndex] || chapters[0];
   const currentLesson = activeChapter.lessons[activeLessonIndex] || activeChapter.lessons[0];
   const lessonContent = LESSON_CONTENT[subjectKey] || LESSON_CONTENT.toan;
@@ -228,8 +253,143 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch { /* Ignore storage quota errors. */ }
-  }, [saved]);
+    if (!supabaseConfigured) {
+      setAccountStatus('unconfigured');
+      setSyncStatus('local');
+      return undefined;
+    }
+    let active = true;
+    let subscription = null;
+    import('./lib/supabase.js').then(({ supabase: client }) => {
+      if (!active || !client) return;
+      setSupabaseClient(client);
+      const { data: { subscription: authSubscription } } = client.auth.onAuthStateChange((_event, session) => {
+        const nextUser = session?.user || null;
+        const previousId = accountUserRef.current?.id || null;
+        const nextId = nextUser?.id || null;
+        if (previousId !== nextId) {
+          setCloudReadyUserId(null);
+          setCloudWriteUserId(null);
+          setMigrationPrompt(null);
+          setAccountError('');
+          setSyncStatus(nextUser ? 'loading' : 'local');
+          setSaved(nextUser ? createEmptyStudentState() : readSavedState(STORAGE_KEY));
+        }
+        accountUserRef.current = nextUser;
+        setAccountUser(nextUser);
+        setAccountStatus('ready');
+      });
+      subscription = authSubscription;
+    }).catch((error) => {
+      if (active) {
+        setAccountStatus('error');
+        setSyncStatus('error');
+        setAccountError(`Không khởi tạo được đăng nhập Google: ${error.message || 'lỗi kết nối'}`);
+      }
+    });
+    return () => { active = false; subscription?.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    const userId = accountUser?.id;
+    if (!supabaseClient || !userId) return undefined;
+    let active = true;
+    const storageKey = `${STORAGE_KEY}::user::${userId}`;
+    let cached = null;
+    let hasPendingLocalChanges = false;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) cached = normalizeSavedState(JSON.parse(raw));
+      hasPendingLocalChanges = localStorage.getItem(`${storageKey}::pending`) === 'true';
+    } catch { /* Ignore a damaged per-user browser cache and fetch the cloud copy. */ }
+
+    setCloudReadyUserId(null);
+    setCloudWriteUserId(null);
+    setSyncStatus('loading');
+    import('./lib/supabase.js').then(({ loadStudentProgress }) => loadStudentProgress(userId)).then((progress) => {
+      if (!active) return;
+      if (progress && typeof progress === 'object' && !Array.isArray(progress)) {
+        const cloudState = normalizeSavedState(progress);
+        if (cached && hasPendingLocalChanges) {
+          setSaved(cached);
+          setMigrationPrompt({ type: 'conflict', userId, email: accountUser.email || '', localState: cached, cloudState });
+          setSyncStatus('choose');
+          return;
+        }
+        setSaved(cloudState);
+        setCloudReadyUserId(userId);
+        setCloudWriteUserId(userId);
+        setSyncStatus('synced');
+        return;
+      }
+      if (cached) {
+        setSaved(cached);
+        setCloudReadyUserId(userId);
+        setCloudWriteUserId(userId);
+        setSyncStatus('saving');
+        return;
+      }
+      setSaved(createEmptyStudentState());
+      setMigrationPrompt({ userId, email: accountUser.email || '', localState: readSavedState(STORAGE_KEY) });
+      setSyncStatus('choose');
+    }).catch((error) => {
+      if (!active) return;
+      setAccountError(`Không tải được dữ liệu tài khoản: ${error.message || 'lỗi kết nối'}`);
+      if (cached) {
+        setSaved(cached);
+        setCloudReadyUserId(userId);
+        setCloudWriteUserId(null);
+        setSyncStatus('offline');
+      } else {
+        setSyncStatus('error');
+      }
+    });
+    return () => { active = false; };
+  }, [accountUser?.id, accountUser?.email, supabaseClient]);
+
+  useEffect(() => {
+    const userId = accountUser?.id;
+    if (userId && cloudReadyUserId !== userId) return;
+    const storageKey = userId ? `${STORAGE_KEY}::user::${userId}` : STORAGE_KEY;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+      if (userId) localStorage.setItem(`${storageKey}::pending`, 'true');
+      savedVersionRef.current += 1;
+    } catch { /* Ignore storage quota errors. */ }
+  }, [saved, accountUser?.id, cloudReadyUserId]);
+
+  useEffect(() => {
+    const userId = accountUser?.id;
+    if (!supabaseClient || !userId || cloudReadyUserId !== userId || cloudWriteUserId !== userId) return undefined;
+    const snapshot = saved;
+    const saveVersion = savedVersionRef.current;
+    const timer = window.setTimeout(() => {
+      setSyncStatus('saving');
+      const saveTask = cloudSaveQueueRef.current
+        .catch(() => undefined)
+        .then(() => import('./lib/supabase.js'))
+        .then(({ saveStudentProgress }) => saveStudentProgress(userId, snapshot));
+      cloudSaveQueueRef.current = saveTask;
+      saveTask.then(() => {
+        if (accountUserRef.current?.id === userId) {
+          if (savedVersionRef.current === saveVersion) {
+            try { localStorage.removeItem(`${STORAGE_KEY}::user::${userId}::pending`); } catch { /* Ignore storage access errors. */ }
+            setSyncStatus('synced');
+          } else {
+            setSyncStatus('saving');
+          }
+          setAccountError('');
+        }
+      }).catch((error) => {
+        if (accountUserRef.current?.id === userId) {
+          setCloudWriteUserId(null);
+          setSyncStatus('error');
+          setAccountError(`Không đồng bộ được dữ liệu: ${error.message || 'lỗi kết nối'}`);
+        }
+      });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [saved, accountUser?.id, cloudReadyUserId, cloudWriteUserId, supabaseClient]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -447,6 +607,40 @@ export default function App() {
     setPomoSeconds(studyMinutes * 60);
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    if (!supabaseClient) {
+      setAccountError('Cần cấu hình VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY trước.');
+      return;
+    }
+    setAccountError('');
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) setAccountError(error.message);
+  }, [supabaseClient]);
+
+  const signOutFromGoogle = useCallback(async () => {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) setAccountError(error.message);
+  }, [supabaseClient]);
+
+  const resolveMigration = useCallback((importLocalData) => {
+    if (!migrationPrompt || migrationPrompt.userId !== accountUser?.id) return;
+    const chosenState = importLocalData
+      ? migrationPrompt.localState
+      : migrationPrompt.cloudState || createEmptyStudentState();
+    setSaved(chosenState);
+    setCloudReadyUserId(migrationPrompt.userId);
+    setCloudWriteUserId(migrationPrompt.userId);
+    setMigrationPrompt(null);
+    setSyncStatus('saving');
+  }, [migrationPrompt, accountUser?.id]);
+
   const resetDemoData = useCallback(() => {
     patchSaved({ flashcards: clone(DEFAULT_FLASHCARDS), errorLog: clone(DEFAULT_ERROR_LOG) });
   }, [patchSaved]);
@@ -479,6 +673,8 @@ export default function App() {
   const headerProps = {
     grade, subject, streak, dueCount, errorCount, darkMode,
     pomoSeconds, pomoPhase, pomoRunning, pomoMinutes, pomoBreakMinutes,
+    accountUser, accountStatus, syncStatus, accountError,
+    onGoogleSignIn: signInWithGoogle, onSignOut: signOutFromGoogle,
     onChooseGrade: chooseGrade, onChooseSubject: chooseSubject,
     onToggleTheme: toggleTheme, onTogglePomodoro: togglePomodoro,
     onOpenAi: () => setAiOpen(true), onHome: () => changeView('home'),
@@ -518,6 +714,7 @@ export default function App() {
         <div className="flex-1 min-w-0 w-full flex flex-col gap-6">
           {view === 'home' && <HomeView {...homeProps} />}
           {view === 'lesson' && <LessonView {...lessonProps} />}
+          {view === 'library' && <RagLibraryView status={ragIndex.status} lessons={ragIndex.lessons} chunks={ragIndex.chunks} subject={subjectKey} grade={gradeKey} />}
           {view === 'flashcard' && (
             <FlashcardView
               cards={flashcards}
@@ -548,6 +745,12 @@ export default function App() {
         streak={streak}
         onFlashcards={() => { changeView('flashcard'); setReminderOpen(false); }}
         onErrors={() => { changeView('error-log'); setReminderOpen(false); }}
+      />
+      <ProgressMigrationDialog
+        email={migrationPrompt?.email || ''}
+        onImport={() => resolveMigration(true)}
+        onStartFresh={() => resolveMigration(false)}
+        onCancel={signOutFromGoogle}
       />
       {exercise.open && (
         <ExerciseModal

@@ -56,12 +56,11 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Thành phần của nguyên tử",
+        "simKey": "nuclear-model",
+        "title": "Mô hình proton – neutron trong hạt nhân",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Số proton Z",
+          "Số neutron N"
         ]
       },
       "formulaLatex": "$$q_p = +1,\\ q_e = -1,\\ q_n = 0,\\quad \\text{nguyên tử trung hòa: } \\text{số } p = \\text{số } e$$"
@@ -124,11 +123,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Nguyên tố hóa học",
+        "title": "Cấu hình electron và lớp vỏ nguyên tử",
         "controls": [
           "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Lớp electron",
+          "Điện tích ion"
         ]
       },
       "formulaLatex": "$$A = Z + N,\\qquad \\overline{A}_X = \\frac{\\sum A_i \\cdot x_i}{100}$$"
@@ -194,11 +193,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Cấu trúc lớp vỏ electron nguyên tử",
+        "title": "Cấu hình electron và lớp vỏ nguyên tử",
         "controls": [
           "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Lớp electron",
+          "Điện tích ion"
         ]
       },
       "formulaLatex": "$$\\text{Số } e \\text{ tối đa lớp } n = 2n^2,\\quad \\text{phân lớp: } s^2, p^6, d^{10}, f^{14}$$"
@@ -262,8 +261,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 1",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$Z = \\text{số } p = \\text{số } e,\\quad A = Z + N,\\quad \\text{cấu hình } e: 1s^2 2s^2 2p^6 \\dots$$"
     },
@@ -325,12 +325,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Cấu tạo của bảng tuần hoàn các nguyên tố hóa học",
+        "simKey": "periodic-trends",
+        "title": "Bảng tuần hoàn và xu hướng tuần hoàn",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Nguyên tố Z",
+          "Chu kì",
+          "Chiều biến đổi"
         ]
       },
       "formulaLatex": "$$\\text{STT ô} = Z,\\quad \\text{STT chu kì} = \\text{số lớp } e,\\quad \\text{nhóm A} \\implies e \\text{ hóa trị } = ns^a np^b$$"
@@ -396,12 +396,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Xu hướng biến đổi một số tính chất của nguyên tử các nguyên tố trong một chu kì và trong một nhóm",
+        "simKey": "periodic-trends",
+        "title": "Bảng tuần hoàn và xu hướng tuần hoàn",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Nguyên tố Z",
+          "Chu kì",
+          "Chiều biến đổi"
         ]
       },
       "formulaLatex": "$$\\text{Trong chu kì } (Z \\uparrow):\\ R\\downarrow,\\ \\chi\\uparrow,\\ \\text{tính KL}\\downarrow,\\ \\text{tính PK}\\uparrow$$"
@@ -459,12 +459,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Xu hướng biến đổi thành phần và một số tính chất của hợp chất trong một chu kì",
+        "simKey": "periodic-trends",
+        "title": "Bảng tuần hoàn và xu hướng tuần hoàn",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Nguyên tố Z",
+          "Chu kì",
+          "Chiều biến đổi"
         ]
       },
       "formulaLatex": "$$\\text{Trong chu kì } (Z \\uparrow):\\ \\mathrm{Na_2O \\to MgO \\to Al_2O_3 \\to SiO_2 \\to P_2O_5 \\to SO_3 \\to Cl_2O_7}$$"
@@ -522,12 +522,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Định luật tuần hoàn. Ý nghĩa của bảng tuần hoàn các nguyên tố hóa học",
+        "simKey": "periodic-trends",
+        "title": "Bảng tuần hoàn và xu hướng tuần hoàn",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Nguyên tố Z",
+          "Chu kì",
+          "Chiều biến đổi"
         ]
       },
       "formulaLatex": "$$\\text{Vị trí BTH} \\iff \\text{Cấu hình } e \\iff \\text{Tính chất đơn chất \\& hợp chất}$$"
@@ -587,8 +587,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 2",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\text{Oxide cao nhất: } \\mathrm{R_2O_n},\\quad \\text{Hợp chất khí với H: } \\mathrm{RH_{8-n}} \\ (n \\ge 4)$$"
     },
@@ -646,12 +647,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Quy tắc octet",
+        "simKey": "chemical-bonding",
+        "title": "Mô hình chuyển giao / dùng chung electron",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Kiểu liên kết",
+          "Độ phân cực",
+          "Khoảng cách hạt"
         ]
       },
       "formulaLatex": "$$\\text{Lớp ngoài cùng đạt cấu hình bền } ns^2 np^6 \\text{ (8 } e\\text{, riêng He là } 1s^2\\text{)}$$"
@@ -713,12 +714,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Liên kết ion",
+        "simKey": "chemical-bonding",
+        "title": "Mô hình chuyển giao / dùng chung electron",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Kiểu liên kết",
+          "Độ phân cực",
+          "Khoảng cách hạt"
         ]
       },
       "formulaLatex": "$$\\mathrm{Na} \\to \\mathrm{Na^+} + 1e,\\quad \\mathrm{Cl} + 1e \\to \\mathrm{Cl^-},\\quad \\mathrm{Na^+ + Cl^- \\to NaCl} \\ (\\Delta\\chi \\ge 1{,}7)$$"
@@ -789,12 +790,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Liên kết cộng hóa trị",
+        "simKey": "chemical-bonding",
+        "title": "Mô hình chuyển giao / dùng chung electron",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Kiểu liên kết",
+          "Độ phân cực",
+          "Khoảng cách hạt"
         ]
       },
       "formulaLatex": "$$\\Delta\\chi < 0{,}4 \\text{ (không phân cực)},\\quad 0{,}4 \\le \\Delta\\chi < 1{,}7 \\text{ (phân cực)}$$"
@@ -857,12 +858,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "atom-orbitals",
-        "title": "Mô hình nguyên tử & liên kết: Liên kết hydrogen và tương tác van der Waals",
+        "simKey": "chemical-bonding",
+        "title": "Mô hình chuyển giao / dùng chung electron",
         "controls": [
-          "Số hiệu nguyên tử Z",
-          "Tốc độ electron",
-          "Chế độ lớp vỏ"
+          "Kiểu liên kết",
+          "Độ phân cực",
+          "Khoảng cách hạt"
         ]
       },
       "formulaLatex": "$$\\mathrm{H^{\\delta+}-F,\\ O,\\ N} \\cdots \\text{H (liên kết hydrogen)},\\quad \\text{tương tác van der Waals} \\propto M$$"
@@ -920,8 +921,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 3",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$0 \\le \\Delta\\chi < 0{,}4 \\text{ (CHT KPC)} \\mid 0{,}4 \\le \\Delta\\chi < 1{,}7 \\text{ (CHT PC)} \\mid \\Delta\\chi \\ge 1{,}7 \\text{ (Ion)}$$"
     },
@@ -989,11 +991,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Phản ứng oxi hóa – khử",
+        "title": "Pin điện hóa và chiều chuyển electron",
         "controls": [
           "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nồng độ dung dịch",
+          "Chiều electron"
         ]
       },
       "formulaLatex": "$$\\text{Tổng số } e \\text{ nhường} = \\text{Tổng số } e \\text{ nhận},\\quad \\sum \\text{số oxi hóa} = 0$$"
@@ -1053,8 +1055,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 4",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\text{Chất khử (cho } e,\\ \\text{SOH}\\uparrow) + \\text{Chất oxi hóa (nhận } e,\\ \\text{SOH}\\downarrow)$$"
     },
@@ -1122,12 +1125,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "chem-equilibrium",
-        "title": "Mô phỏng phản ứng & cân bằng: Biến thiên enthalpy trong các phản ứng hóa học",
+        "simKey": "reaction-energy",
+        "title": "Biểu đồ năng lượng phản ứng",
         "controls": [
-          "Nhiệt độ (°C)",
-          "Áp suất (atm)",
-          "Nồng độ"
+          "Tiến trình phản ứng",
+          "Biến thiên enthalpy ΔH",
+          "Năng lượng hoạt hóa"
         ]
       },
       "formulaLatex": "$$\\Delta_r H^\\circ_{298} = \\sum \\Delta_f H^\\circ_{298}(\\text{sp}) - \\sum \\Delta_f H^\\circ_{298}(\\text{cđ}) = \\sum E_b(\\text{cđ}) - \\sum E_b(\\text{sp})$$"
@@ -1187,8 +1190,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 5",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\Delta_r H^\\circ_{298} < 0 \\text{ (tỏa nhiệt)},\\qquad \\Delta_r H^\\circ_{298} > 0 \\text{ (thu nhiệt)}$$"
     },
@@ -1259,12 +1263,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "chem-equilibrium",
-        "title": "Mô phỏng phản ứng & cân bằng: Tốc độ phản ứng",
+        "simKey": "reaction-rate",
+        "title": "Va chạm hiệu quả và tốc độ phản ứng",
         "controls": [
-          "Nhiệt độ (°C)",
-          "Áp suất (atm)",
-          "Nồng độ"
+          "Nhiệt độ",
+          "Nồng độ",
+          "Chất xúc tác"
         ]
       },
       "formulaLatex": "$$\\bar{v} = \\pm\\frac{\\Delta C}{\\nu \\Delta t},\\quad v = k C_A^a C_B^b,\\quad \\frac{v_{T_2}}{v_{T_1}} = \\gamma^{\\frac{T_2 - T_1}{10}}$$"
@@ -1323,8 +1327,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 6",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$v = k C_A^a C_B^b \\quad (\\text{tăng theo } C,\\ T,\\ p,\\ S_{\\text{tiếp xúc}},\\ \\text{xúc tác})$$"
     },
@@ -1392,12 +1397,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "ph-titration",
-        "title": "Mô phỏng pH & dung dịch: Nhóm halogen",
+        "simKey": "periodic-trends",
+        "title": "Bảng tuần hoàn và xu hướng tuần hoàn",
         "controls": [
-          "Độ pH (1–14)",
-          "Nồng độ (M)",
-          "Thể tích (mL)"
+          "Nguyên tố Z",
+          "Chu kì",
+          "Chiều biến đổi"
         ]
       },
       "formulaLatex": "$$\\mathrm{F_2 > Cl_2 > Br_2 > I_2} \\text{ (tính oxi hóa giảm dần)},\\quad \\mathrm{Cl_2 + 2NaOH \\to NaCl + NaClO + H_2O}$$"
@@ -1461,12 +1466,12 @@
         "grade": 10,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "ph-titration",
-        "title": "Mô phỏng pH & dung dịch: Hydrogen halide – Muối halide",
+        "simKey": "reaction-pathway",
+        "title": "Sơ đồ khái quát chất tham gia – điều kiện – sản phẩm",
         "controls": [
-          "Độ pH (1–14)",
-          "Nồng độ (M)",
-          "Thể tích (mL)"
+          "Giai đoạn phản ứng",
+          "Điều kiện minh họa",
+          "Tỉ lệ minh họa"
         ]
       },
       "formulaLatex": "$$\\mathrm{HF < HCl < HBr < HI} \\text{ (tính acid tăng)},\\quad \\mathrm{Ag^+ + X^- \\to AgX\\downarrow \\ (X = Cl, Br, I)}$$"
@@ -1525,8 +1530,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 7",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\mathrm{X_2 + 2NaY \\to 2NaX + Y_2} \\quad (\\text{tính oxi hóa } \\mathrm{X_2 > Y_2})$$"
     },
@@ -1599,12 +1605,12 @@
         "grade": 11,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "chem-equilibrium",
-        "title": "Mô phỏng phản ứng & cân bằng: Khái niệm về cân bằng hóa học",
+        "simKey": "gas-equilibrium",
+        "title": "Cân bằng động trong hệ khí",
         "controls": [
-          "Nhiệt độ (°C)",
-          "Áp suất (atm)",
-          "Nồng độ"
+          "Nhiệt độ",
+          "Áp suất",
+          "Thành phần ban đầu"
         ]
       },
       "formulaLatex": "$$a\\mathrm{A} + b\\mathrm{B} \\rightleftharpoons c\\mathrm{C} + d\\mathrm{D},\\qquad K_C = \\frac{[\\mathrm{C}]^c [\\mathrm{D}]^d}{[\\mathrm{A}]^a [\\mathrm{B}]^b}$$"
@@ -1680,11 +1686,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "ph-titration",
-        "title": "Mô phỏng pH & dung dịch: Cân bằng trong dung dịch nước",
+        "title": "Thang pH và môi trường dung dịch",
         "controls": [
-          "Độ pH (1–14)",
-          "Nồng độ (M)",
-          "Thể tích (mL)"
+          "Giá trị pH",
+          "Thể tích dung dịch",
+          "Chỉ thị màu"
         ]
       },
       "formulaLatex": "$$\\mathrm{pH} = -\\log[\\mathrm{H^+}],\\qquad [\\mathrm{H^+}][\\mathrm{OH^-}] = 10^{-14} \\ (25^\\circ\\mathrm{C})$$"
@@ -1743,8 +1749,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 1",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$v_t = v_n,\\quad K_C = f(T),\\quad \\mathrm{pH} < 7 \\text{ (acid)},\\ \\mathrm{pH} = 7 \\text{ (trung tính)},\\ \\mathrm{pH} > 7 \\text{ (base)}$$"
     },
@@ -1806,12 +1813,12 @@
         "grade": 11,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Nitrogen",
+        "simKey": "reaction-pathway",
+        "title": "Sơ đồ khái quát chất tham gia – điều kiện – sản phẩm",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Giai đoạn phản ứng",
+          "Điều kiện minh họa",
+          "Tỉ lệ minh họa"
         ]
       },
       "formulaLatex": "$$\\mathrm{N\\equiv N}\\ (E_b = 945\\,\\mathrm{kJ/mol}),\\quad \\mathrm{N_2 + 3H_2} \\xrightleftharpoons{t^\\circ, p, \\text{xt}} \\mathrm{2NH_3}$$"
@@ -1874,12 +1881,12 @@
         "grade": 11,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Ammonia – Muối ammonium",
+        "simKey": "chemical-bonding",
+        "title": "Mô hình chuyển giao / dùng chung electron",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Kiểu liên kết",
+          "Độ phân cực",
+          "Khoảng cách hạt"
         ]
       },
       "formulaLatex": "$$\\mathrm{NH_3 + H_2O \\rightleftharpoons NH_4^+ + OH^-},\\quad \\mathrm{NH_4^+ + OH^- \\xrightarrow{t^\\circ} NH_3\\uparrow + H_2O}$$"
@@ -1941,12 +1948,12 @@
         "grade": 11,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Một số hợp chất của nitrogen với oxygen",
+        "simKey": "reaction-pathway",
+        "title": "Sơ đồ khái quát chất tham gia – điều kiện – sản phẩm",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Giai đoạn phản ứng",
+          "Điều kiện minh họa",
+          "Tỉ lệ minh họa"
         ]
       },
       "formulaLatex": "$$\\mathrm{2NO + O_2 \\to 2NO_2},\\quad \\mathrm{4NO_2 + O_2 + 2H_2O \\to 4HNO_3}$$"
@@ -2012,12 +2019,12 @@
         "grade": 11,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Sulfur và sulfur dioxide",
+        "simKey": "reaction-pathway",
+        "title": "Sơ đồ khái quát chất tham gia – điều kiện – sản phẩm",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Giai đoạn phản ứng",
+          "Điều kiện minh họa",
+          "Tỉ lệ minh họa"
         ]
       },
       "formulaLatex": "$$\\mathrm{S + O_2 \\xrightarrow{t^\\circ} SO_2},\\quad \\mathrm{2SO_2 + O_2} \\xrightleftharpoons{t^\\circ, \\mathrm{V_2O_5}} \\mathrm{2SO_3}$$"
@@ -2083,12 +2090,12 @@
         "grade": 11,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Sulfuric acid và muối sulfate",
+        "simKey": "ph-titration",
+        "title": "Thang pH và môi trường dung dịch",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Giá trị pH",
+          "Thể tích dung dịch",
+          "Chỉ thị màu"
         ]
       },
       "formulaLatex": "$$\\mathrm{Cu + 2H_2SO_{4\\text{ đặc}} \\xrightarrow{t^\\circ} CuSO_4 + SO_2\\uparrow + 2H_2O},\\quad \\mathrm{Ba^{2+} + SO_4^{2-} \\to BaSO_4\\downarrow}$$"
@@ -2147,8 +2154,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 2",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\mathrm{N_2 \\to NH_3 \\to NO \\to NO_2 \\to HNO_3},\\quad \\mathrm{S \\to SO_2 \\to SO_3 \\to H_2SO_4}$$"
     },
@@ -2209,10 +2217,15 @@
         "id": "sim-hoa11-bai-10",
         "grade": 11,
         "subject": "hoa",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "enabled": true,
+        "simKey": "organic-structure",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": [
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
+        ]
       },
       "formulaLatex": "$$\\text{Hợp chất hữu cơ} = \\text{hợp chất của } \\mathrm{C} \\text{ (trừ } \\mathrm{CO, CO_2, CO_3^{2-}, CN^-} \\dots\\text{)}$$"
     },
@@ -2277,11 +2290,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Phương pháp tách biệt và tinh chế hợp chất hữu cơ",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$R_f = \\frac{d_{\\text{chất}}}{d_{\\text{dung môi}}} \\quad (\\text{sắc kí cột/bản mỏng; chưng cất, chiết, kết tinh})$$"
@@ -2342,10 +2355,15 @@
         "id": "sim-hoa11-bai-12",
         "grade": 11,
         "subject": "hoa",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "enabled": true,
+        "simKey": "organic-structure",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": [
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
+        ]
       },
       "formulaLatex": "$$\\mathrm{C}_x\\mathrm{H}_y\\mathrm{O}_z:\\quad x:y:z = \\frac{\\%\\mathrm{C}}{12} : \\frac{\\%\\mathrm{H}}{1} : \\frac{\\%\\mathrm{O}}{16},\\quad M = M_{\\text{MS}}(m/z\\text{ lớn nhất})$$"
     },
@@ -2407,11 +2425,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Cấu tạo hóa học hợp chất hữu cơ",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\text{Đồng đẳng: hơn kém } k\\mathrm{CH_2},\\quad \\text{Đồng phân: cùng CTPT, khác CTCT}$$"
@@ -2467,8 +2485,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 3",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\mathrm{CTĐGN} \\xrightarrow{M} \\mathrm{CTPT} \\xrightarrow{\\text{liên kết hóa học}} \\mathrm{CTCT}$$"
     },
@@ -2523,11 +2542,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Alkane",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{C_nH_{2n+2}}\\ (n \\ge 1),\\quad \\mathrm{C_nH_{2n+2} + \\frac{3n+1}{2}O_2 \\xrightarrow{t^\\circ} nCO_2 + (n+1)H_2O}$$"
@@ -2583,11 +2602,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Hydrocarbon không no",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{C_nH_{2n}}\\ (n \\ge 2,\\ \\text{alkene}),\\quad \\mathrm{C_nH_{2n-2}}\\ (n \\ge 2,\\ \\text{alkyne}),\\quad \\mathrm{RC\\equiv CH + Ag^+}$$"
@@ -2643,11 +2662,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Arene (hydrocarbon thơm)",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{C_nH_{2n-6}}\\ (n \\ge 6),\\quad \\mathrm{C_6H_6 + Br_2 \\xrightarrow{\\mathrm{FeBr_3}, t^\\circ} C_6H_5Br + HBr}$$"
@@ -2703,8 +2722,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 4",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\text{Alkane (thế)} \\mid \\text{Alkene/Alkyne (cộng } \\mathrm{Br_2, HX}\\text{)} \\mid \\text{Arene (thế vòng thơm)}$$"
     },
@@ -2758,12 +2778,12 @@
         "grade": 11,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "ph-titration",
-        "title": "Mô phỏng pH & dung dịch: Dẫn xuất halogen",
+        "simKey": "organic-structure",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Độ pH (1–14)",
-          "Nồng độ (M)",
-          "Thể tích (mL)"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{R-X + NaOH \\xrightarrow{t^\\circ} R-OH + NaX},\\quad \\mathrm{R-CH_2-CH_2-X \\xrightarrow{\\mathrm{KOH/C_2H_5OH}, t^\\circ} alkene}$$"
@@ -2819,11 +2839,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Alcohol",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{C_nH_{2n+1}OH},\\quad \\mathrm{2ROH + 2Na \\to 2RONa + H_2\\uparrow},\\quad \\mathrm{C_2H_5OH \\xrightarrow{\\mathrm{H_2SO_4\\text{ đặc}}, 170^\\circ\\mathrm{C}} C_2H_4 + H_2O}$$"
@@ -2879,11 +2899,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Phenol",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{C_6H_5OH + NaOH \\to C_6H_5ONa + H_2O},\\quad \\mathrm{C_6H_5OH + 3Br_2 \\to C_6H_2Br_3OH\\downarrow + 3HBr}$$"
@@ -2939,8 +2959,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 5",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\mathrm{R-X} \\longrightarrow \\mathrm{R-OH} \\longleftrightarrow \\mathrm{R-O-R'} \\quad (\\text{nhóm } \\mathrm{-OH}\\text{ phenol tác dụng được với kiềm})$$"
     },
@@ -2995,11 +3016,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Hợp chất carbonyl",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{R-CHO + 2[Ag(NH_3)_2]OH \\xrightarrow{t^\\circ} R-COONH_4 + 2Ag\\downarrow + 3NH_3 + H_2O}$$"
@@ -3054,12 +3075,12 @@
         "grade": 11,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Carboxylic acid",
+        "simKey": "ph-titration",
+        "title": "Thang pH và môi trường dung dịch",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Giá trị pH",
+          "Thể tích dung dịch",
+          "Chỉ thị màu"
         ]
       },
       "formulaLatex": "$$\\mathrm{R-COOH + R'-OH} \\xrightleftharpoons{\\mathrm{H_2SO_4\\text{ đặc}}, t^\\circ} \\mathrm{R-COOR' + H_2O},\\quad \\mathrm{RCOOH \\rightleftharpoons RCOO^- + H^+}$$"
@@ -3115,8 +3136,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 6",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\mathrm{R-CH_2OH} \\xrightarrow{\\mathrm{CuO}, t^\\circ} \\mathrm{R-CHO} \\xrightarrow{[\\mathrm{O}]} \\mathrm{R-COOH}$$"
     },
@@ -3186,11 +3208,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Ester – Lipid",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{RCOOR' + NaOH \\xrightarrow{t^\\circ} RCOONa + R'OH},\\quad \\text{Chất béo: } \\mathrm{(RCOO)_3C_3H_5}$$"
@@ -3252,11 +3274,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Xà phòng và chất giặt rửa",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{(RCOO)_3C_3H_5 + 3NaOH \\xrightarrow{t^\\circ} 3RCOONa + C_3H_5(OH)_3}$$"
@@ -3313,8 +3335,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 1",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\mathrm{Ester} \\ (C_nH_{2n}O_2) \\xrightarrow{\\mathrm{NaOH}, t^\\circ} \\text{Muối} + \\text{Alcohol}$$"
     },
@@ -3378,11 +3401,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Giới thiệu về carbohydrate. Glucose và fructose",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{C_6H_{12}O_6 + 2[Ag(NH_3)_2]OH \\xrightarrow{t^\\circ} \\text{muối ammonium} + 2Ag\\downarrow}$$"
@@ -3442,11 +3465,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Saccharose và maltose",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{C_{12}H_{22}O_{11}\\text{ (saccharose)} + H_2O \\xrightarrow{\\mathrm{H^+}, t^\\circ} C_6H_{12}O_6\\text{ (glucose)} + C_6H_{12}O_6\\text{ (fructose)}}$$"
@@ -3511,11 +3534,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Tinh bột và cellulose",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{(C_6H_{10}O_5)_n + nH_2O \\xrightarrow{\\mathrm{H^+}/enzyme} nC_6H_{12}O_6},\\quad \\mathrm{[C_6H_7O_2(OH)_3]_n + 3nHNO_3}$$"
@@ -3573,8 +3596,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 2",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\mathrm{C_6H_{12}O_6} \\text{ (mono)} \\mid \\mathrm{C_{12}H_{22}O_{11}} \\text{ (di)} \\mid \\mathrm{(C_6H_{10}O_5)_n} \\text{ (poly)}$$"
     },
@@ -3639,11 +3663,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Amine",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{RNH_2 + HCl \\to RNH_3Cl},\\quad \\mathrm{C_6H_5NH_2 + 3Br_2 \\to C_6H_2Br_3NH_2\\downarrow + 3HBr}$$"
@@ -3708,11 +3732,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Amino acid và peptide",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\mathrm{H_2N-R-COOH} \\rightleftharpoons \\mathrm{H_3N^+-R-COO^-},\\quad n\\,\\text{amino acid} \\to \\text{peptide} + (n-1)\\mathrm{H_2O}$$"
@@ -3773,11 +3797,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Protein và enzyme",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\text{Peptide (từ tripeptide) / Protein} + \\mathrm{Cu(OH)_2/OH^-} \\longrightarrow \\text{phức màu tím (biuret)}$$"
@@ -3836,8 +3860,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 3",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\text{Tính base: } \\mathrm{C_2H_5NH_2 > NH_3 > C_6H_5NH_2},\\quad \\text{Amino acid (lưỡng tính)}$$"
     },
@@ -3900,11 +3925,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Đại cương về polymer",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$n\\,\\mathrm{CH_2=CHX} \\xrightarrow{t^\\circ, p, \\text{xt}} \\mathrm{(-CH_2-CHX-)_n},\\quad M_{\\text{polymer}} = n \\cdot M_{\\text{mắt xích}}$$"
@@ -3976,11 +4001,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "organic-structure",
-        "title": "Sơ đồ phản ứng & ứng dụng: Vật liệu polymer",
+        "title": "Khung carbon và nhóm chức hợp chất hữu cơ",
         "controls": [
-          "Mạch carbon",
-          "Nhiệt độ (°C)",
-          "Xúc tác"
+          "Số nguyên tử carbon",
+          "Số nhánh",
+          "Nhóm chức"
         ]
       },
       "formulaLatex": "$$\\text{Nhựa (PE, PVC, PP)} \\mid \\text{Tơ (nylon-6,6, nitron)} \\mid \\text{Cao su (buna, isoprene)}$$"
@@ -4039,8 +4064,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 4",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\text{Trùng hợp (có nối đôi/vòng)} \\mid \\text{Trùng ngưng (2 nhóm chức trở lên, tách }\\mathrm{H_2O}\\text{)}$$"
     },
@@ -4105,11 +4131,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Thế điện cực và nguồn điện hóa học",
+        "title": "Pin điện hóa và chiều chuyển electron",
         "controls": [
           "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nồng độ dung dịch",
+          "Chiều electron"
         ]
       },
       "formulaLatex": "$$E^\\circ_{\\text{pin}} = E^\\circ_{\\text{cathode (+)}} - E^\\circ_{\\text{anode (-)}} = E^\\circ_{\\text{lớn}} - E^\\circ_{\\text{nhỏ}}$$"
@@ -4165,11 +4191,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Điện phân",
+        "title": "Pin điện hóa và chiều chuyển electron",
         "controls": [
           "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nồng độ dung dịch",
+          "Chiều electron"
         ]
       },
       "formulaLatex": "$$m = \\frac{A\\cdot I\\cdot t}{n\\cdot F} \\quad (F = 96500\\,\\mathrm{C/mol}),\\quad \\text{Anode: oxi hóa} \\mid \\text{Cathode: khử}$$"
@@ -4225,8 +4251,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 5",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$E^\\circ_{\\text{pin}} > 0 \\ (\\text{tự diễn biến}),\\qquad m = \\frac{AIt}{nF}$$"
     },
@@ -4280,12 +4307,12 @@
         "grade": 12,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Cấu tạo và liên kết trong tinh thể kim loại",
+        "simKey": "metal-lattice",
+        "title": "Mạng tinh thể kim loại và electron tự do",
         "controls": [
-          "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Mật độ mạng",
+          "Electron tự do",
+          "Điện trường ngoài"
         ]
       },
       "formulaLatex": "$$\\text{Mạng tinh thể kim loại: } \\mathrm{M^{n+}} \\text{ ở nút mạng} + \\text{biển electron tự do}$$"
@@ -4341,11 +4368,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Tính chất vật lí và tính chất hóa học của kim loại",
+        "title": "Pin điện hóa và chiều chuyển electron",
         "controls": [
           "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nồng độ dung dịch",
+          "Chiều electron"
         ]
       },
       "formulaLatex": "$$\\mathrm{M \\to M^{n+} + ne},\\quad \\text{dãy hoạt động hóa học: } \\mathrm{K, Na, Mg, Al, Zn, Fe, Cu, Ag, Au}$$"
@@ -4401,11 +4428,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Kim loại trong tự nhiên và phương pháp tách kim loại",
+        "title": "Pin điện hóa và chiều chuyển electron",
         "controls": [
           "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nồng độ dung dịch",
+          "Chiều electron"
         ]
       },
       "formulaLatex": "$$\\text{Thủy luyện / Nhiệt luyện (KL trung bình, yếu)} \\mid \\text{Điện phân nóng chảy (KL mạnh IA, IIA, Al)}$$"
@@ -4460,12 +4487,12 @@
         "grade": 12,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Hợp kim",
+        "simKey": "metal-lattice",
+        "title": "Mạng tinh thể kim loại và electron tự do",
         "controls": [
-          "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Mật độ mạng",
+          "Electron tự do",
+          "Điện trường ngoài"
         ]
       },
       "formulaLatex": "$$\\text{Hợp kim} = \\text{Kim loại cơ bản} + \\text{Kim loại khác / Phi kim (như Thép: Fe + C < 2\\%)}$$"
@@ -4521,11 +4548,11 @@
         "subject": "hoa",
         "enabled": true,
         "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Sự ăn mòn kim loại",
+        "title": "Pin điện hóa và chiều chuyển electron",
         "controls": [
           "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nồng độ dung dịch",
+          "Chiều electron"
         ]
       },
       "formulaLatex": "$$\\text{Ăn mòn điện hóa: } \\text{2 điện cực khác bản chất} + \\text{tiếp xúc} + \\text{dung dịch điện li}$$"
@@ -4581,8 +4608,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 6",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$n_{\\text{kim loại}} \\cdot \\text{hóa trị} = 2n_{\\mathrm{H_2}} = n_{e\\text{ trao đổi}}$$"
     },
@@ -4636,12 +4664,12 @@
         "grade": 12,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Nguyên tố nhóm IA",
+        "simKey": "periodic-trends",
+        "title": "Bảng tuần hoàn và xu hướng tuần hoàn",
         "controls": [
-          "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nguyên tố Z",
+          "Chu kì",
+          "Chiều biến đổi"
         ]
       },
       "formulaLatex": "$$\\mathrm{2M + 2H_2O \\to 2MOH + H_2\\uparrow} \\quad (ns^1:\\ \\mathrm{Li, Na, K, Rb, Cs})$$"
@@ -4696,12 +4724,12 @@
         "grade": 12,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Nguyên tố nhóm IIA",
+        "simKey": "periodic-trends",
+        "title": "Bảng tuần hoàn và xu hướng tuần hoàn",
         "controls": [
-          "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nguyên tố Z",
+          "Chu kì",
+          "Chiều biến đổi"
         ]
       },
       "formulaLatex": "$$\\mathrm{M + 2H_2O \\to M(OH)_2 + H_2\\uparrow} \\ (ns^2),\\quad \\mathrm{Ca(HCO_3)_2 \\xrightarrow{t^\\circ} CaCO_3\\downarrow + CO_2 + H_2O}$$"
@@ -4757,8 +4785,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 7",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\mathrm{NaHCO_3 + HCl \\to NaCl + CO_2\\uparrow + H_2O},\\quad \\mathrm{Ca^{2+} + CO_3^{2-} \\to CaCO_3\\downarrow}$$"
     },
@@ -4812,12 +4841,12 @@
         "grade": 12,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Đại cương về kim loại chuyển tiếp dãy thứ nhất",
+        "simKey": "periodic-trends",
+        "title": "Bảng tuần hoàn và xu hướng tuần hoàn",
         "controls": [
-          "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Nguyên tố Z",
+          "Chu kì",
+          "Chiều biến đổi"
         ]
       },
       "formulaLatex": "$$\\text{Cấu hình } [\\mathrm{Ar}]\\,3d^{1\\text{–}10}4s^{1\\text{–}2}:\\quad \\mathrm{Fe^{2+}, Fe^{3+}, Cu^{2+}, Cr^{3+}, MnO_4^-}$$"
@@ -4872,12 +4901,12 @@
         "grade": 12,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Sơ lược về phức chất",
+        "simKey": "complex-ion",
+        "title": "Ion trung tâm và phối tử trong phức chất",
         "controls": [
-          "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Số phối trí",
+          "Điện tích trung tâm",
+          "Loại phối tử"
         ]
       },
       "formulaLatex": "$$[\\mathrm{ML}_n]^{q}:\\quad \\mathrm{M} \\text{ (nguyên tử trung tâm)} + \\mathrm{L} \\text{ (phối tử cho cặp } e\\text{)}$$"
@@ -4932,12 +4961,12 @@
         "grade": 12,
         "subject": "hoa",
         "enabled": true,
-        "simKey": "redox-battery",
-        "title": "Mô phỏng điện hóa & kim loại: Một số tính chất và ứng dụng của phức chất",
+        "simKey": "complex-ion",
+        "title": "Ion trung tâm và phối tử trong phức chất",
         "controls": [
-          "Cặp điện cực",
-          "Nồng độ ion (M)",
-          "Nhiệt độ (°C)"
+          "Số phối trí",
+          "Điện tích trung tâm",
+          "Loại phối tử"
         ]
       },
       "formulaLatex": "$$\\mathrm{Cu(OH)_2 + 4NH_3 \\to [Cu(NH_3)_4](OH)_2} \\text{ (xanh lam)},\\quad \\mathrm{[Ag(NH_3)_2]^+}$$"
@@ -4993,8 +5022,9 @@
         "subject": "hoa",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu."
+        "title": "Chưa có mô hình phù hợp: Ôn tập chương 8",
+        "reason": "Bài ôn tập / khái niệm danh pháp mở đầu.",
+        "controls": []
       },
       "formulaLatex": "$$\\text{Kim loại chuyển tiếp } 3d \\text{ có nhiều số oxi hóa, tạo ion màu và phức chất } [\\mathrm{ML}_n]^{q}$$"
     },
@@ -5061,8 +5091,9 @@
         "subject": "ly",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài mở đầu / quy tắc an toàn thực hành."
+        "title": "Chưa có mô hình phù hợp: Làm quen với Vật lí",
+        "reason": "Bài mở đầu / quy tắc an toàn thực hành.",
+        "controls": []
       },
       "formulaLatex": "$$\\text{Quan sát} \\longrightarrow \\text{Giả thuyết} \\longrightarrow \\text{Thí nghiệm} \\longrightarrow \\text{Kết luận}$$"
     },
@@ -5124,8 +5155,9 @@
         "subject": "ly",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài mở đầu / quy tắc an toàn thực hành."
+        "title": "Chưa có mô hình phù hợp: Các quy tắc an toàn trong phòng thực hành Vật lí",
+        "reason": "Bài mở đầu / quy tắc an toàn thực hành.",
+        "controls": []
       },
       "formulaLatex": "$$U_{\\text{an toàn}} \\le 24\\,\\mathrm{V} \\text{ (môi trường ẩm)},\\quad \\text{tuân thủ kí hiệu cảnh báo } \\triangle$$"
     },
@@ -5186,8 +5218,9 @@
         "subject": "ly",
         "enabled": false,
         "simKey": "none",
-        "title": "",
-        "reason": "Bài mở đầu / quy tắc an toàn thực hành."
+        "title": "Chưa có mô hình phù hợp: Thực hành tính sai số trong phép đo. Ghi kết quả đo",
+        "reason": "Bài mở đầu / quy tắc an toàn thực hành.",
+        "controls": []
       },
       "formulaLatex": "$$\\bar{A} = \\frac{A_1 + A_2 + \\dots + A_n}{n},\\quad \\Delta A = \\overline{\\Delta A} + \\Delta A_{\\text{dc}},\\quad \\delta A = \\frac{\\Delta A}{\\bar{A}}\\cdot 100\\%$$"
     },
@@ -5250,11 +5283,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Độ dịch chuyển và quãng đường đi được",
+        "title": "Đồ thị độ dịch chuyển – thời gian",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Thời gian t",
+          "Vận tốc đầu v₀",
+          "Gia tốc a"
         ]
       },
       "formulaLatex": "$$\\vec{d} = \\overrightarrow{M_1 M_2},\\quad |\\vec{d}| \\le s \\quad (\\text{chuyển động thẳng không đổi chiều: } d = s)$$"
@@ -5317,11 +5350,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Tốc độ và vận tốc",
+        "title": "Đồ thị độ dịch chuyển – thời gian",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Thời gian t",
+          "Vận tốc đầu v₀",
+          "Gia tốc a"
         ]
       },
       "formulaLatex": "$$v_{\\text{tb}} = \\frac{s}{t},\\qquad \\vec{v}_{\\text{tb}} = \\frac{\\vec{d}}{t},\\qquad \\vec{v} = \\frac{\\Delta \\vec{d}}{\\Delta t}$$"
@@ -5384,11 +5417,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Thực hành: Đo tốc độ của vật chuyển động",
+        "title": "Đồ thị độ dịch chuyển – thời gian",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Thời gian t",
+          "Vận tốc đầu v₀",
+          "Gia tốc a"
         ]
       },
       "formulaLatex": "$$v = \\frac{\\Delta s}{\\Delta t},\\qquad v = \\frac{d_{\\text{cổng quang}}}{\\Delta t}$$"
@@ -5449,11 +5482,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Đồ thị độ dịch chuyển – thời gian",
+        "title": "Đồ thị độ dịch chuyển – thời gian",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Thời gian t",
+          "Vận tốc đầu v₀",
+          "Gia tốc a"
         ]
       },
       "formulaLatex": "$$v = \\tan\\alpha = \\frac{\\Delta d}{\\Delta t} \\quad (\\text{hệ số góc đồ thị } d - t)$$"
@@ -5512,11 +5545,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Chuyển động biến đổi. Gia tốc",
+        "title": "Đồ thị độ dịch chuyển – thời gian",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Thời gian t",
+          "Vận tốc đầu v₀",
+          "Gia tốc a"
         ]
       },
       "formulaLatex": "$$\\vec{a} = \\frac{\\Delta\\vec{v}}{\\Delta t} = \\frac{\\vec{v} - \\vec{v}_0}{t - t_0} \\quad (\\text{đơn vị: }\\mathrm{m/s^2})$$"
@@ -5578,11 +5611,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Chuyển động thẳng biến đổi đều",
+        "title": "Đồ thị độ dịch chuyển – thời gian",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Thời gian t",
+          "Vận tốc đầu v₀",
+          "Gia tốc a"
         ]
       },
       "formulaLatex": "$$v = v_0 + at,\\quad d = v_0 t + \\frac{1}{2}at^2,\\quad v^2 - v_0^2 = 2ad$$"
@@ -5643,11 +5676,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Sự rơi tự do",
+        "title": "Mô hình rơi tự do",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Thời gian t",
+          "Vận tốc đầu v₀",
+          "Gia tốc g"
         ]
       },
       "formulaLatex": "$$v = gt,\\qquad h = \\frac{1}{2}gt^2,\\qquad v = \\sqrt{2gh} \\quad (g \\approx 9{,}8\\,\\mathrm{m/s^2})$$"
@@ -5706,11 +5739,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Thực hành: Đo gia tốc rơi tự do",
+        "title": "Mô hình rơi tự do",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Thời gian t",
+          "Vận tốc đầu v₀",
+          "Gia tốc g"
         ]
       },
       "formulaLatex": "$$g = \\frac{2h}{t^2},\\qquad \\bar{g} \\pm \\Delta g$$"
@@ -5775,11 +5808,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Chuyển động ném",
+        "title": "Quỹ đạo chuyển động ném",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Vận tốc đầu v₀",
+          "Góc ném",
+          "Gia tốc g"
         ]
       },
       "formulaLatex": "$$x = v_0 t,\\quad y = \\frac{1}{2}gt^2,\\quad L = v_0\\sqrt{\\frac{2H}{g}} \\quad (\\text{ném ngang})$$"
@@ -5839,12 +5872,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Tổng hợp và phân tích lực. Cân bằng lực",
+        "simKey": "vector-2d",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$\\vec{F} = \\vec{F}_1 + \\vec{F}_2,\\quad F = \\sqrt{F_1^2 + F_2^2 + 2F_1F_2\\cos\\alpha},\\quad \\sum \\vec{F} = \\vec{0}$$"
@@ -5904,11 +5937,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Định luật 1 Newton",
+        "title": "Sơ đồ lực tác dụng lên vật",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc nghiêng",
+          "Lực tác dụng",
+          "Hệ số ma sát"
         ]
       },
       "formulaLatex": "$$\\sum \\vec{F} = \\vec{0} \\implies \\vec{a} = \\vec{0} \\quad (\\vec{v} = \\text{hằng số})$$"
@@ -5971,11 +6004,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Định luật 2 Newton",
+        "title": "Sơ đồ lực tác dụng lên vật",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc nghiêng",
+          "Lực tác dụng",
+          "Hệ số ma sát"
         ]
       },
       "formulaLatex": "$$\\vec{a} = \\frac{\\vec{F}}{m} \\iff \\vec{F} = m\\vec{a}$$"
@@ -6033,12 +6066,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Định luật 3 Newton",
+        "simKey": "vector-2d",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$\\vec{F}_{AB} = -\\vec{F}_{BA} \\quad (\\text{cùng giá, ngược chiều, cùng độ lớn, đặt lên 2 vật khác nhau})$$"
@@ -6098,11 +6131,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Trọng lực và lực căng",
+        "title": "Sơ đồ lực tác dụng lên vật",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc nghiêng",
+          "Lực tác dụng",
+          "Hệ số ma sát"
         ]
       },
       "formulaLatex": "$$\\vec{P} = m\\vec{g},\\qquad \\vec{T} \\text{ hướng dọc theo dây về phía điểm treo}$$"
@@ -6165,11 +6198,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Lực ma sát",
+        "title": "Sơ đồ lực tác dụng lên vật",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc nghiêng",
+          "Lực tác dụng",
+          "Hệ số ma sát"
         ]
       },
       "formulaLatex": "$$F_{\\text{ms trượt}} = \\mu_t \\cdot N,\\qquad F_{\\text{ms nghỉ}} \\le \\mu_n \\cdot N$$"
@@ -6230,11 +6263,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Lực cản và lực nâng",
+        "title": "Sơ đồ lực tác dụng lên vật",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc nghiêng",
+          "Lực tác dụng",
+          "Hệ số ma sát"
         ]
       },
       "formulaLatex": "$$\\vec{F}_A = -\\rho \\cdot g \\cdot V_{\\text{chìm}} \\quad (\\text{lực đẩy Archimedes})$$"
@@ -6294,11 +6327,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Một số ví dụ về cách giải các bài toán thuộc phần động lực học",
+        "title": "Sơ đồ lực tác dụng lên vật",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc nghiêng",
+          "Lực tác dụng",
+          "Hệ số ma sát"
         ]
       },
       "formulaLatex": "$$\\sum \\vec{F} = m\\vec{a} \\implies \\begin{cases} \\sum F_x = ma_x \\\\ \\sum F_y = ma_y = 0 \\end{cases}$$"
@@ -6358,12 +6391,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Moment lực. Cân bằng của vật rắn",
+        "simKey": "vector-2d",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$M = F \\cdot d,\\qquad \\sum M_{\\text{cùng chiều}} = \\sum M_{\\text{ngược chiều}}$$"
@@ -6425,12 +6458,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Thực hành: Tổng hợp lực",
+        "simKey": "vector-2d",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$\\vec{F} = \\vec{F}_1 + \\vec{F}_2,\\quad \\text{kiểm chứng quy tắc hình bình hành lực}$$"
@@ -6494,12 +6527,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Năng lượng. Công cơ học",
+        "simKey": "energy-transform",
+        "title": "Chuyển hóa động năng – thế năng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Độ cao",
+          "Vị trí trên quỹ đạo",
+          "Mức ma sát"
         ]
       },
       "formulaLatex": "$$A = F \\cdot s \\cdot \\cos\\alpha \\quad (1\\,\\mathrm{J} = 1\\,\\mathrm{N\\cdot m})$$"
@@ -6558,12 +6591,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Công suất",
+        "simKey": "energy-transform",
+        "title": "Chuyển hóa động năng – thế năng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Độ cao",
+          "Vị trí trên quỹ đạo",
+          "Mức ma sát"
         ]
       },
       "formulaLatex": "$$\\mathcal{P} = \\frac{A}{t} = F \\cdot v \\quad (1\\,\\mathrm{W} = 1\\,\\mathrm{J/s})$$"
@@ -6623,12 +6656,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Động năng, thế năng",
+        "simKey": "energy-transform",
+        "title": "Chuyển hóa động năng – thế năng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Độ cao",
+          "Vị trí trên quỹ đạo",
+          "Mức ma sát"
         ]
       },
       "formulaLatex": "$$W_{\\text{đ}} = \\frac{1}{2}mv^2,\\qquad W_t = mgh$$"
@@ -6690,12 +6723,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Cơ năng và định luật bảo toàn cơ năng",
+        "simKey": "energy-transform",
+        "title": "Chuyển hóa động năng – thế năng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Độ cao",
+          "Vị trí trên quỹ đạo",
+          "Mức ma sát"
         ]
       },
       "formulaLatex": "$$W = W_{\\text{đ}} + W_t = \\frac{1}{2}mv^2 + mgh = \\text{hằng số}$$"
@@ -6756,12 +6789,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Hiệu suất",
+        "simKey": "energy-transform",
+        "title": "Chuyển hóa động năng – thế năng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Độ cao",
+          "Vị trí trên quỹ đạo",
+          "Mức ma sát"
         ]
       },
       "formulaLatex": "$$H = \\frac{\\mathcal{P}_{\\text{có ích}}}{\\mathcal{P}_{\\text{toàn phần}}}\\cdot 100\\% = \\frac{A_{\\text{có ích}}}{A_{\\text{toàn phần}}}\\cdot 100\\%$$"
@@ -6822,12 +6855,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Động lượng",
+        "simKey": "momentum-collision",
+        "title": "Va chạm và động lượng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Khối lượng vật 1",
+          "Vận tốc vật 1",
+          "Vận tốc vật 2"
         ]
       },
       "formulaLatex": "$$\\vec{p} = m\\vec{v},\\qquad \\vec{F}\\cdot\\Delta t = \\Delta\\vec{p} = \\vec{p}_2 - \\vec{p}_1$$"
@@ -6886,12 +6919,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Định luật bảo toàn động lượng",
+        "simKey": "momentum-collision",
+        "title": "Va chạm và động lượng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Khối lượng vật 1",
+          "Vận tốc vật 1",
+          "Vận tốc vật 2"
         ]
       },
       "formulaLatex": "$$\\vec{p}_1 + \\vec{p}_2 = \\vec{p}_1' + \\vec{p}_2' \\quad (\\text{hệ kín: }\\sum\\vec{F}_{\\text{ngoại}} = \\vec{0})$$"
@@ -6952,12 +6985,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Thực hành: Xác định động lượng của vật trước và sau va chạm",
+        "simKey": "momentum-collision",
+        "title": "Va chạm và động lượng",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Khối lượng vật 1",
+          "Vận tốc vật 1",
+          "Vận tốc vật 2"
         ]
       },
       "formulaLatex": "$$m_1\\vec{v}_1 + m_2\\vec{v}_2 = m_1\\vec{v}_1' + m_2\\vec{v}_2'$$"
@@ -7016,12 +7049,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Động học của chuyển động tròn đều",
+        "simKey": "circular-motion",
+        "title": "Chuyển động tròn và lực hướng tâm",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Bán kính quỹ đạo",
+          "Tốc độ góc",
+          "Khối lượng"
         ]
       },
       "formulaLatex": "$$\\omega = \\frac{\\Delta\\theta}{\\Delta t} = \\frac{2\\pi}{T} = 2\\pi f,\\qquad v = \\omega r$$"
@@ -7082,12 +7115,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "kinematics-motion",
-        "title": "Mô phỏng chuyển động: Lực hướng tâm và gia tốc hướng tâm",
+        "simKey": "circular-motion",
+        "title": "Chuyển động tròn và lực hướng tâm",
         "controls": [
-          "Vận tốc đầu v₀ (m/s)",
-          "Gia tốc / Góc (°)",
-          "Thời gian t (s)"
+          "Bán kính quỹ đạo",
+          "Tốc độ góc",
+          "Khối lượng"
         ]
       },
       "formulaLatex": "$$a_{\\text{ht}} = \\frac{v^2}{r} = \\omega^2 r,\\qquad F_{\\text{ht}} = m\\frac{v^2}{r} = m\\omega^2 r$$"
@@ -7147,12 +7180,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Biến dạng của vật rắn",
+        "simKey": "spring-motion",
+        "title": "Lò xo và lực đàn hồi",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Độ cứng lò xo",
+          "Độ biến dạng",
+          "Khối lượng vật"
         ]
       },
       "formulaLatex": "$$F_{\\text{đh}} = k|\\Delta l| = k|l - l_0| \\quad (\\text{định luật Hooke})$$"
@@ -7216,12 +7249,12 @@
         "grade": 10,
         "subject": "ly",
         "enabled": true,
-        "simKey": "newton-forces",
-        "title": "Mô phỏng lực & năng lượng: Khối lượng riêng. Áp suất chất lỏng",
+        "simKey": "fluid-pressure",
+        "title": "Áp suất chất lỏng theo độ sâu",
         "controls": [
-          "Góc nghiêng (°)",
-          "Lực kéo F (N)",
-          "Hệ số ma sát μ"
+          "Độ sâu",
+          "Khối lượng riêng",
+          "Gia tốc trọng trường"
         ]
       },
       "formulaLatex": "$$\\rho = \\frac{m}{V},\\qquad p = \\frac{F}{S},\\qquad \\Delta p = \\rho g \\Delta h$$"
@@ -7282,11 +7315,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Dao động điều hòa",
+        "title": "Dao động điều hòa",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Pha dao động",
+          "Biên độ",
+          "Tần số"
         ]
       },
       "formulaLatex": "$$x = A\\cos(\\omega t + \\varphi)$$"
@@ -7349,11 +7382,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Mô tả dao động điều hòa",
+        "title": "Dao động điều hòa",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Pha dao động",
+          "Biên độ",
+          "Tần số"
         ]
       },
       "formulaLatex": "$$T = \\frac{2\\pi}{\\omega} = \\frac{1}{f},\\qquad \\omega = 2\\pi f = \\frac{2\\pi}{T},\\qquad \\Delta\\varphi = \\varphi_2 - \\varphi_1$$"
@@ -7413,11 +7446,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Vận tốc, gia tốc trong dao động điều hòa",
+        "title": "Dao động điều hòa",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Pha dao động",
+          "Biên độ",
+          "Tần số"
         ]
       },
       "formulaLatex": "$$v = -\\omega A\\sin(\\omega t + \\varphi),\\quad a = -\\omega^2 x,\\quad v_{\\max} = \\omega A,\\quad a_{\\max} = \\omega^2 A$$"
@@ -7477,11 +7510,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Bài tập về dao động điều hòa",
+        "title": "Dao động điều hòa",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Pha dao động",
+          "Biên độ",
+          "Tần số"
         ]
       },
       "formulaLatex": "$$A^2 = x^2 + \\frac{v^2}{\\omega^2},\\qquad \\frac{a}{\\omega^2} + x = 0$$"
@@ -7541,12 +7574,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Động năng. Thế năng. Sự chuyển hóa giữa động năng và thế năng trong dao động điều hòa",
+        "simKey": "energy-transform",
+        "title": "Chuyển hóa động năng – thế năng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Độ cao",
+          "Vị trí trên quỹ đạo",
+          "Mức ma sát"
         ]
       },
       "formulaLatex": "$$W_{\\text{đ}} = \\frac{1}{2}mv^2,\\quad W_t = \\frac{1}{2}m\\omega^2 x^2,\\quad W = \\frac{1}{2}m\\omega^2 A^2 = \\text{hằng số}$$"
@@ -7609,11 +7642,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Dao động tắt dần. Dao động cưỡng bức. Hiện tượng cộng hưởng",
+        "title": "Dao động điều hòa",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Pha dao động",
+          "Biên độ",
+          "Tần số"
         ]
       },
       "formulaLatex": "$$f_{\\text{cưỡng bức}} = f_0 \\implies \\text{cộng hưởng cơ } (A \\text{ đạt cực đại})$$"
@@ -7673,12 +7706,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Bài tập về sự chuyển năng lượng trong dao động điều hòa",
+        "simKey": "energy-transform",
+        "title": "Chuyển hóa động năng – thế năng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Độ cao",
+          "Vị trí trên quỹ đạo",
+          "Mức ma sát"
         ]
       },
       "formulaLatex": "$$W_{\\text{đ}} = W - W_t = \\frac{1}{2}m\\omega^2(A^2 - x^2),\\quad W_{\\text{đ}} = nW_t \\implies x = \\pm\\frac{A}{\\sqrt{n+1}}$$"
@@ -7738,12 +7771,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Mô tả sóng",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$\\lambda = vT = \\frac{v}{f},\\qquad u(x, t) = A\\cos\\left(\\omega t - \\frac{2\\pi x}{\\lambda}\\right)$$"
@@ -7803,12 +7836,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Sóng ngang, sóng dọc, sự truyền năng lượng của sóng cơ",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$I = \\frac{E}{S \\cdot \\Delta t} = \\frac{\\mathcal{P}}{S} \\quad (\\mathrm{W/m^2})$$"
@@ -7869,12 +7902,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Thực hành: Đo tần số của sóng âm",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$f = \\frac{1}{T},\\qquad \\lambda = \\frac{v}{f}$$"
@@ -7934,12 +7967,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Sóng điện từ",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$c = \\lambda f \\approx 3 \\times 10^8\\,\\mathrm{m/s} \\quad (\\text{trong chân không})$$"
@@ -7999,12 +8032,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Giao thoa sóng",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$d_2 - d_1 = k\\lambda \\text{ (cực đại)},\\quad d_2 - d_1 = \\left(k + \\frac{1}{2}\\right)\\lambda \\text{ (cực tiểu)},\\quad i = \\frac{\\lambda D}{a}$$"
@@ -8064,12 +8097,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Sóng dừng",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$l = k\\frac{\\lambda}{2} \\text{ (hai đầu cố định)},\\qquad l = (2k+1)\\frac{\\lambda}{4} \\text{ (một đầu cố định, một đầu tự do)}$$"
@@ -8128,12 +8161,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Bài tập về sóng",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$\\Delta\\varphi = \\frac{2\\pi d}{\\lambda},\\qquad v = \\lambda f$$"
@@ -8191,12 +8224,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "pendulum-wave",
-        "title": "Mô phỏng dao động & sóng: Thực hành: Đo tốc độ truyền âm",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Biên độ A (cm)",
-          "Tần số f (Hz)",
-          "Pha ban đầu (°)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$v = \\lambda f = 2\\Delta l \\cdot f \\quad (\\text{thí nghiệm sóng dừng ống cộng hưởng})$$"
@@ -8259,12 +8292,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Lực tương tác giữa hai điện tích",
+        "simKey": "electric-field",
+        "title": "Điện tích và điện trường",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Điện tích q₁",
+          "Điện tích q₂",
+          "Khoảng cách r"
         ]
       },
       "formulaLatex": "$$F = k\\frac{|q_1 q_2|}{\\varepsilon r^2} \\quad \\left(k = 9 \\times 10^9\\,\\mathrm{N\\cdot m^2/C^2}\\right)$$"
@@ -8329,12 +8362,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Khái niệm điện trường",
+        "simKey": "electric-field",
+        "title": "Điện tích và điện trường",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Điện tích q₁",
+          "Điện tích q₂",
+          "Khoảng cách r"
         ]
       },
       "formulaLatex": "$$\\vec{E} = \\frac{\\vec{F}}{q},\\qquad E = k\\frac{|Q|}{\\varepsilon r^2} \\quad (\\mathrm{V/m})$$"
@@ -8398,12 +8431,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Điện trường đều",
+        "simKey": "electric-field",
+        "title": "Điện tích và điện trường",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Điện tích q₁",
+          "Điện tích q₂",
+          "Khoảng cách r"
         ]
       },
       "formulaLatex": "$$E = \\frac{U}{d},\\qquad \\vec{F} = q\\vec{E}$$"
@@ -8462,12 +8495,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Thế năng điện",
+        "simKey": "electric-field",
+        "title": "Điện tích và điện trường",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Điện tích q₁",
+          "Điện tích q₂",
+          "Khoảng cách r"
         ]
       },
       "formulaLatex": "$$A_{MN} = qEd,\\qquad W_M = V_M \\cdot q$$"
@@ -8528,12 +8561,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Điện thế",
+        "simKey": "electric-field",
+        "title": "Điện tích và điện trường",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Điện tích q₁",
+          "Điện tích q₂",
+          "Khoảng cách r"
         ]
       },
       "formulaLatex": "$$V_M = \\frac{A_{M\\infty}}{q},\\qquad U_{MN} = V_M - V_N = \\frac{A_{MN}}{q} = E\\cdot d$$"
@@ -8602,12 +8635,12 @@
         "grade": 11,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Tụ điện",
+        "simKey": "electric-field",
+        "title": "Điện tích và điện trường",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Điện tích q₁",
+          "Điện tích q₂",
+          "Khoảng cách r"
         ]
       },
       "formulaLatex": "$$C = \\frac{Q}{U},\\qquad W = \\frac{1}{2}CU^2 = \\frac{1}{2}QU = \\frac{Q^2}{2C}$$"
@@ -8668,11 +8701,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Cường độ dòng điện",
+        "title": "Mạch điện và định luật Ohm",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Hiệu điện thế U",
+          "Điện trở R",
+          "Thời gian"
         ]
       },
       "formulaLatex": "$$I = \\frac{\\Delta q}{\\Delta t},\\qquad I = S\\cdot n\\cdot v\\cdot e$$"
@@ -8740,11 +8773,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Điện trở. Định luật Ohm",
+        "title": "Mạch điện và định luật Ohm",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Hiệu điện thế U",
+          "Điện trở R",
+          "Thời gian"
         ]
       },
       "formulaLatex": "$$R = \\frac{U}{I},\\qquad I = \\frac{U}{R},\\qquad R_T = R_0[1 + \\alpha(T - T_0)]$$"
@@ -8807,11 +8840,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Nguồn điện",
+        "title": "Mạch điện và định luật Ohm",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Hiệu điện thế U",
+          "Điện trở R",
+          "Thời gian"
         ]
       },
       "formulaLatex": "$$\\mathscr{E} = \\frac{A_{\\text{lực lạ}}}{q},\\qquad U = \\mathscr{E} - I\\cdot r$$"
@@ -8874,11 +8907,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Năng lượng điện và công suất điện",
+        "title": "Mạch điện và định luật Ohm",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Hiệu điện thế U",
+          "Điện trở R",
+          "Thời gian"
         ]
       },
       "formulaLatex": "$$A = UIt,\\qquad \\mathcal{P} = UI = I^2 R = \\frac{U^2}{R},\\qquad Q = I^2 Rt$$"
@@ -8940,11 +8973,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Thực hành: Đo suất điện động và điện trở trong của pin điện hóa",
+        "title": "Mạch điện và định luật Ohm",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Hiệu điện thế U",
+          "Điện trở R",
+          "Thời gian"
         ]
       },
       "formulaLatex": "$$U = \\mathscr{E} - I r \\implies \\text{đo } (I, U) \\text{ vẽ đồ thị } U - I \\text{ suy ra } \\mathscr{E}, r$$"
@@ -9007,12 +9040,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Cấu trúc của chất. Sự chuyển thể",
+        "simKey": "thermal-process",
+        "title": "Nhiệt lượng và quá trình truyền nhiệt",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Khối lượng",
+          "Độ tăng nhiệt",
+          "Nhiệt dung riêng"
         ]
       },
       "formulaLatex": "$$\\text{Rắn} \\xrightarrow{\\text{nóng chảy}} \\text{Lỏng} \\xrightarrow{\\text{hóa hơi}} \\text{Khí}$$"
@@ -9076,12 +9109,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Nội năng. Định luật I của nhiệt động lực học",
+        "simKey": "thermal-process",
+        "title": "Nhiệt lượng và quá trình truyền nhiệt",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Khối lượng",
+          "Độ tăng nhiệt",
+          "Nhiệt dung riêng"
         ]
       },
       "formulaLatex": "$$\\Delta U = A + Q \\quad (Q > 0 \\text{ nhận nhiệt},\\ A > 0 \\text{ nhận công})$$"
@@ -9146,12 +9179,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Nhiệt độ. Thang nhiệt độ – Nhiệt kế",
+        "simKey": "thermal-process",
+        "title": "Nhiệt lượng và quá trình truyền nhiệt",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Khối lượng",
+          "Độ tăng nhiệt",
+          "Nhiệt dung riêng"
         ]
       },
       "formulaLatex": "$$T(\\mathrm{K}) = t(^\\circ\\mathrm{C}) + 273{,}15 \\approx t(^\\circ\\mathrm{C}) + 273$$"
@@ -9212,12 +9245,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Nhiệt dung riêng",
+        "simKey": "thermal-process",
+        "title": "Nhiệt lượng và quá trình truyền nhiệt",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Khối lượng",
+          "Độ tăng nhiệt",
+          "Nhiệt dung riêng"
         ]
       },
       "formulaLatex": "$$Q = m\\cdot c\\cdot \\Delta T \\quad (c: \\mathrm{J/(kg\\cdot K)})$$"
@@ -9277,12 +9310,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Nhiệt nóng chảy riêng",
+        "simKey": "thermal-process",
+        "title": "Nhiệt lượng và quá trình truyền nhiệt",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Khối lượng",
+          "Độ tăng nhiệt",
+          "Nhiệt dung riêng"
         ]
       },
       "formulaLatex": "$$Q = \\lambda \\cdot m \\quad (\\lambda: \\mathrm{J/kg})$$"
@@ -9342,12 +9375,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Nhiệt hóa hơi riêng",
+        "simKey": "thermal-process",
+        "title": "Nhiệt lượng và quá trình truyền nhiệt",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Khối lượng",
+          "Độ tăng nhiệt",
+          "Nhiệt dung riêng"
         ]
       },
       "formulaLatex": "$$Q = L \\cdot m \\quad (L: \\mathrm{J/kg})$$"
@@ -9409,12 +9442,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Bài tập về vật lí nhiệt",
+        "simKey": "thermal-process",
+        "title": "Nhiệt lượng và quá trình truyền nhiệt",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Khối lượng",
+          "Độ tăng nhiệt",
+          "Nhiệt dung riêng"
         ]
       },
       "formulaLatex": "$$Q_{\\text{tỏa}} = Q_{\\text{thu}},\\quad \\Delta U = A + Q$$"
@@ -9475,11 +9508,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Mô hình động học phân tử chất khí",
+        "title": "Mô hình phân tử khí và trạng thái khí",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Nhiệt độ",
+          "Thể tích",
+          "Lượng khí"
         ]
       },
       "formulaLatex": "$$n = \\frac{N}{N_A} = \\frac{m}{M} \\quad \\left(N_A \\approx 6{,}02 \\times 10^{23}\\,\\mathrm{mol^{-1}}\\right)$$"
@@ -9541,11 +9574,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Định luật Boyle",
+        "title": "Mô hình phân tử khí và trạng thái khí",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Nhiệt độ",
+          "Thể tích",
+          "Lượng khí"
         ]
       },
       "formulaLatex": "$$p_1 V_1 = p_2 V_2 \\quad (T = \\text{hằng số})$$"
@@ -9608,11 +9641,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Định luật Charles",
+        "title": "Mô hình phân tử khí và trạng thái khí",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Nhiệt độ",
+          "Thể tích",
+          "Lượng khí"
         ]
       },
       "formulaLatex": "$$\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\quad (p = \\text{hằng số},\\ T \\text{ tính bằng K})$$"
@@ -9673,11 +9706,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Phương trình trạng thái của khí lí tưởng",
+        "title": "Mô hình phân tử khí và trạng thái khí",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Nhiệt độ",
+          "Thể tích",
+          "Lượng khí"
         ]
       },
       "formulaLatex": "$$\\frac{pV}{T} = \\text{hằng số},\\qquad pV = nRT \\quad \\left(R = 8{,}31\\,\\mathrm{J/(mol\\cdot K)}\\right)$$"
@@ -9739,11 +9772,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Áp suất khí theo mô hình động học phân tử. Quan hệ giữa động năng phân tử và nhiệt độ",
+        "title": "Mô hình phân tử khí và trạng thái khí",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Nhiệt độ",
+          "Thể tích",
+          "Lượng khí"
         ]
       },
       "formulaLatex": "$$p = \\frac{1}{3}\\mu m \\overline{v^2},\\qquad \\overline{E}_{\\text{đ}} = \\frac{3}{2}kT \\quad \\left(k = 1{,}38 \\times 10^{-23}\\,\\mathrm{J/K}\\right)$$"
@@ -9805,11 +9838,11 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "thermo-gas",
-        "title": "Mô phỏng nhiệt & khí lí tưởng: Bài tập về khí lí tưởng",
+        "title": "Mô hình phân tử khí và trạng thái khí",
         "controls": [
-          "Nhiệt độ T (K)",
-          "Thể tích V (L)",
-          "Số mol n"
+          "Nhiệt độ",
+          "Thể tích",
+          "Lượng khí"
         ]
       },
       "formulaLatex": "$$pV = nRT,\\qquad v_{\\text{rms}} = \\sqrt{\\overline{v^2}} = \\sqrt{\\frac{3RT}{M}}$$"
@@ -9873,12 +9906,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Từ trường",
+        "simKey": "magnetic-field",
+        "title": "Từ trường và cảm ứng điện từ",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Dòng điện",
+          "Số vòng dây",
+          "Góc khung dây"
         ]
       },
       "formulaLatex": "$$\\vec{B} \\text{ tiếp tuyến với đường sức từ, chiều theo quy tắc nắm tay phải}$$"
@@ -9936,12 +9969,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Lực từ tác dụng lên dây dẫn mang dòng điện. Cảm ứng từ",
+        "simKey": "magnetic-field",
+        "title": "Từ trường và cảm ứng điện từ",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Dòng điện",
+          "Số vòng dây",
+          "Góc khung dây"
         ]
       },
       "formulaLatex": "$$F = BIl\\sin\\alpha,\\qquad B = \\frac{F}{Il\\sin\\alpha} \\quad (\\text{đơn vị: T})$$"
@@ -9996,12 +10029,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Từ thông. Hiện tượng cảm ứng điện từ",
+        "simKey": "magnetic-field",
+        "title": "Từ trường và cảm ứng điện từ",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Dòng điện",
+          "Số vòng dây",
+          "Góc khung dây"
         ]
       },
       "formulaLatex": "$$\\Phi = NB S\\cos\\alpha,\\qquad e_c = -\\frac{\\Delta\\Phi}{\\Delta t},\\qquad |e_c| = \\left|\\frac{\\Delta\\Phi}{\\Delta t}\\right|$$"
@@ -10056,12 +10089,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Máy phát điện xoay chiều",
+        "simKey": "magnetic-field",
+        "title": "Từ trường và cảm ứng điện từ",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Dòng điện",
+          "Số vòng dây",
+          "Góc khung dây"
         ]
       },
       "formulaLatex": "$$e = E_0\\sin(\\omega t),\\quad I = \\frac{I_0}{\\sqrt{2}},\\quad U = \\frac{U_0}{\\sqrt{2}},\\quad f = \\frac{np}{60}$$"
@@ -10116,12 +10149,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Ứng dụng hiện tượng cảm ứng điện từ",
+        "simKey": "magnetic-field",
+        "title": "Từ trường và cảm ứng điện từ",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Dòng điện",
+          "Số vòng dây",
+          "Góc khung dây"
         ]
       },
       "formulaLatex": "$$\\frac{U_1}{U_2} = \\frac{N_1}{N_2} \\quad (\\text{máy biến áp lí tưởng})$$"
@@ -10176,12 +10209,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Điện từ trường. Mô hình sóng điện từ",
+        "simKey": "wave-propagation",
+        "title": "Sóng truyền và các đại lượng sóng",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Biên độ",
+          "Tần số",
+          "Pha ban đầu"
         ]
       },
       "formulaLatex": "$$\\vec{E} \\perp \\vec{B} \\perp \\vec{v},\\qquad c = \\lambda f = 3 \\times 10^8\\,\\mathrm{m/s}$$"
@@ -10236,12 +10269,12 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "circuit-ohm",
-        "title": "Mô phỏng mạch điện & từ trường: Bài tập về từ trường",
+        "simKey": "magnetic-field",
+        "title": "Từ trường và cảm ứng điện từ",
         "controls": [
-          "Hiệu điện thế U (V)",
-          "Điện trở R (Ω)",
-          "Thời gian (h)"
+          "Dòng điện",
+          "Số vòng dây",
+          "Góc khung dây"
         ]
       },
       "formulaLatex": "$$F = BIl\\sin\\alpha,\\qquad |e_c| = \\left|\\frac{\\Delta\\Phi}{\\Delta t}\\right|$$"
@@ -10296,12 +10329,11 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "nuclear-decay",
-        "title": "Mô phỏng phân rã hạt nhân: Cấu trúc hạt nhân",
+        "simKey": "nuclear-model",
+        "title": "Mô hình proton – neutron trong hạt nhân",
         "controls": [
-          "Số hạt ban đầu N₀",
-          "Thời gian t / T",
-          "Chu kì bán rã"
+          "Số proton Z",
+          "Số neutron N"
         ]
       },
       "formulaLatex": "$$_{Z}^{A}\\mathrm{X}:\\quad N = A - Z,\\qquad R \\approx 1{,}2 \\times 10^{-15} A^{1/3}\\,\\mathrm{m}$$"
@@ -10356,12 +10388,11 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "nuclear-decay",
-        "title": "Mô phỏng phân rã hạt nhân: Phản ứng hạt nhân và năng lượng liên kết",
+        "simKey": "nuclear-model",
+        "title": "Mô hình proton – neutron trong hạt nhân",
         "controls": [
-          "Số hạt ban đầu N₀",
-          "Thời gian t / T",
-          "Chu kì bán rã"
+          "Số proton Z",
+          "Số neutron N"
         ]
       },
       "formulaLatex": "$$\\Delta m = Zm_p + (A-Z)m_n - m_X,\\quad W_{\\text{lk}} = \\Delta m c^2,\\quad W_{\\text{lkr}} = \\frac{W_{\\text{lk}}}{A}$$"
@@ -10417,10 +10448,10 @@
         "subject": "ly",
         "enabled": true,
         "simKey": "nuclear-decay",
-        "title": "Mô phỏng phân rã hạt nhân: Hiện tượng phóng xạ",
+        "title": "Đường cong phân rã phóng xạ",
         "controls": [
-          "Số hạt ban đầu N₀",
-          "Thời gian t / T",
+          "Số chu kì đã qua",
+          "Lượng ban đầu",
           "Chu kì bán rã"
         ]
       },
@@ -10476,12 +10507,11 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "nuclear-decay",
-        "title": "Mô phỏng phân rã hạt nhân: Công nghiệp hạt nhân",
+        "simKey": "nuclear-model",
+        "title": "Mô hình proton – neutron trong hạt nhân",
         "controls": [
-          "Số hạt ban đầu N₀",
-          "Thời gian t / T",
-          "Chu kì bán rã"
+          "Số proton Z",
+          "Số neutron N"
         ]
       },
       "formulaLatex": "$$\\Delta E = (m_{\\text{trước}} - m_{\\text{sau}})c^2 \\quad (\\text{phân hạch } \\mathrm{^{235}U},\\ \\text{nhiệt hạch } \\mathrm{D + T})$$"
@@ -10536,12 +10566,11 @@
         "grade": 12,
         "subject": "ly",
         "enabled": true,
-        "simKey": "nuclear-decay",
-        "title": "Mô phỏng phân rã hạt nhân: Bài tập về vật lí hạt nhân",
+        "simKey": "nuclear-model",
+        "title": "Mô hình proton – neutron trong hạt nhân",
         "controls": [
-          "Số hạt ban đầu N₀",
-          "Thời gian t / T",
-          "Chu kì bán rã"
+          "Số proton Z",
+          "Số neutron N"
         ]
       },
       "formulaLatex": "$$N = N_0 2^{-t/T},\\quad \\Delta E = \\sum W_{\\text{lk sau}} - \\sum W_{\\text{lk trước}}$$"
@@ -10607,10 +10636,15 @@
         "id": "sim-toan10_tap1-bai-01",
         "grade": 10,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "logic-truth",
+        "title": "Bảng giá trị đúng – sai của mệnh đề",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Mệnh đề P",
+          "Mệnh đề Q",
+          "Phép toán"
+        ]
       },
       "formulaLatex": "$$P \\Rightarrow Q,\\quad P \\Leftrightarrow Q,\\quad \\forall x \\in X,\\ P(x),\\quad \\exists x \\in X,\\ P(x)$$"
     },
@@ -10678,10 +10712,15 @@
         "id": "sim-toan10_tap1-bai-02",
         "grade": 10,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "set-venn",
+        "title": "Sơ đồ Ven và phép toán tập hợp",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Số phần tử A",
+          "Số phần tử B",
+          "Số phần tử giao"
+        ]
       },
       "formulaLatex": "$$A \\cap B = \\{x \\mid x \\in A \\text{ và } x \\in B\\},\\quad A \\cup B = \\{x \\mid x \\in A \\text{ hoặc } x \\in B\\},\\quad C_{\\mathbb{R}}A = \\mathbb{R} \\setminus A$$"
     },
@@ -10742,12 +10781,12 @@
         "grade": 10,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Bất phương trình bậc nhất hai ẩn",
+        "simKey": "inequality-plane",
+        "title": "Miền nghiệm trên mặt phẳng tọa độ",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Hệ số a",
+          "Hệ số b",
+          "Hệ số c"
         ]
       },
       "formulaLatex": "$$ax + by < c \\quad (a^2 + b^2 \\neq 0)$$"
@@ -10814,12 +10853,12 @@
         "grade": 10,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Hệ bất phương trình bậc nhất hai ẩn",
+        "simKey": "inequality-plane",
+        "title": "Miền nghiệm trên mặt phẳng tọa độ",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Hệ số a",
+          "Hệ số b",
+          "Hệ số c"
         ]
       },
       "formulaLatex": "$$\\begin{cases} a_1x + b_1y \\le c_1 \\\\ a_2x + b_2y \\le c_2 \\end{cases},\\quad F(x; y) = ax + by$$"
@@ -10881,12 +10920,12 @@
         "grade": 10,
         "subject": "toan",
         "enabled": true,
-        "simKey": "trig-circle",
-        "title": "Mô phỏng: Giá trị lượng giác của một góc từ 0° đến 180°",
+        "simKey": "triangle-trig",
+        "title": "Mô hình tam giác và các hệ thức lượng",
         "controls": [
-          "Góc α (°)",
-          "Hiển thị sin/cos",
-          "Đối xứng trục"
+          "Góc A",
+          "Góc B",
+          "Hai cạnh kề"
         ]
       },
       "formulaLatex": "$$\\sin^2\\alpha + \\cos^2\\alpha = 1,\\quad \\sin(180^\\circ - \\alpha) = \\sin\\alpha,\\quad \\cos(180^\\circ - \\alpha) = -\\cos\\alpha$$"
@@ -10952,12 +10991,12 @@
         "grade": 10,
         "subject": "toan",
         "enabled": true,
-        "simKey": "trig-circle",
-        "title": "Mô phỏng: Hệ thức lượng trong tam giác",
+        "simKey": "triangle-trig",
+        "title": "Mô hình tam giác và các hệ thức lượng",
         "controls": [
-          "Góc α (°)",
-          "Hiển thị sin/cos",
-          "Đối xứng trục"
+          "Góc A",
+          "Góc B",
+          "Hai cạnh kề"
         ]
       },
       "formulaLatex": "$$a^2 = b^2 + c^2 - 2bc\\cos A,\\quad \\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R,\\quad S = \\frac{1}{2}bc\\sin A$$"
@@ -11021,11 +11060,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Các khái niệm mở đầu",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$\\overrightarrow{AB} = \\overrightarrow{CD} \\iff |\\overrightarrow{AB}| = |\\overrightarrow{CD}| \\text{ và } \\overrightarrow{AB} \\uparrow\\uparrow \\overrightarrow{CD}$$"
@@ -11088,11 +11127,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Tổng và hiệu của hai vectơ",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC},\\quad \\overrightarrow{AB} - \\overrightarrow{AC} = \\overrightarrow{CB}$$"
@@ -11157,11 +11196,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Tích của một vectơ với một số",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$|k\\vec{a}| = |k|\\cdot|\\vec{a}|,\\quad \\overrightarrow{AM} = \\frac{1}{2}(\\overrightarrow{AB} + \\overrightarrow{AC}) \\text{ (trung điểm } M\\text{)}$$"
@@ -11226,11 +11265,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Vectơ trong mặt phẳng tọa độ",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$\\vec{u} = (x; y) = x\\vec{i} + y\\vec{j},\\quad |\\vec{u}| = \\sqrt{x^2 + y^2},\\quad AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$$"
@@ -11296,11 +11335,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Tích vô hướng của hai vectơ",
+        "title": "Vectơ và phép cộng vectơ trong mặt phẳng",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc vectơ 1",
+          "Độ lớn vectơ 1",
+          "Góc vectơ 2"
         ]
       },
       "formulaLatex": "$$\\vec{a}\\cdot\\vec{b} = |\\vec{a}|\\cdot|\\vec{b}|\\cos(\\vec{a}, \\vec{b}) = x_1x_2 + y_1y_2,\\quad \\vec{a}\\perp\\vec{b} \\iff \\vec{a}\\cdot\\vec{b} = 0$$"
@@ -11362,10 +11401,15 @@
         "id": "sim-toan10_tap1-bai-12",
         "grade": 10,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "stats-chart",
+        "title": "Biểu đồ dữ liệu và đại lượng thống kê",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Giá trị trung bình",
+          "Độ phân tán",
+          "Cỡ mẫu"
+        ]
       },
       "formulaLatex": "$$\\Delta_a = |a - \\bar{a}| \\le d,\\quad \\delta_a = \\frac{\\Delta_a}{|a|} \\le \\frac{d}{|a|}$$"
     },
@@ -11431,10 +11475,10 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "stats-chart",
-        "title": "Biểu đồ phân bố: Các số đặc trưng đo xu thế trung tâm",
+        "title": "Biểu đồ dữ liệu và đại lượng thống kê",
         "controls": [
-          "Trung bình (μ)",
-          "Độ lệch chuẩn (σ)",
+          "Giá trị trung bình",
+          "Độ phân tán",
           "Cỡ mẫu"
         ]
       },
@@ -11525,10 +11569,10 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "stats-chart",
-        "title": "Biểu đồ phân bố: Các số đặc trưng đo độ phân tán",
+        "title": "Biểu đồ dữ liệu và đại lượng thống kê",
         "controls": [
-          "Trung bình (μ)",
-          "Độ lệch chuẩn (σ)",
+          "Giá trị trung bình",
+          "Độ phân tán",
           "Cỡ mẫu"
         ]
       },
@@ -11600,11 +11644,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Hàm số",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$y = f(x),\\quad D = \\{x \\in \\mathbb{R} \\mid f(x) \\text{ xác định}\\}$$"
@@ -11674,11 +11718,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Hàm số bậc hai",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$y = ax^2 + bx + c \\ (a \\neq 0),\\quad I\\left(-\\frac{b}{2a};\\, -\\frac{\\Delta}{4a}\\right),\\quad x = -\\frac{b}{2a}$$"
@@ -11743,11 +11787,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Dấu của tam thức bậc hai",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$f(x) = ax^2 + bx + c \\ (a \\neq 0),\\quad \\Delta = b^2 - 4ac$$"
@@ -11809,11 +11853,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Phương trình quy về phương trình bậc hai",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$\\sqrt{ax^2 + bx + c} = \\sqrt{dx^2 + ex + f} \\quad \\text{hoặc} \\quad \\sqrt{ax^2 + bx + c} = dx + e$$"
@@ -11879,12 +11923,12 @@
         "grade": 10,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Phương trình đường thẳng",
+        "simKey": "coordinate-geometry",
+        "title": "Đối tượng hình học trong hệ tọa độ",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Tọa độ tâm x",
+          "Tọa độ tâm y",
+          "Bán kính"
         ]
       },
       "formulaLatex": "$$ax + by + c = 0 \\ (\\vec{n} = (a; b)),\\quad \\begin{cases} x = x_0 + u_1 t \\\\ y = y_0 + u_2 t \\end{cases} \\ (\\vec{u} = (u_1; u_2))$$"
@@ -11948,12 +11992,12 @@
         "grade": 10,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách",
+        "simKey": "coordinate-geometry",
+        "title": "Đối tượng hình học trong hệ tọa độ",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Tọa độ tâm x",
+          "Tọa độ tâm y",
+          "Bán kính"
         ]
       },
       "formulaLatex": "$$\\cos(\\Delta_1, \\Delta_2) = \\frac{|a_1a_2 + b_1b_2|}{\\sqrt{a_1^2 + b_1^2}\\sqrt{a_2^2 + b_2^2}},\\quad d(M_0, \\Delta) = \\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$$"
@@ -12016,12 +12060,12 @@
         "grade": 10,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Đường tròn trong mặt phẳng tọa độ",
+        "simKey": "coordinate-geometry",
+        "title": "Đối tượng hình học trong hệ tọa độ",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Tọa độ tâm x",
+          "Tọa độ tâm y",
+          "Bán kính"
         ]
       },
       "formulaLatex": "$$(x - a)^2 + (y - b)^2 = R^2,\\quad x^2 + y^2 - 2ax - 2by + c = 0 \\ (a^2 + b^2 - c > 0)$$"
@@ -12081,12 +12125,12 @@
         "grade": 10,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Ba đường conic",
+        "simKey": "coordinate-geometry",
+        "title": "Đối tượng hình học trong hệ tọa độ",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Tọa độ tâm x",
+          "Tọa độ tâm y",
+          "Bán kính"
         ]
       },
       "formulaLatex": "$$\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1 \\text{ (Elip)},\\quad \\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1 \\text{ (Hypebol)},\\quad y^2 = 2px \\text{ (Parabol)}$$"
@@ -12140,10 +12184,15 @@
         "id": "sim-toan10_tap2-bai-23",
         "grade": 10,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "combinatorics",
+        "title": "Quy tắc đếm, tổ hợp và khai triển nhị thức",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Số phần tử n",
+          "Số phần tử chọn k",
+          "Phép đếm"
+        ]
       },
       "formulaLatex": "$$N_{\\text{cộng}} = n_1 + n_2,\\qquad N_{\\text{nhân}} = n_1 \\cdot n_2$$"
     },
@@ -12196,10 +12245,15 @@
         "id": "sim-toan10_tap2-bai-24",
         "grade": 10,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "combinatorics",
+        "title": "Quy tắc đếm, tổ hợp và khai triển nhị thức",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Số phần tử n",
+          "Số phần tử chọn k",
+          "Phép đếm"
+        ]
       },
       "formulaLatex": "$$P_n = n!,\\quad A_n^k = \\frac{n!}{(n-k)!},\\quad C_n^k = \\frac{n!}{k!(n-k)!}$$"
     },
@@ -12252,10 +12306,15 @@
         "id": "sim-toan10_tap2-bai-25",
         "grade": 10,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "combinatorics",
+        "title": "Quy tắc đếm, tổ hợp và khai triển nhị thức",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Số phần tử n",
+          "Số phần tử chọn k",
+          "Phép đếm"
+        ]
       },
       "formulaLatex": "$$(a + b)^n = \\sum_{k=0}^n C_n^k a^{n-k} b^k \\quad (n = 4, 5)$$"
     },
@@ -12308,10 +12367,15 @@
         "id": "sim-toan10_tap2-bai-26",
         "grade": 10,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "probability-experiment",
+        "title": "Xác suất và tần suất thực nghiệm",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Xác suất lí thuyết",
+          "Số lần thử",
+          "Lượt thí nghiệm"
+        ]
       },
       "formulaLatex": "$$P(A) = \\frac{n(A)}{n(\\Omega)},\\quad P(\\bar{A}) = 1 - P(A)$$"
     },
@@ -12364,10 +12428,15 @@
         "id": "sim-toan10_tap2-bai-27",
         "grade": 10,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "probability-experiment",
+        "title": "Xác suất và tần suất thực nghiệm",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Xác suất lí thuyết",
+          "Số lần thử",
+          "Lượt thí nghiệm"
+        ]
       },
       "formulaLatex": "$$P(A) = \\frac{n(A)}{n(\\Omega)} \\in [0;\\, 1]$$"
     },
@@ -12439,11 +12508,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "trig-circle",
-        "title": "Mô phỏng: Giá trị lượng giác của góc lượng giác",
+        "title": "Đường tròn lượng giác và đồ thị sin",
         "controls": [
-          "Góc α (°)",
-          "Hiển thị sin/cos",
-          "Đối xứng trục"
+          "Góc α",
+          "Đối xứng",
+          "Bán kính"
         ]
       },
       "formulaLatex": "$$\\alpha_{\\text{rad}} = \\frac{\\pi}{180}\\alpha^\\circ,\\quad \\sin^2\\alpha + \\cos^2\\alpha = 1,\\quad 1 + \\tan^2\\alpha = \\frac{1}{\\cos^2\\alpha}$$"
@@ -12505,11 +12574,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "trig-circle",
-        "title": "Mô phỏng: Công thức lượng giác",
+        "title": "Đường tròn lượng giác và đồ thị sin",
         "controls": [
-          "Góc α (°)",
-          "Hiển thị sin/cos",
-          "Đối xứng trục"
+          "Góc α",
+          "Đối xứng",
+          "Bán kính"
         ]
       },
       "formulaLatex": "$$\\cos(a \\pm b) = \\cos a\\cos b \\mp \\sin a\\sin b,\\quad \\sin 2a = 2\\sin a\\cos a,\\quad \\cos 2a = \\cos^2 a - \\sin^2 a$$"
@@ -12579,11 +12648,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "trig-circle",
-        "title": "Mô phỏng: Hàm số lượng giác",
+        "title": "Đường tròn lượng giác và đồ thị sin",
         "controls": [
-          "Góc α (°)",
-          "Hiển thị sin/cos",
-          "Đối xứng trục"
+          "Góc α",
+          "Đối xứng",
+          "Bán kính"
         ]
       },
       "formulaLatex": "$$y = \\sin x,\\ y = \\cos x \\ (T = 2\\pi);\\quad y = \\tan x,\\ y = \\cot x \\ (T = \\pi)$$"
@@ -12657,11 +12726,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "trig-circle",
-        "title": "Mô phỏng: Phương trình lượng giác cơ bản",
+        "title": "Đường tròn lượng giác và đồ thị sin",
         "controls": [
-          "Góc α (°)",
-          "Hiển thị sin/cos",
-          "Đối xứng trục"
+          "Góc α",
+          "Đối xứng",
+          "Bán kính"
         ]
       },
       "formulaLatex": "$$\\sin x = \\sin\\alpha \\iff x = \\alpha + k2\\pi \\text{ hoặc } x = \\pi - \\alpha + k2\\pi \\ (k \\in \\mathbb{Z})$$"
@@ -12726,10 +12795,15 @@
         "id": "sim-toan11_tap1-bai-05",
         "grade": 11,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "sequence-growth",
+        "title": "Dãy số và cấp số",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Số hạng đầu",
+          "Công sai / công bội",
+          "Chọn cấp số"
+        ]
       },
       "formulaLatex": "$$u_n = f(n),\\quad u_{n+1} > u_n \\text{ (dãy tăng)},\\quad |u_n| \\le M \\text{ (bị chặn)}$$"
     },
@@ -12789,10 +12863,15 @@
         "id": "sim-toan11_tap1-bai-06",
         "grade": 11,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "sequence-growth",
+        "title": "Dãy số và cấp số",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Số hạng đầu",
+          "Công sai / công bội",
+          "Chọn cấp số"
+        ]
       },
       "formulaLatex": "$$u_n = u_1 + (n - 1)d,\\quad S_n = \\frac{n(u_1 + u_n)}{2} = \\frac{n\\left[2u_1 + (n-1)d\\right]}{2}$$"
     },
@@ -12855,10 +12934,15 @@
         "id": "sim-toan11_tap1-bai-07",
         "grade": 11,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "sequence-growth",
+        "title": "Dãy số và cấp số",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Số hạng đầu",
+          "Công sai / công bội",
+          "Chọn cấp số"
+        ]
       },
       "formulaLatex": "$$u_n = u_1 \\cdot q^{n-1},\\quad S_n = u_1\\frac{1 - q^n}{1 - q} \\ (q \\neq 1)$$"
     },
@@ -12919,10 +13003,10 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "stats-chart",
-        "title": "Biểu đồ phân bố: Mẫu số liệu ghép nhóm",
+        "title": "Biểu đồ dữ liệu và đại lượng thống kê",
         "controls": [
-          "Trung bình (μ)",
-          "Độ lệch chuẩn (σ)",
+          "Giá trị trung bình",
+          "Độ phân tán",
           "Cỡ mẫu"
         ]
       },
@@ -12993,10 +13077,10 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "stats-chart",
-        "title": "Biểu đồ phân bố: Các số đặc trưng đo xu thế trung tâm",
+        "title": "Biểu đồ dữ liệu và đại lượng thống kê",
         "controls": [
-          "Trung bình (μ)",
-          "Độ lệch chuẩn (σ)",
+          "Giá trị trung bình",
+          "Độ phân tán",
           "Cỡ mẫu"
         ]
       },
@@ -13067,12 +13151,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Đường thẳng và mặt phẳng trong không gian",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$A \\in (\\alpha),\\ B \\in (\\alpha) \\implies AB \\subset (\\alpha),\\quad (\\alpha) \\cap (\\beta) = d$$"
@@ -13138,12 +13222,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Hai đường thẳng song song",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$a \\parallel c,\\ b \\parallel c \\implies a \\parallel b$$"
@@ -13205,12 +13289,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Đường thẳng và mặt phẳng song song",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$d \\not\\subset (\\alpha),\\ d \\parallel d' \\subset (\\alpha) \\implies d \\parallel (\\alpha)$$"
@@ -13278,12 +13362,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Hai mặt phẳng song song",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$a, b \\subset (\\alpha),\\ a \\cap b = I,\\ a \\parallel (\\beta),\\ b \\parallel (\\beta) \\implies (\\alpha) \\parallel (\\beta)$$"
@@ -13353,12 +13437,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Phép chiếu song song",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$\\frac{A'B'}{C'D'} = \\frac{AB}{CD} \\quad (\\text{với } AB \\parallel CD)$$"
@@ -13425,11 +13509,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Giới hạn của dãy số",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$\\lim_{n\\to\\infty}\\frac{1}{n^k} = 0 \\ (k > 0),\\quad \\lim_{n\\to\\infty} q^n = 0 \\ (|q| < 1),\\quad S = \\frac{u_1}{1 - q}$$"
@@ -13495,11 +13579,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Giới hạn của hàm số",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$\\lim_{x \\to x_0} f(x) = L \\iff \\lim_{x \\to x_0^-} f(x) = \\lim_{x \\to x_0^+} f(x) = L$$"
@@ -13575,11 +13659,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Hàm số liên tục",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$\\lim_{x \\to x_0} f(x) = f(x_0),\\quad f(a)\\cdot f(b) < 0 \\implies \\exists c \\in (a; b):\\ f(c) = 0$$"
@@ -13644,11 +13728,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Lũy thừa với số mũ thực",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$a^m \\cdot a^n = a^{m+n},\\quad (a^m)^n = a^{mn},\\quad a^{\\frac{m}{n}} = \\sqrt[n]{a^m} \\ (a > 0)$$"
@@ -13713,11 +13797,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Lôgarit",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$\\log_a b = \\alpha \\iff a^\\alpha = b \\ (0 < a \\neq 1,\\ b > 0),\\quad \\log_a(bc) = \\log_a b + \\log_a c$$"
@@ -13778,11 +13862,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Hàm số mũ và hàm số lôgarit",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$y = a^x \\ (D = \\mathbb{R},\\ T = (0; +\\infty)),\\quad y = \\log_a x \\ (D = (0; +\\infty),\\ T = \\mathbb{R})$$"
@@ -13847,12 +13931,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Phương trình, bất phương trình mũ và lôgarit",
+        "simKey": "function-graph",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$a^x = b \\iff x = \\log_a b \\ (b > 0),\\quad \\log_a x = b \\iff x = a^b$$"
@@ -13912,12 +13996,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Hai đường thẳng vuông góc",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$\\cos(a, b) = \\frac{|\\vec{u}_a \\cdot \\vec{u}_b|}{|\\vec{u}_a|\\cdot|\\vec{u}_b|},\\quad a \\perp b \\iff (a, b) = 90^\\circ$$"
@@ -13985,12 +14069,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Đường thẳng vuông góc với mặt phẳng",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$d \\perp a,\\ d \\perp b,\\ a \\cap b = I,\\ a, b \\subset (P) \\implies d \\perp (P)$$"
@@ -14057,12 +14141,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Phép chiếu vuông góc. Góc giữa đường thẳng và mặt phẳng",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$\\varphi = (d, (P)) = (d, d') \\in [0^\\circ; 90^\\circ]$$"
@@ -14136,12 +14220,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Hai mặt phẳng vuông góc",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$d \\subset (P),\\ d \\perp (Q) \\implies (P) \\perp (Q)$$"
@@ -14201,12 +14285,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Khoảng cách",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$d(M, (P)) = MH \\ (MH \\perp (P)),\\quad d(a, b) = MN \\ (MN \\perp a,\\ MN \\perp b)$$"
@@ -14261,12 +14345,12 @@
         "grade": 11,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Thể tích",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$V_{\\text{lăng trụ}} = B \\cdot h,\\qquad V_{\\text{chóp}} = \\frac{1}{3}B \\cdot h$$"
@@ -14320,10 +14404,15 @@
         "id": "sim-toan11_tap2-bai-28",
         "grade": 11,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "probability-experiment",
+        "title": "Xác suất và tần suất thực nghiệm",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Xác suất lí thuyết",
+          "Số lần thử",
+          "Lượt thí nghiệm"
+        ]
       },
       "formulaLatex": "$$A \\cup B,\\quad A \\cap B,\\quad A, B \\text{ xung khắc} \\iff A \\cap B = \\emptyset$$"
     },
@@ -14376,10 +14465,15 @@
         "id": "sim-toan11_tap2-bai-29",
         "grade": 11,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "probability-experiment",
+        "title": "Xác suất và tần suất thực nghiệm",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Xác suất lí thuyết",
+          "Số lần thử",
+          "Lượt thí nghiệm"
+        ]
       },
       "formulaLatex": "$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$"
     },
@@ -14432,10 +14526,15 @@
         "id": "sim-toan11_tap2-bai-30",
         "grade": 11,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "probability-experiment",
+        "title": "Xác suất và tần suất thực nghiệm",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Xác suất lí thuyết",
+          "Số lần thử",
+          "Lượt thí nghiệm"
+        ]
       },
       "formulaLatex": "$$A, B \\text{ độc lập} \\iff P(A \\cap B) = P(A)\\cdot P(B)$$"
     },
@@ -14490,11 +14589,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "calculus-integral",
-        "title": "Trực quan giải tích: Định nghĩa và ý nghĩa của đạo hàm",
+        "title": "Đạo hàm, tiếp tuyến và diện tích tích lũy",
         "controls": [
-          "Điểm x₀ / Số dải n",
-          "Hệ số cong",
-          "Phóng to"
+          "Hoành độ khảo sát",
+          "Số khoảng chia",
+          "Độ cong"
         ]
       },
       "formulaLatex": "$$f'(x_0) = \\lim_{\\Delta x \\to 0}\\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x},\\quad y - y_0 = f'(x_0)(x - x_0)$$"
@@ -14548,10 +14647,15 @@
         "id": "sim-toan11_tap2-bai-32",
         "grade": 11,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "calculus-integral",
+        "title": "Đạo hàm, tiếp tuyến và diện tích tích lũy",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Hoành độ khảo sát",
+          "Số khoảng chia",
+          "Độ cong"
+        ]
       },
       "formulaLatex": "$$(uv)' = u'v + uv',\\quad \\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2},\\quad [f(u(x))]' = f'_u \\cdot u'_x$$"
     },
@@ -14604,10 +14708,15 @@
         "id": "sim-toan11_tap2-bai-33",
         "grade": 11,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "calculus-integral",
+        "title": "Đạo hàm, tiếp tuyến và diện tích tích lũy",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Hoành độ khảo sát",
+          "Số khoảng chia",
+          "Độ cong"
+        ]
       },
       "formulaLatex": "$$f''(x) = [f'(x)]',\\quad a(t) = v'(t) = s''(t)$$"
     },
@@ -14674,11 +14783,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Tính đơn điệu và cực trị của hàm số",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$f'(x) \\ge 0 \\ \\forall x \\in K \\implies f \\text{ đồng biến trên } K,\\quad f'(x_0) = 0 \\text{ (đổi dấu)} \\implies x_0 \\text{ là cực trị}$$"
@@ -14742,11 +14851,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Giá trị lớn nhất và giá trị nhỏ nhất của hàm số",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$M = \\max_{[a;b]} f(x),\\quad m = \\min_{[a;b]} f(x)$$"
@@ -14809,11 +14918,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Đường tiệm cận của đồ thị hàm số",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$\\lim_{x \\to x_0^\\pm} f(x) = \\pm\\infty \\text{ (TCĐ } x=x_0\\text{)},\\quad \\lim_{x \\to \\pm\\infty} f(x) = y_0 \\text{ (TCN } y=y_0\\text{)}$$"
@@ -14880,11 +14989,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "function-graph",
-        "title": "Đồ thị tương tác: Khảo sát sự biến thiên và vẽ đồ thị của hàm số",
+        "title": "Đồ thị và biến thiên hàm số",
         "controls": [
-          "Hệ số a",
-          "Hệ số b",
-          "Hệ số c"
+          "Hệ số hàm số",
+          "Tham số đồ thị",
+          "Giá trị khảo sát"
         ]
       },
       "formulaLatex": "$$y = ax^3 + bx^2 + cx + d,\\quad y = \\frac{ax+b}{cx+d},\\quad y = \\frac{ax^2+bx+c}{dx+e}$$"
@@ -14959,11 +15068,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "calculus-integral",
-        "title": "Trực quan giải tích: Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn",
+        "title": "Đạo hàm, tiếp tuyến và diện tích tích lũy",
         "controls": [
-          "Điểm x₀ / Số dải n",
-          "Hệ số cong",
-          "Phóng to"
+          "Hoành độ khảo sát",
+          "Số khoảng chia",
+          "Độ cong"
         ]
       },
       "formulaLatex": "$$f'(x) = 0 \\implies \\text{tìm } \\max/\\min \\text{ lợi nhuận, chi phí, thể tích tối ưu}$$"
@@ -15043,12 +15152,12 @@
         "grade": 12,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Vectơ trong không gian",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$\\overrightarrow{AG} = \\frac{1}{3}(\\overrightarrow{AA'} + \\overrightarrow{AB} + \\overrightarrow{AC}),\\quad \\vec{a}\\cdot\\vec{b} = |\\vec{a}|\\cdot|\\vec{b}|\\cos(\\vec{a},\\vec{b})$$"
@@ -15115,12 +15224,12 @@
         "grade": 12,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Hệ trục tọa độ trong không gian",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$\\overrightarrow{OM} = x\\vec{i} + y\\vec{j} + z\\vec{k} \\iff M(x; y; z)$$"
@@ -15190,12 +15299,12 @@
         "grade": 12,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Biểu thức tọa độ của các phép toán vectơ",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$\\vec{a}\\cdot\\vec{b} = a_1b_1 + a_2b_2 + a_3b_3,\\quad \\cos(\\vec{a}, \\vec{b}) = \\frac{a_1b_1 + a_2b_2 + a_3b_3}{\\sqrt{a_1^2+a_2^2+a_3^2}\\sqrt{b_1^2+b_2^2+b_3^2}}$$"
@@ -15258,10 +15367,10 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "stats-chart",
-        "title": "Biểu đồ phân bố: Khoảng biến thiên và khoảng tứ phân vị",
+        "title": "Biểu đồ dữ liệu và đại lượng thống kê",
         "controls": [
-          "Trung bình (μ)",
-          "Độ lệch chuẩn (σ)",
+          "Giá trị trung bình",
+          "Độ phân tán",
           "Cỡ mẫu"
         ]
       },
@@ -15352,10 +15461,10 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "stats-chart",
-        "title": "Biểu đồ phân bố: Phương sai và độ lệch chuẩn",
+        "title": "Biểu đồ dữ liệu và đại lượng thống kê",
         "controls": [
-          "Trung bình (μ)",
-          "Độ lệch chuẩn (σ)",
+          "Giá trị trung bình",
+          "Độ phân tán",
           "Cỡ mẫu"
         ]
       },
@@ -15423,10 +15532,15 @@
         "id": "sim-toan12_tap2-bai-11",
         "grade": 12,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "calculus-integral",
+        "title": "Đạo hàm, tiếp tuyến và diện tích tích lũy",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Hoành độ khảo sát",
+          "Số khoảng chia",
+          "Độ cong"
+        ]
       },
       "formulaLatex": "$$\\int f(x)\\,dx = F(x) + C \\iff F'(x) = f(x)$$"
     },
@@ -15489,11 +15603,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "calculus-integral",
-        "title": "Trực quan giải tích: Tích phân",
+        "title": "Đạo hàm, tiếp tuyến và diện tích tích lũy",
         "controls": [
-          "Điểm x₀ / Số dải n",
-          "Hệ số cong",
-          "Phóng to"
+          "Hoành độ khảo sát",
+          "Số khoảng chia",
+          "Độ cong"
         ]
       },
       "formulaLatex": "$$\\int_a^b f(x)\\,dx = F(b) - F(a)$$"
@@ -15564,11 +15678,11 @@
         "subject": "toan",
         "enabled": true,
         "simKey": "calculus-integral",
-        "title": "Trực quan giải tích: Ứng dụng hình học của tích phân",
+        "title": "Đạo hàm, tiếp tuyến và diện tích tích lũy",
         "controls": [
-          "Điểm x₀ / Số dải n",
-          "Hệ số cong",
-          "Phóng to"
+          "Hoành độ khảo sát",
+          "Số khoảng chia",
+          "Độ cong"
         ]
       },
       "formulaLatex": "$$S = \\int_a^b |f(x) - g(x)|\\,dx,\\qquad V = \\pi \\int_a^b [f(x)]^2\\,dx$$"
@@ -15646,12 +15760,12 @@
         "grade": 12,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Phương trình mặt phẳng",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$Ax + By + Cz + D = 0 \\ (\\vec{n} = (A; B; C)),\\quad d(M_0, (P)) = \\frac{|Ax_0+By_0+Cz_0+D|}{\\sqrt{A^2+B^2+C^2}}$$"
@@ -15721,12 +15835,12 @@
         "grade": 12,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Phương trình đường thẳng trong không gian",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$\\begin{cases} x = x_0 + at \\\\ y = y_0 + bt \\\\ z = z_0 + ct \\end{cases},\\qquad \\frac{x - x_0}{a} = \\frac{y - y_0}{b} = \\frac{z - z_0}{c}$$"
@@ -15781,12 +15895,12 @@
         "grade": 12,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Công thức tính góc trong không gian",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$\\sin(\\Delta, (P)) = \\frac{|\\vec{u}\\cdot\\vec{n}|}{|\\vec{u}|\\cdot|\\vec{n}|},\\qquad \\cos((P), (Q)) = \\frac{|\\vec{n}_1\\cdot\\vec{n}_2|}{|\\vec{n}_1|\\cdot|\\vec{n}_2|}$$"
@@ -15841,12 +15955,12 @@
         "grade": 12,
         "subject": "toan",
         "enabled": true,
-        "simKey": "vector-2d",
-        "title": "Mô hình hình học – tọa độ: Phương trình mặt cầu",
+        "simKey": "spatial-geometry",
+        "title": "Quan hệ hình học trong không gian",
         "controls": [
-          "Góc vectơ 1 (°)",
-          "Độ lớn F₁",
-          "Góc vectơ 2 (°)"
+          "Góc nhìn",
+          "Độ cao điểm",
+          "Góc mặt phẳng"
         ]
       },
       "formulaLatex": "$$(x - a)^2 + (y - b)^2 + (z - c)^2 = R^2,\\quad R = \\sqrt{a^2 + b^2 + c^2 - d}$$"
@@ -15900,10 +16014,15 @@
         "id": "sim-toan12_tap2-bai-18",
         "grade": 12,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "probability-experiment",
+        "title": "Xác suất và tần suất thực nghiệm",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Xác suất lí thuyết",
+          "Số lần thử",
+          "Lượt thí nghiệm"
+        ]
       },
       "formulaLatex": "$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\quad (P(B) > 0)$$"
     },
@@ -15956,10 +16075,15 @@
         "id": "sim-toan12_tap2-bai-19",
         "grade": 12,
         "subject": "toan",
-        "enabled": false,
-        "simKey": "none",
-        "title": "",
-        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị."
+        "enabled": true,
+        "simKey": "probability-experiment",
+        "title": "Xác suất và tần suất thực nghiệm",
+        "reason": "Bài toán tư duy logic / tổ hợp / xác suất không cần mô phỏng đồ thị.",
+        "controls": [
+          "Xác suất lí thuyết",
+          "Số lần thử",
+          "Lượt thí nghiệm"
+        ]
       },
       "formulaLatex": "$$P(B) = P(A)P(B|A) + P(\\bar{A})P(B|\\bar{A}),\\quad P(A|B) = \\frac{P(A)P(B|A)}{P(B)}$$"
     }
