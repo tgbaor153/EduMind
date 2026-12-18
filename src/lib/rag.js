@@ -259,6 +259,94 @@ export function retrieveVerifiedSources(lesson, chunks, query, limit = 4) {
   return matched.map(({ source }) => source);
 }
 
+function parseRagTarget(query, defaults = {}) {
+  const raw = String(query || '');
+  const folded = raw.normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('vi')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+  const lessonNumber = folded.match(/\b(?:bai|lesson)\s*0*(\d+)\b/)?.[1];
+  const chapterLabel = folded.match(/\b(?:chuong|chapter)\s*(iv|iii|ii|i|viii|vii|vi|ix|x|\d+)\b/)?.[1];
+  const gradeLabel = folded.match(/\blop\s*(10|11|12)\b/)?.[1]
+    || folded.match(/\b(?:toan|vat li|vat ly|li|ly|hoa|hoa hoc|van|ngu van)\s*(10|11|12)\b/)?.[1];
+  let subject = '';
+  if (/\btoan(?: hoc)?\b/.test(folded)) subject = 'toan';
+  else if (/\b(?:vat li|vat ly|vat li hoc|vat ly hoc|mon li|mon ly)\b|\bly\s*(?:lop\s*)?(?:10|11|12)\b/.test(folded)) subject = 'ly';
+  else if (/\bhoa(?: hoc)?\b|\bmon hoa\b/.test(folded)) subject = 'hoa';
+  else if (/\b(?:ngu van|van hoc|mon van|van)\b/.test(folded)) subject = 'van';
+
+  return {
+    lessonNumber: lessonNumber ? Number(lessonNumber) : null,
+    chapterNumber: chapterLabel ? (Number(chapterLabel) || romanToNumber(chapterLabel)) : null,
+    grade: gradeLabel || (lessonNumber || chapterLabel ? String(defaults.grade || '') : ''),
+    subject: subject || (lessonNumber || chapterLabel ? String(defaults.subject || '') : ''),
+  };
+}
+
+function romanToNumber(value = '') {
+  const values = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+  const roman = String(value).toLowerCase();
+  if (!/^[ivxlcdm]+$/.test(roman)) return 0;
+  let total = 0;
+  for (let index = 0; index < roman.length; index += 1) {
+    const current = values[roman[index]];
+    const next = values[roman[index + 1]] || 0;
+    total += current < next ? -current : current;
+  }
+  return total;
+}
+
+function chapterNumber(title = '') {
+  const label = String(title).match(/\b(?:chương|chapter)\s*(iv|iii|ii|i|viii|vii|vi|ix|x|\d+)\b/i)?.[1];
+  return label ? Number(label) || romanToNumber(label) : 0;
+}
+
+export function findRagLessonsForQuery(lessons, query, defaults = {}) {
+  const target = parseRagTarget(query, defaults);
+  if (!target.lessonNumber && !target.chapterNumber) return [];
+  return (lessons || []).filter((lesson) => (
+    lesson?.status === 'ready'
+    && (!target.subject || lesson.subject === target.subject)
+    && (!target.grade || sameGrade(lesson.grade, target.grade))
+    && (!target.lessonNumber || Number(lesson.lessonNumber) === target.lessonNumber)
+    && (!target.chapterNumber || chapterNumber(lesson.chapterTitle) === target.chapterNumber)
+  ));
+}
+
+export function retrieveGlobalVerifiedSources(lessons, chunks, query, limit = 4) {
+  const sourceLessonById = new Map();
+  for (const lesson of lessons || []) {
+    if (lesson?.status !== 'ready') continue;
+    for (const source of verifiedSourcesForLesson(lesson, chunks)) {
+      if (!sourceLessonById.has(source.chunkId)) sourceLessonById.set(source.chunkId, lesson);
+    }
+  }
+  const sources = (chunks || []).filter((chunk) => sourceLessonById.has(chunk.chunkId));
+  const tokens = queryTokens(query);
+  if (!sources.length || !tokens.length) return [];
+  const tokenWeights = tokens.map((token) => {
+    const documentFrequency = sources.reduce((count, source) => (
+      count + (new Set(contentTokens(`${source.sectionTitle || ''} ${source.text || ''}`)).has(token) ? 1 : 0)
+    ), 0);
+    return 1 + Math.log(1 + ((sources.length - documentFrequency + 0.5) / (documentFrequency + 0.5)));
+  });
+  const ranked = sources.map((source, index) => ({
+    source,
+    lesson: sourceLessonById.get(source.chunkId),
+    index,
+    ...scoreSource(source, tokens, tokenWeights),
+  })).sort((a, b) => b.score - a.score || a.index - b.index);
+  const requiredPhrases = tokens.length >= 5 ? 2 : tokens.length >= 3 ? 1 : 0;
+  return ranked.filter((item) => (
+    item.score > 0
+    && item.matchRatio >= 0.75
+    && item.matchedTokenCount >= Math.min(2, tokens.length)
+    && item.matchedPhraseCount >= requiredPhrases
+  )).slice(0, limit);
+}
+
 export function formatRagSources(sources) {
   return sources.map((source, index) => {
     const book = source.bookTitle || books.find((item) => item.id === source.bookId)?.title || source.bookId || 'SGK Kết nối tri thức';

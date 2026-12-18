@@ -325,6 +325,15 @@ html.dark .ai-panel { box-shadow:-14px 0 42px rgba(0,0,0,.32) !important; }
 .ai-thinking-dots i:nth-child(2) { animation-delay:120ms; }
 .ai-thinking-dots i:nth-child(3) { animation-delay:240ms; }
 .ai-composer-dock { gap:10px !important; padding:13px 16px calc(13px + env(safe-area-inset-bottom)) !important; border-color:rgb(var(--c-outline)) !important; background:rgb(var(--c-surface)) !important; }
+.ai-lesson-summary-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.ai-lesson-summary-button { min-width:0; display:flex; align-items:center; gap:9px; padding:8px 11px; border:1px solid rgb(var(--c-outline)); border-radius:14px; color:rgb(var(--c-on-surface)); background:rgb(var(--c-surface-sidebar)); text-align:left; transition:border-color var(--ed-motion),background var(--ed-motion),transform var(--ed-motion); }
+.ai-lesson-summary-button:hover:not(:disabled) { border-color:rgb(var(--c-primary)); background:rgb(var(--c-primary-container)); transform:translateY(-1px); }
+.ai-lesson-summary-button:disabled { opacity:.55; cursor:wait; }
+.ai-lesson-summary-button > .material-symbols-outlined { display:grid; width:32px; height:32px; place-items:center; border-radius:10px; color:rgb(var(--c-primary)); background:rgb(var(--c-surface)); }
+.ai-lesson-summary-button > span:last-child { display:flex; flex-direction:column; gap:2px; }
+.ai-lesson-summary-button strong { font:650 11px/1.3 'Be Vietnam Pro',sans-serif; }
+.ai-lesson-summary-button small,.ai-free-chat-hint { color:rgb(var(--c-on-surface-muted)); font:400 9px/1.4 'Be Vietnam Pro',sans-serif; }
+.ai-free-chat-hint { text-align:right; }
 .ai-mode-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .ai-mode-row label { flex:0 0 auto; font-size:11px; }
 .ai-mode-select { min-width:0; width:auto; max-width:72%; min-height:40px !important; border-radius:12px; background:rgb(var(--c-surface-sidebar)) !important; }
@@ -346,6 +355,9 @@ html.dark .ai-message-assistant,html.dark .ai-suggestion { box-shadow:0 3px 12px
 html.dark .ai-message-user { background:linear-gradient(140deg,#5557d5,#6457d8); }
 html.dark .ai-composer { background:rgb(var(--c-surface-sidebar)); }
 html.dark .ai-composer:focus-within { background:rgb(var(--c-surface)); }
+html.dark .ai-lesson-summary-button { background:rgb(var(--c-surface-sidebar)); }
+html.dark .ai-lesson-summary-button:hover:not(:disabled) { background:rgb(var(--c-primary-container)); }
+@media (max-width:480px) { .ai-free-chat-hint { max-width:110px; } .ai-lesson-summary-button { padding:7px 8px; } }
 @keyframes ai-panel-in { from { opacity:.88; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
 @keyframes ai-panel-out { from { opacity:1; transform:translateX(0); } to { opacity:.92; transform:translateX(24px); } }
 @keyframes ai-overlay-in { from { opacity:0; } to { opacity:1; } }

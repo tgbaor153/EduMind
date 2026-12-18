@@ -6,11 +6,15 @@ const MAX_ATTACHMENTS = 5;
 const MAX_ATTACHMENT_BYTES = Math.floor(2.5 * 1024 * 1024);
 
 function formatAssistantText(text) {
-  return String(text ?? '').split(/(\*\*[\s\S]+?\*\*)/g).map((part, index) => (
+  return stripLegacySourceLabels(text).split(/(\*\*[\s\S]+?\*\*)/g).map((part, index) => (
     part.startsWith('**') && part.endsWith('**')
       ? <strong key={index} className="font-semibold">{part.slice(2, -2)}</strong>
       : part
   ));
+}
+
+function stripLegacySourceLabels(text) {
+  return String(text ?? '').replace(/^\s*\[(?:ngoài kho học liệu|trong kho học liệu|kiến thức tham khảo ngoài kho)\]\s*/gim, '');
 }
 
 function attachmentName(attachment) {
@@ -38,7 +42,7 @@ export function AiPanel({
   accountConnected = false,
 }) {
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState('socratic');
+  const [mode, setMode] = useState('answer');
   const [sending, setSending] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -119,9 +123,9 @@ export function AiPanel({
     const messageText = value || 'Phân tích tệp đính kèm giúp em nhé.';
     const files = [...attachments];
     const attachmentMetadata = files.map((file) => ({ name: file.name, size: file.size, type: file.type }));
-    const history = messages.slice(-16).map((message) => ({
+    const history = messages.slice(-12).map((message) => ({
       role: message.role,
-      text: message.text,
+      text: stripLegacySourceLabels(message.text),
       attachments: message.attachments || [],
     }));
     setInput('');
@@ -160,7 +164,7 @@ export function AiPanel({
 
   const quick = async (action, label) => {
     if (sending) return;
-    const history = messages.slice(-16).map((message) => ({ role: message.role, text: message.text, attachments: message.attachments || [] }));
+    const history = messages.slice(-12).map((message) => ({ role: message.role, text: stripLegacySourceLabels(message.text), attachments: message.attachments || [] }));
     setMessages((current) => [...current, { role: 'user', text: label }]);
     setSending(true);
     try {
@@ -186,7 +190,7 @@ export function AiPanel({
     setInput('');
     setAttachments([]);
     setAttachmentNotice('');
-    setMode('socratic');
+    setMode('answer');
     if (!expanded || !window.matchMedia('(min-width: 768px)').matches) setHistoryOpen(false);
   };
   const historyItems = orderedConversations.map((conversation) => <button key={conversation.id} type="button" disabled={sending} onClick={() => selectConversation(conversation.id)} className={`ai-history-item ${conversation.id === activeConversationId ? 'is-active' : ''}`} title={conversation.title || 'Cuộc trò chuyện mới'}>
@@ -254,7 +258,7 @@ export function AiPanel({
       <div className="ai-chat-list flex flex-1 flex-col gap-3.5 overflow-y-auto bg-background p-4 sm:p-5" aria-live="polite" aria-busy={sending}>
         {messages.length === 0 && <div className="ai-empty-state my-auto flex w-full max-w-lg flex-col items-center gap-4 py-4 text-center mx-auto">
           <span className="ai-welcome-icon"><Icon>auto_awesome</Icon></span>
-          <div><p className="ai-eyebrow">MÌNH CÙNG HỌC NHÉ</p><h3 className="font-headline text-headline-md text-on-surface">Em đang vướng chỗ nào?</h3><p className="ai-welcome-copy">Gia sư nhớ nội dung cuộc trò chuyện, bài học đang mở và tiến độ đã lưu để chọn cách giải thích phù hợp.</p></div>
+          <div><p className="ai-eyebrow">MÌNH CÙNG HỌC NHÉ</p><h3 className="font-headline text-headline-md text-on-surface">Em muốn hỏi gì?</h3><p className="ai-welcome-copy">Hỏi tự do, gửi tệp hoặc nhờ Gia sư tìm đúng bài trong kho học liệu. Tiến độ và lịch sử chat giúp câu trả lời hợp với em hơn.</p></div>
           <div className="ai-suggestions grid w-full grid-cols-2 gap-2">
             <button type="button" disabled={sending} onClick={() => quick('socratic', 'Gợi mở tư duy cho bài hiện tại')} className="ai-suggestion"><span><Icon>psychology</Icon></span><span><strong>Gợi mở tư duy</strong><small>Học bằng câu hỏi</small></span><Icon className="ai-suggestion-arrow">arrow_forward</Icon></button>
             <button type="button" disabled={sending} onClick={() => quick('quiz', 'Tạo bộ câu hỏi luyện tập cho bài hiện tại')} className="ai-suggestion"><span><Icon>quiz</Icon></span><span><strong>Luyện tập</strong><small>Tạo bộ câu hỏi</small></span><Icon className="ai-suggestion-arrow">arrow_forward</Icon></button>
@@ -275,7 +279,8 @@ export function AiPanel({
       <div className="ai-composer-dock mx-auto flex w-full max-w-3xl flex-col gap-2 border-t border-outline bg-surface p-3">
         {aiConnectionStatus === 'error' && aiConnectionError && <p className="ai-connection-note" role="status">{aiConnectionError}</p>}
         {attachments.length > 0 && <div className="flex flex-wrap gap-1.5" aria-label="Tệp đã đính kèm">{attachments.map((file, index) => <span key={`${file.name}-${index}`} className="ai-file-chip inline-flex max-w-full items-center gap-1 rounded-xl border border-outline bg-primary-container px-2.5 py-1.5 font-label text-[10px] text-on-primary-container"><Icon>attach_file</Icon><span className="max-w-40 truncate">{file.name} · {formatFileSize(file.size)}</span><button type="button" onClick={() => setAttachments((items) => items.filter((_, i) => i !== index))} className="ml-1" aria-label={`Xóa tệp ${file.name}`}>×</button></span>)}</div>}
-        <div className="ai-mode-row"><label className="font-label text-label-sm text-on-surface-muted" htmlFor="ai-mode-select">Hướng trả lời</label><select id="ai-mode-select" value={mode} disabled={sending} onChange={(event) => setMode(event.target.value)} className="ai-mode-select rounded-md border border-outline bg-surface-container px-3 py-2 font-label text-label-sm text-on-surface"><option value="socratic">Gợi mở Socratic</option><option value="step">Giải thích từng bước</option><option value="quiz">Tạo bộ câu hỏi</option><option value="flashcard">Tạo Flashcard</option><option value="sim-demo">Minh họa mô phỏng</option></select></div>
+        <div className="ai-lesson-summary-row"><button type="button" disabled={sending} onClick={() => quick('lesson-summary', 'Tóm tắt bài này')} className="ai-lesson-summary-button"><Icon>summarize</Icon><span><strong>Tóm tắt bài này</strong><small>Đối chiếu bài đang mở với kho RAG</small></span></button><span className="ai-free-chat-hint">Chat tự do · không giới hạn theo bài đang mở</span></div>
+        <div className="ai-mode-row"><label className="font-label text-label-sm text-on-surface-muted" htmlFor="ai-mode-select">Hướng trả lời</label><select id="ai-mode-select" value={mode} disabled={sending} onChange={(event) => setMode(event.target.value)} className="ai-mode-select rounded-md border border-outline bg-surface-container px-3 py-2 font-label text-label-sm text-on-surface"><option value="answer">Trả lời tự do</option><option value="socratic">Gợi mở Socratic</option><option value="step">Giải thích từng bước</option><option value="quiz">Tạo bộ câu hỏi</option><option value="flashcard">Tạo Flashcard</option><option value="sim-demo">Minh họa mô phỏng</option></select></div>
         <form onSubmit={submit} className="ai-composer" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); addFiles(Array.from(event.dataTransfer.files || [])); }}>
           <textarea ref={inputRef} rows={1} value={input} disabled={sending} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} placeholder="Hỏi hoặc nhập câu trả lời…" aria-label="Câu hỏi dành cho Gia sư AI" className="ai-textarea" />
           <input ref={fileInputRef} type="file" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.epub,.mobi,.txt,.md,.csv,.json,.js,.jsx,.ts,.tsx,.py,.html,.css,.xml" className="hidden" onChange={(event) => { addFiles(Array.from(event.target.files || [])); event.target.value = ''; }} />
