@@ -1,6 +1,13 @@
 import books from '../data/books.json';
 
 const EMPTY_INDEX = { status: 'unavailable', lessons: [], chunks: [] };
+const MIN_PUBLISHED_OCR_CONFIDENCE = 85;
+const KNOWN_DAMAGED_CHUNK_IDS = new Set([
+  'toan10_tap1-p009-c01',
+  'toan10_tap1-p079-c01',
+  'toan10_tap1-p079-c02',
+  'toan11_tap1-p015-c01',
+]);
 
 const publicDataUrl = (fileName) => `${import.meta.env.BASE_URL || '/'}data/${fileName}`;
 
@@ -130,11 +137,23 @@ function sameGrade(left, right) {
 export function isCleanRagChunk(chunk) {
   if (!chunk || chunk.ocrStatus !== 'verified') return false;
   if (typeof chunk.text !== 'string') return false;
+  if (KNOWN_DAMAGED_CHUNK_IDS.has(chunk.chunkId)) return false;
+  if (typeof chunk.ocrConfidence === 'number' && chunk.ocrConfidence < MIN_PUBLISHED_OCR_CONFIDENCE) return false;
   const text = chunk.text.trim();
   if (text.length < 30) return false;
   const alnum = (text.match(/[a-zA-ZÀ-ỹ0-9]/g) || []).length;
   if (alnum / text.length < 0.45) return false;
   if (/[|~_]{2,}|\.{5,}/.test(text)) return false;
+
+  // OCR confidence alone misses some long, visibly garbled passages. This
+  // conservative signal catches text dominated by short fragments without
+  // Vietnamese diacritics; curated lesson summaries are used as fallback.
+  if (text.length >= 240) {
+    const words = text.match(/\p{L}+/gu) || [];
+    const shortWordRatio = words.filter((word) => word.length <= 2).length / Math.max(1, words.length);
+    const vietnameseWordRatio = words.filter((word) => /[ăâđêôơưĂÂĐÊÔƠƯ]/u.test(word)).length / Math.max(1, words.length);
+    if (shortWordRatio >= 0.5 && vietnameseWordRatio < 0.27 && alnum / text.length < 0.62) return false;
+  }
   return true;
 }
 
@@ -184,7 +203,8 @@ export function resolveRagLesson(lessons, { subject, grade, chapter, lesson, app
 export function verifiedSourcesForLesson(lesson, chunks) {
   if (!lesson || lesson.status !== 'ready') return [];
   const wanted = new Set(lesson.sourceChunkIds || []);
-  return (chunks || []).filter((chunk) => (
+  const candidates = (chunks || []).filter((chunk) => wanted.has(chunk.chunkId));
+  const sources = candidates.filter((chunk) => (
     wanted.has(chunk.chunkId)
     && isCleanRagChunk(chunk)
     && chunk.subject === lesson.subject
@@ -193,6 +213,26 @@ export function verifiedSourcesForLesson(lesson, chunks) {
     && (!lesson.chapterId || !chunk.chapterId || chunk.chapterId === lesson.chapterId)
     && (!lesson.id || !chunk.lessonId || chunk.lessonId === lesson.id)
   ));
+  const sourceWasOmitted = sources.length === 0 || sources.length < wanted.size;
+  const summary = String(lesson.coreIdea || '').trim();
+  if (!sourceWasOmitted || !summary) return sources;
+
+  return [...sources, {
+    chunkId: `${lesson.id || 'lesson'}::curated-summary`,
+    sourceType: 'curated-summary',
+    ocrStatus: 'curated',
+    subject: lesson.subject,
+    grade: lesson.grade,
+    bookId: lesson.bookId,
+    chapterId: lesson.chapterId,
+    chapterTitle: lesson.chapterTitle,
+    lessonId: lesson.id,
+    lessonTitle: lesson.lessonTitle,
+    sectionTitle: 'Tóm lược kiến thức đã chuẩn hóa',
+    text: summary,
+    omittedSourceCount: Math.max(0, candidates.length - sources.length),
+    missingSourceCount: Math.max(0, wanted.size - candidates.length),
+  }];
 }
 
 const STOP_WORDS = new Set('va la cua cho trong voi mot nhung cac em minh ban bai hoc nao nay gi nhu the nao tai sao hay duoc de tu khi den co khong giai thich lai tom tat noi dung tong quan'.split(' '));
@@ -317,13 +357,16 @@ export function findRagLessonsForQuery(lessons, query, defaults = {}) {
 
 export function retrieveGlobalVerifiedSources(lessons, chunks, query, limit = 4) {
   const sourceLessonById = new Map();
+  const sources = [];
   for (const lesson of lessons || []) {
     if (lesson?.status !== 'ready') continue;
     for (const source of verifiedSourcesForLesson(lesson, chunks)) {
-      if (!sourceLessonById.has(source.chunkId)) sourceLessonById.set(source.chunkId, lesson);
+      if (!sourceLessonById.has(source.chunkId)) {
+        sourceLessonById.set(source.chunkId, lesson);
+        sources.push(source);
+      }
     }
   }
-  const sources = (chunks || []).filter((chunk) => sourceLessonById.has(chunk.chunkId));
   const tokens = queryTokens(query);
   if (!sources.length || !tokens.length) return [];
   const tokenWeights = tokens.map((token) => {
@@ -349,18 +392,13 @@ export function retrieveGlobalVerifiedSources(lessons, chunks, query, limit = 4)
 
 export function formatRagSources(sources) {
   return sources.map((source, index) => {
-    const book = source.bookTitle || books.find((item) => item.id === source.bookId)?.title || source.bookId || 'SGK Kết nối tri thức';
-    const page = Number.isInteger(Number(source.printedPage)) && Number(source.printedPage) > 0
-      ? `trang in ${source.printedPage}`
-      : Number.isInteger(Number(source.pdfPage)) && Number(source.pdfPage) > 0
-        ? `trang PDF ${source.pdfPage}`
-        : 'chưa có số trang đã xác minh';
     const location = [source.chapterTitle, source.lessonTitle, source.sectionTitle].filter(Boolean).join(' · ');
-    return `[${index + 1}] ${book} · ${page}${location ? ` · ${location}` : ''}\n${source.text.trim()}`;
+    return `[${index + 1}] ${citationForSource(source)}${location ? ` · ${location}` : ''}\n${source.text.trim()}`;
   }).join('\n\n');
 }
 
 export function citationForSource(source) {
+  if (source?.sourceType === 'curated-summary') return 'Tóm lược kiến thức đã chuẩn hóa · EduMind (không phải trích đoạn SGK)';
   const book = source.bookTitle || books.find((item) => item.id === source.bookId)?.title || source.bookId || 'SGK Kết nối tri thức';
   const page = Number.isInteger(Number(source.printedPage)) && Number(source.printedPage) > 0
     ? `tr. ${source.printedPage}`

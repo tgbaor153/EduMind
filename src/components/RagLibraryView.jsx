@@ -45,6 +45,10 @@ function formatOcrParagraphs(value = '') {
   return paragraphs;
 }
 
+function excerptCount(lesson) {
+  return lesson.sources.filter((source) => source.sourceType !== 'curated-summary').length;
+}
+
 function readReportedChunks() {
   try {
     const raw = localStorage.getItem(REPORT_STORAGE_KEY);
@@ -105,7 +109,9 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
   }, [visibleLessons]);
 
   const selectedLesson = visibleLessons.find((lesson) => lesson.id === selectedId) || visibleLessons[0] || null;
-  const supportedChunkCount = useMemo(() => new Set(catalog.flatMap((lesson) => lesson.sources.map((source) => source.chunkId))).size, [catalog]);
+  const supportedChunkCount = useMemo(() => new Set(catalog.flatMap((lesson) => lesson.sources
+    .filter((source) => source.sourceType !== 'curated-summary')
+    .map((source) => source.chunkId))).size, [catalog]);
   const selectedMeta = SUBJECT_META[subject] || { name: subject, short: subject };
   const reportedIdSet = useMemo(() => new Set(reportedChunks.map((item) => item.chunkId)), [reportedChunks]);
 
@@ -192,7 +198,7 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
           </div>
           <div className="rag-library-count rounded-xl border border-outline bg-surface-container px-4 py-3 text-right">
             <strong className="block font-mono text-2xl tabular-nums text-on-surface">{catalog.length}</strong>
-            <span className="font-label text-label-sm text-on-surface-muted">bài có nguồn</span>
+            <span className="font-label text-label-sm text-on-surface-muted">bài có học liệu</span>
           </div>
         </div>
 
@@ -208,7 +214,7 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
           <div className="flex items-start gap-3">
             <Icon className="mt-0.5 text-xl">info</Icon>
             <div className="font-body text-body-sm leading-relaxed">
-              <strong>Phạm vi hiện có:</strong> Toán, Vật lí và Hóa học lớp 10–12. Một số đoạn trích từ OCR tự động có thể còn lỗi ký tự hoặc công thức; các đoạn độ tin cậy thấp sẽ được gắn nhãn để đối soát với trang sách gốc.
+              <strong>Phạm vi hiện có:</strong> Toán, Vật lí và Hóa học lớp 10–12. EduMind tự ẩn đoạn OCR có độ tin cậy thấp hoặc dấu hiệu nhiễu. Khi một bài có đoạn bị ẩn, kho sẽ hiển thị tóm lược kiến thức đã chuẩn hóa để tránh đưa văn bản lỗi vào phần học và câu trả lời AI. Tóm lược này không phải trích dẫn nguyên văn SGK.
             </div>
           </div>
           {reportedChunks.length > 0 && (
@@ -292,7 +298,7 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
                     >
                       <span className="min-w-0">
                         <span className="block truncate">{lesson.lessonTitle}</span>
-                        <small>{lesson.sources.length} đoạn nguồn</small>
+                        <small>{excerptCount(lesson)} đoạn trích{lesson.sources.some((source) => source.sourceType === 'curated-summary') ? ' · có tóm lược' : ''}</small>
                       </span>
                       <Icon className="shrink-0">chevron_right</Icon>
                     </button>
@@ -316,8 +322,13 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
                     {selectedMeta.short} {selectedLesson.grade} · KNTT
                   </span>
                   <span className="rounded-full bg-success-container px-3 py-1 font-label text-label-sm text-on-success-container">
-                    {selectedLesson.sources.length} đoạn nguồn
+                    {excerptCount(selectedLesson)} đoạn trích
                   </span>
+                  {selectedLesson.sources.some((source) => source.sourceType === 'curated-summary') && (
+                    <span className="rounded-full border border-outline bg-surface-container px-3 py-1 font-label text-label-sm text-on-surface-muted">
+                      Có tóm lược chuẩn hóa
+                    </span>
+                  )}
                 </div>
                 <h2 className="mt-3 font-headline text-headline-md text-on-surface">{selectedLesson.lessonTitle}</h2>
                 <p className="mt-1 font-body text-body-sm text-on-surface-muted">
@@ -327,7 +338,8 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
 
               <div className="mt-4 flex flex-col gap-3">
                 {selectedLesson.sources.map((source, index) => {
-                  const isLowConfidence = typeof source.ocrConfidence === 'number' && source.ocrConfidence < 80;
+                  const isCuratedSummary = source.sourceType === 'curated-summary';
+                  const isLowConfidence = !isCuratedSummary && typeof source.ocrConfidence === 'number' && source.ocrConfidence < 90;
                   const isReported = reportedIdSet.has(source.chunkId);
                   return (
                     <details key={source.chunkId} className="rag-library-source" open={index === 0}>
@@ -337,9 +349,14 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
                             <span className="font-label text-label-sm font-semibold text-on-surface">
                               {source.sectionTitle || `Đoạn trích ${index + 1}`}
                             </span>
+                            {isCuratedSummary && (
+                              <span className="rounded-full bg-primary-container px-2 py-0.5 font-label text-[11px] text-on-primary-container">
+                                Tóm lược, không phải trích đoạn SGK
+                              </span>
+                            )}
                             {isLowConfidence && (
                               <span className="rounded-full border border-outline bg-surface-container px-2 py-0.5 font-label text-[11px] text-on-surface-muted">
-                                Cần đối soát trang gốc
+                                OCR cần đối soát
                               </span>
                             )}
                           </span>
@@ -354,19 +371,27 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
                           <p key={`${source.chunkId}-p${paragraphIndex}`}>{paragraph}</p>
                         ))}
                       </MathContent>
-                      <div className="mt-3 flex items-center justify-end border-t border-outline/60 pt-2">
-                        <button
-                          type="button"
-                          onClick={() => toggleReportChunk(source, selectedLesson)}
-                          className={`rounded-full border px-2.5 py-1 font-label text-[11px] ${
-                            isReported
-                              ? 'border-primary bg-primary text-white'
-                              : 'border-outline bg-surface text-on-surface-muted hover:border-primary hover:text-on-surface'
-                          }`}
-                        >
-                          {isReported ? 'Đã báo lỗi' : 'Báo lỗi chữ'}
-                        </button>
-                      </div>
+                      {isCuratedSummary ? (
+                        <p className="mt-3 border-t border-outline/60 pt-2 font-body text-[11px] leading-relaxed text-on-surface-muted">
+                          {source.omittedSourceCount || source.missingSourceCount
+                            ? 'Một số đoạn OCR của bài này đã được ẩn vì chất lượng chữ hoặc công thức chưa đủ tin cậy. Nội dung trên được lấy từ tóm lược đã chuẩn hóa của bài.'
+                            : 'Bài này chưa có đoạn trích đủ tin cậy; nội dung trên là tóm lược đã chuẩn hóa của EduMind.'}
+                        </p>
+                      ) : (
+                        <div className="mt-3 flex items-center justify-end border-t border-outline/60 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleReportChunk(source, selectedLesson)}
+                            className={`rounded-full border px-2.5 py-1 font-label text-[11px] ${
+                              isReported
+                                ? 'border-primary bg-primary text-white'
+                                : 'border-outline bg-surface text-on-surface-muted hover:border-primary hover:text-on-surface'
+                            }`}
+                          >
+                            {isReported ? 'Đã báo lỗi' : 'Báo lỗi chữ'}
+                          </button>
+                        </div>
+                      )}
                     </details>
                   );
                 })}

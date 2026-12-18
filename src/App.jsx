@@ -62,7 +62,7 @@ function offlineSourceReply(sources, ragLesson) {
   const sourceReferences = sources.slice(0, 2)
     .map((source, index) => `[${index + 1}] ${citationForSource(source)}`)
     .join(' · ');
-  const offlineNote = '\n\n_(Gia sư AI trực tuyến chưa kết nối; đây là nội dung có sẵn trong bài học và các đoạn SGK đã kiểm chứng.)_';
+  const offlineNote = '\n\n_(Gia sư AI trực tuyến chưa kết nối; câu trả lời đang dùng nội dung có sẵn trong bài học và kho học liệu.)_';
   if (ragLesson) {
     const stepsText = (ragLesson.steps || [])
       .map((s, i) => `- **Bước ${i + 1} (${s.title}):** ${s.text}`)
@@ -70,12 +70,12 @@ function offlineSourceReply(sources, ragLesson) {
     const noteText = ragLesson.misconceptions?.length
       ? `\n\n**Lưu ý tránh nhầm:** ${ragLesson.misconceptions[0]}`
       : '';
-    return `**${ragLesson.lessonTitle}**\n${ragLesson.coreIdea}\n\n**Ví dụ thực tế:** ${ragLesson.realWorldExample}\n\n${stepsText}${noteText}\n\n**Nguồn SGK:** ${sourceReferences}${offlineNote}`;
+    return `**${ragLesson.lessonTitle}**\n${ragLesson.coreIdea}\n\n**Ví dụ thực tế:** ${ragLesson.realWorldExample}\n\n${stepsText}${noteText}\n\n**Tham khảo:** ${sourceReferences}${offlineNote}`;
   }
   const excerpts = sources.slice(0, 2).map((source, index) => (
-    `**Trích đoạn ${index + 1}**\n${source.text.trim()}\n\n*Nguồn: ${citationForSource(source)}*`
+    `**${source.sourceType === 'curated-summary' ? 'Tóm lược kiến thức đã chuẩn hóa' : `Trích đoạn ${index + 1}`}**\n${source.text.trim()}\n\n*Nguồn: ${citationForSource(source)}*`
   ));
-  return `Mình tìm thấy nội dung liên quan trong nguồn SGK đã kiểm chứng.\n\n${excerpts.join('\n\n')}${offlineNote}`;
+  return `Mình tìm thấy nội dung liên quan trong kho học liệu của bài.\n\n${excerpts.join('\n\n')}${offlineNote}`;
 }
 
 function getLocalDateKey(offsetDays = 0) {
