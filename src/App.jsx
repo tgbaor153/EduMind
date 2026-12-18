@@ -983,7 +983,9 @@ export default function App() {
 
   const signInWithGoogle = useCallback(async () => {
     if (!supabaseClient) {
-      setAccountError('Chưa kết nối dịch vụ đăng nhập. Hãy cấu hình Supabase và bật Google OAuth theo hướng dẫn trong docs/account-sync-setup.md.');
+      if (!accountError) {
+        setAccountError('Chưa kết nối dịch vụ đăng nhập. Hãy cấu hình Supabase và bật Google OAuth theo hướng dẫn trong docs/account-sync-setup.md.');
+      }
       return;
     }
     if (accountBusy) return;
