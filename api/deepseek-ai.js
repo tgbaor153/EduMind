@@ -8,6 +8,7 @@ const modeGuidance = {
   socratic: 'Gợi mở từng bước bằng câu hỏi ngắn. Chưa đưa đáp án cuối nếu học sinh chưa yêu cầu.',
   step: 'Giải thích từng bước, nêu dữ kiện, cách chọn phương pháp, phép tính và bước tự kiểm tra.',
   quiz: 'Tạo 5 câu tăng dần độ khó. Lượt đầu chỉ đưa câu hỏi và lựa chọn; khi học sinh trả lời, chấm từng câu và giải thích lỗi dễ hiểu.',
+  'practice-generate': 'Chỉ làm theo yêu cầu tạo dữ liệu luyện tập trong prompt. Nếu prompt yêu cầu JSON, trả về JSON hợp lệ thuần, không markdown, không lời dẫn và không thêm trường ngoài cấu trúc đã yêu cầu.',
   flashcard: 'Tạo 5 flashcard ngắn theo mẫu MẶT TRƯỚC: ... / MẶT SAU: ...; ưu tiên ý trọng tâm của bài.',
   'sim-demo': 'Giải thích ý tưởng mô phỏng và liên hệ trực tiếp với tham số hoặc hình ảnh học sinh đang thấy.',
 };
@@ -196,12 +197,24 @@ export default async function handler(req, res) {
         thinking: { type: 'disabled' },
         stream: false,
         max_tokens: 1500,
-        temperature: 0.55,
+        temperature: mode === 'practice-generate' ? 0.2 : 0.55,
+        ...(mode === 'practice-generate' ? { response_format: { type: 'json_object' } } : {}),
       }),
       signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
     });
     const completion = await completionResponse.json().catch(() => ({}));
-    if (!completionResponse.ok) return json(res, 502, { error: `DeepSeek trả lỗi ${completionResponse.status}. ${String(completion.error?.message || 'Hãy thử lại sau.')}` });
+    if (!completionResponse.ok) {
+      if (completionResponse.status === 401 || completionResponse.status === 403) {
+        return json(res, 502, { error: 'DeepSeek từ chối khóa API. Hãy cập nhật secret DEEPSEEK_API_KEY trong Vercel rồi deploy lại.' });
+      }
+      if (completionResponse.status === 402) {
+        return json(res, 502, { error: 'Tài khoản DeepSeek không đủ số dư hoặc hạn mức API để tạo câu trả lời.' });
+      }
+      if (completionResponse.status === 429) {
+        return json(res, 502, { error: 'DeepSeek đang giới hạn số lượt gọi. Hãy chờ một chút rồi thử lại.' });
+      }
+      return json(res, 502, { error: `DeepSeek đang gặp lỗi (${completionResponse.status}). Hãy thử lại sau.` });
+    }
     const answer = completion.choices?.[0]?.message?.content;
     if (typeof answer !== 'string' || !answer.trim()) return json(res, 502, { error: 'DeepSeek chưa trả về nội dung.' });
     return json(res, 200, { answer: answer.trim(), uploadedFiles });

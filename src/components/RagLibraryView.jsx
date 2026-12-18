@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SUBJECT_META } from '../data/appData.js';
 import books from '../data/books.json';
-import { citationForSource, verifiedSourcesForLesson } from '../lib/rag.js';
+import { citationForSource, sanitizeOcrText, verifiedSourcesForLesson } from '../lib/rag.js';
 import { MathContent } from './MathContent.jsx';
 
 const Icon = ({ children, className = '' }) => (
@@ -20,19 +20,6 @@ const normalizeSearch = (value = '') => String(value)
 
 const sectionHeading = /^(?:(?:I{1,3}|IV|V?I{0,3})\.\s|(?:\d+(?:\.\d+)*|[a-z])[.)]\s|MỤC TIÊU\b|KHỞI ĐỘNG\b|LUYỆN TẬP\b|VẬN DỤNG\b|TÌM HIỂU\b|HOẠT ĐỘNG\b|VÍ DỤ\b|CÂU HỎI\b|BÀI TẬP\b|GHI NHỚ\b|EM CÓ BIẾT\b|KẾT NỐI\b|MỞ ĐẦU\b|KẾT LUẬN\b|NHẬN XÉT\b)/i;
 
-function sanitizeOcrDisplayText(value = '') {
-  return String(value)
-    .replace(/\r/g, '')
-    .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
-    .replace(/(^|\n)\s*[iIl1|!'"`~*]{1,3}["”’]\s+(?=\p{Lu})/gu, '$1')
-    .replace(/\bAT\s+(?=Galilei\b)/g, '')
-    .replace(/Thuậtngữ/g, 'Thuật ngữ')
-    .replace(/\bVAT\s*L[IÍ](?![\p{L}\p{N}])/gu, 'VẬT LÍ')
-    .replace(/\bvat\s*li\b/g, 'vật lí')
-    .replace(/Người\s+tim\s+ra/g, 'Người tìm ra')
-    .replace(/\bE\s*=\s*m\.c2\b/g, '$E = mc^2$');
-}
-
 function formatOcrParagraphs(value = '') {
   const paragraphs = [];
   let current = '';
@@ -40,7 +27,7 @@ function formatOcrParagraphs(value = '') {
     if (current) paragraphs.push(current.trim());
     current = '';
   };
-  sanitizeOcrDisplayText(value).split('\n').forEach((rawLine) => {
+  sanitizeOcrText(value).split('\n').forEach((rawLine) => {
     const line = rawLine.trim().replace(/[ \t]{2,}/g, ' ');
     if (!line) {
       flush();
@@ -121,6 +108,12 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
   const supportedChunkCount = useMemo(() => new Set(catalog.flatMap((lesson) => lesson.sources.map((source) => source.chunkId))).size, [catalog]);
   const selectedMeta = SUBJECT_META[subject] || { name: subject, short: subject };
   const reportedIdSet = useMemo(() => new Set(reportedChunks.map((item) => item.chunkId)), [reportedChunks]);
+
+  useEffect(() => {
+    setSubject(currentSubject);
+    setGrade(String(currentGrade));
+    setSelectedId('');
+  }, [currentSubject, currentGrade]);
 
   useEffect(() => {
     if (!subjects.includes(subject)) setSubject(subjects[0] || '');
@@ -238,8 +231,12 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
             <input
               id="rag-library-search"
               type="search"
+              lang="vi"
+              autoComplete="off"
+              spellCheck="true"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              onCompositionEnd={(event) => setQuery(event.currentTarget.value)}
               placeholder="Tên bài, chương hoặc nội dung…"
               className="w-full rounded-xl border border-outline bg-surface-container py-2.5 pl-10 pr-3 font-body text-body-sm text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />

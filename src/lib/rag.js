@@ -4,6 +4,56 @@ const EMPTY_INDEX = { status: 'unavailable', lessons: [], chunks: [] };
 
 const publicDataUrl = (fileName) => `${import.meta.env.BASE_URL || '/'}data/${fileName}`;
 
+export function sanitizeOcrText(value = '') {
+  const keepCase = (match, replacement) => {
+    if (match === match.toLocaleUpperCase('vi')) return replacement.toLocaleUpperCase('vi');
+    if (match[0] === match[0].toLocaleUpperCase('vi')) return replacement[0].toLocaleUpperCase('vi') + replacement.slice(1);
+    return replacement;
+  };
+  return String(value)
+    .replace(/\r/g, '')
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
+    .replace(/(^|\n)\s*[iIl1|!'"`~*]{1,3}["”’]\s+(?=\p{Lu})/gu, '$1')
+    .replace(/\bAT\s+(?=Galilei\b)/g, '')
+    .replace(/Thuậtngữ/g, 'Thuật ngữ')
+    .replace(/\bVAT\s*L[IÍ](?![\p{L}\p{N}])/gu, 'VẬT LÍ')
+    .replace(/\bvat\s*li\b/g, 'vật lí')
+    .replace(/Người\s+tim\s+ra/g, 'Người tìm ra')
+    .replace(/\bcủng\s+cb\b/giu, (match) => keepCase(match, 'củng cố'))
+    .replace(/\bPa\s+học\b/giu, (match) => keepCase(match, 'các em học'))
+    .replace(/kí hiệu\s+v,\s*3/giu, 'kí hiệu ∀, ∃')
+    .replace(/các kí hiệu:\s*v,\s*3/giu, 'các kí hiệu: ∀, ∃')
+    .replace(/điều kiện cân và đủ/giu, (match) => keepCase(match, 'điều kiện cần và đủ'))
+    .replace(/xuất hiên/giu, (match) => keepCase(match, 'xuất hiện'))
+    .replace(/hong hình was/giu, (match) => keepCase(match, 'trong hình vẽ:'))
+    .replace(/Có bao nhiêu con vật xuất hiện trong hình vẽ:\s*Có 5 con vật xuất hiện\s*Có 6 con vật xuất hiện trong hình vẽ\.\s*trong hình vẽ\./giu, 'Có bao nhiêu con vật xuất hiện trong hình vẽ? A. Có 5 con vật xuất hiện trong hình vẽ. B. Có 6 con vật xuất hiện trong hình vẽ.')
+    .replace(/Mệnh đề\s+°\s*Thiết lập/giu, 'Mệnh đề: Thiết lập')
+    .replace(/ứng dung/giu, (match) => keepCase(match, 'ứng dụng'))
+    .replace(/do thị/giu, (match) => keepCase(match, 'đồ thị'))
+    .replace(/đồ thi/giu, (match) => keepCase(match, 'đồ thị'))
+    .replace(/vân để/giu, (match) => keepCase(match, 'vấn đề'))
+    .replace(/cực tiều/giu, (match) => keepCase(match, 'cực tiểu'))
+    .replace(/cực tiêu/giu, (match) => keepCase(match, 'cực tiểu'))
+    .replace(/cực tidy/giu, (match) => keepCase(match, 'cực trị'))
+    .replace(/cực tri/giu, (match) => keepCase(match, 'cực trị'))
+    .replace(/ham số/giu, (match) => keepCase(match, 'hàm số'))
+    .replace(/thuậtngữ/giu, (match) => keepCase(match, 'thuật ngữ'))
+    .replace(/kien thức/giu, (match) => keepCase(match, 'kiến thức'))
+    .replace(/bang biến thiên/giu, (match) => keepCase(match, 'bảng biến thiên'))
+    .replace(/dầu đạo hàm/giu, (match) => keepCase(match, 'dấu đạo hàm'))
+    .replace(/đồ thi hàm số/giu, (match) => keepCase(match, 'đồ thị hàm số'))
+    .replace(/hàm so/giu, (match) => keepCase(match, 'hàm số'))
+    .replace(/chat điểm/giu, (match) => keepCase(match, 'chất điểm'))
+    .replace(/chuyền động/giu, (match) => keepCase(match, 'chuyển động'))
+    .replace(/thời gian nào thi/giu, (match) => keepCase(match, 'thời gian nào thì'))
+    .replace(/s\(f\)/g, 's(t)')
+    .replace(/được cho bởi công thức s\(\)\s*=\s*-?\d+f[^.\n]*/giu, 'được cho bởi [công thức bị lỗi OCR, cần đối chiếu bản gốc]')
+    .replace(/hinh\s+(\d+(?:\.\d+)?)/giu, (match) => keepCase(match, 'hình ') + match.match(/\d+(?:\.\d+)?$/)[0])
+    .replace(/\bLm\s+mm\.\s*\.\s*mm\b/giu, '')
+    .replace(/\bVt\s*\|\s*Khoa\b/giu, '')
+    .replace(/\bE\s*=\s*m\.c2\b/g, '$E = mc^2$');
+}
+
 function parseJsonLines(value) {
   return value.split(/\r?\n/).filter(Boolean).flatMap((line) => {
     try {
@@ -31,7 +81,10 @@ export async function loadRagIndex() {
     return {
       status: 'ready',
       lessons: packageData.lessons.filter((lesson) => lesson && typeof lesson === 'object'),
-      chunks: parseJsonLines(rawChunks),
+      chunks: parseJsonLines(rawChunks).map((chunk) => ({
+        ...chunk,
+        text: sanitizeOcrText(chunk.text || ''),
+      })),
     };
   } catch {
     return EMPTY_INDEX;

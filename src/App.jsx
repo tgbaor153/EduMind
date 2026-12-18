@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CURRICULUM,
   ENGAGING_HOOKS,
-  EXERCISES_BY_SUBJECT,
   LESSON_CONTENT,
   STORAGE_KEY,
   SUBJECT_META,
@@ -217,6 +216,7 @@ function normalizeSavedState(saved) {
     grade: '10',
     defaultGrade: '10',
     subject: 'toan',
+    defaultSubject: 'toan',
     onboardingDone: false,
     activeChapterIndex: 0,
     activeLessonIndex: 0,
@@ -242,6 +242,9 @@ function normalizeSavedState(saved) {
   const defaultGrade = ['10', '11', '12'].includes(String(saved.defaultGrade))
     ? String(saved.defaultGrade)
     : grade;
+  const defaultSubject = SUBJECT_META[saved.defaultSubject] && saved.defaultSubject !== 'van'
+    ? saved.defaultSubject
+    : (SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan');
   const defaultTheme = ['light', 'dark'].includes(saved.defaultTheme)
     ? saved.defaultTheme
     : (saved.darkMode ? 'dark' : 'light');
@@ -267,6 +270,7 @@ function normalizeSavedState(saved) {
     ...nextStreak,
     grade,
     defaultGrade,
+    defaultSubject,
     defaultTheme,
     darkMode: Boolean(saved.darkMode),
     onboardingDone: Boolean(saved.onboardingDone),
@@ -291,13 +295,14 @@ function normalizeSavedState(saved) {
 
 function applyAccountDefaults(state) {
   const normalized = normalizeSavedState(state);
-  const gradeChanged = normalized.grade !== normalized.defaultGrade;
+  const studyDefaultsChanged = normalized.grade !== normalized.defaultGrade || normalized.subject !== normalized.defaultSubject;
 
   return {
     ...normalized,
     grade: normalized.defaultGrade,
+    subject: normalized.defaultSubject,
     darkMode: normalized.defaultTheme === 'dark',
-    ...(gradeChanged ? { activeChapterIndex: 0, activeLessonIndex: 0 } : {}),
+    ...(studyDefaultsChanged ? { activeChapterIndex: 0, activeLessonIndex: 0 } : {}),
   };
 }
 
@@ -324,32 +329,31 @@ function createEmptyStudentState() {
   };
 }
 
-function getOfflineTutorReply(prompt, mode, subject, grade, latestError) {
+function getOfflineTutorReply(prompt, mode, subject, grade, latestError, currentLesson, ragLesson) {
   const topic = SUBJECT_META[subject || 'toan'];
   const normalized = prompt.toLocaleLowerCase('vi');
-  const quickStep = {
-    toan: 'Bước 1: Xác định góc phần tư và vị trí điểm trên đường tròn lượng giác.\nBước 2: Nhớ rằng cos là hoành độ, sin là tung độ.\nBước 3: Kiểm tra dấu của từng tọa độ trước khi kết luận.',
-    ly: 'Bước 1: Ghi các đại lượng đã biết và đổi về đơn vị SI.\nBước 2: Xác định pha dao động hoặc định luật phù hợp.\nBước 3: Thay số, kiểm tra đơn vị và chiều của đại lượng.',
-    hoa: 'Bước 1: Viết phương trình phản ứng và xác định trạng thái cân bằng.\nBước 2: Xác định yếu tố bị thay đổi: nhiệt độ, áp suất hay nồng độ.\nBước 3: Áp dụng nguyên lí Le Chatelier để dự đoán chiều chuyển dịch.',
-    van: 'Bước 1: Xác định người kể chuyện và điểm nhìn.\nBước 2: Tìm chi tiết thể hiện tâm trạng, giọng điệu và nhịp câu.\nBước 3: Phân tích tác dụng của lựa chọn nghệ thuật đối với chủ đề.',
-  };
-  const socratic = {
-    toan: 'Hãy bắt đầu bằng một câu hỏi: điểm biểu diễn góc đang nằm ở góc phần tư nào? Từ vị trí đó, hoành độ và tung độ phải mang dấu gì?',
-    ly: 'Em thử xác định vật đang ở biên hay vị trí cân bằng. Tại vị trí đó, vận tốc và gia tốc có đặc điểm gì?',
-    hoa: 'Yếu tố nào vừa thay đổi trong hệ? Hệ sẽ chuyển dịch theo chiều làm giảm tác động của thay đổi ấy như thế nào?',
-    van: 'Chi tiết nào trong đoạn trích cho thấy điểm nhìn đang đặt bên ngoài hay bên trong nhân vật? Tác dụng của điểm nhìn đó là gì?',
-  };
+  const lessonTitle = currentLesson || ragLesson?.lessonTitle || 'bài đang học';
+  const lessonSteps = (ragLesson?.steps || [])
+    .slice(0, 3)
+    .map((step, index) => `Bước ${index + 1}: ${step.title ? `${step.title} — ` : ''}${step.text}`)
+    .join('\n');
+  const groundedSummary = [ragLesson?.coreIdea, lessonSteps].filter(Boolean).join('\n\n');
   if (mode === 'step' || normalized.includes('từng bước') || normalized.includes('cách giải')) {
-    return `**Gia sư EduMind · ${topic.short} ${grade || '11'}**\n${quickStep[subject || 'toan']}${latestError ? `\n\nEm cũng có thể xem lại lỗi đã lưu: ${latestError.title}.` : ''}`;
+    const explanation = groundedSummary || `Hiện chưa có đoạn học liệu đã xác minh cho **${lessonTitle}** trên thiết bị này. Em hãy mở bài học hoặc kết nối mạng để mình dựa trên đúng nội dung hướng dẫn từng bước.`;
+    return `**Gia sư EduMind · ${topic.short} ${grade || ''} · ${lessonTitle}**\n${explanation}${latestError ? `\n\nEm cũng có thể xem lại lỗi đã lưu: ${latestError.title}.` : ''}`;
   }
   if (mode === 'quiz' || normalized.includes('câu hỏi') || normalized.includes('kiểm tra')) {
-    const first = EXERCISES_BY_SUBJECT[subject || 'toan'].quizzes[0];
-    return `**Câu hỏi luyện tập · ${topic.short} ${grade || '11'}**\n${first.question}\n\n${first.options.join('\n')}\n\nEm hãy thử chọn đáp án và giải thích lý do nhé.`;
+    const challenge = ragLesson?.interactive?.prompt || ragLesson?.steps?.at(-1)?.text;
+    if (!challenge) return `Mình đang ngoại tuyến nên chưa thể tạo một câu hỏi có đáp án đáng tin cậy cho **${topic.short} ${grade || ''} · ${lessonTitle}**. Khi kết nối lại, hãy bấm tạo câu hỏi để nhận bài tập đúng nội dung đang học.`;
+    return `**Tự kiểm tra · ${topic.short} ${grade || ''} · ${lessonTitle}**\n${challenge}\n\nEm thử trả lời bằng lời của mình. Khi có kết nối, mình sẽ chấm và giải thích chi tiết.`;
   }
   if (normalized.includes('flashcard') || mode === 'flashcard') {
     return `Mình có thể tạo thẻ ôn tập cho nội dung này. Hãy ghi lại một định nghĩa hoặc công thức trọng tâm, sau đó tự diễn đạt lại bằng lời của mình để kiểm tra mức độ hiểu.`;
   }
-  return `**Gia sư EduMind · ${topic.short} ${grade || '11'}**\n${socratic[subject || 'toan']}\n\nEm hãy thử trả lời câu hỏi gợi mở này. Mình sẽ dựa vào câu trả lời để hướng dẫn tiếp từng bước.`;
+  const socratic = ragLesson?.interactive?.prompt || (groundedSummary
+    ? `Dựa vào ý chính của bài: ${ragLesson.coreIdea}\n\nEm hãy nói phần nào em chưa chắc để mình cùng phân tích.`
+    : `Em đang học **${lessonTitle}**. Hiện thiết bị chưa có học liệu đã xác minh cho bài này; hãy kết nối mạng hoặc gửi đoạn nội dung cần hỏi để mình hỗ trợ chính xác hơn.`);
+  return `**Gia sư EduMind · ${topic.short} ${grade || ''} · ${lessonTitle}**\n${socratic}\n\nEm hãy thử trả lời; mình sẽ hướng dẫn tiếp trong phạm vi nội dung đang có.`;
 }
 
 export default function App() {
@@ -599,14 +603,14 @@ export default function App() {
           setSyncStatus('choose');
           return;
         }
-        setSaved(cloudState);
+        setSaved(applyAccountDefaults(cloudState));
         setCloudReadyUserId(userId);
         setCloudWriteUserId(userId);
         setSyncStatus('synced');
         return;
       }
       if (cached) {
-        setSaved(cached);
+        setSaved(applyAccountDefaults(cached));
         setCloudReadyUserId(userId);
         setCloudWriteUserId(userId);
         setSyncStatus('saving');
@@ -619,7 +623,7 @@ export default function App() {
       if (!active) return;
       setAccountError(`Không tải được dữ liệu tài khoản: ${error.message || 'lỗi kết nối'}`);
       if (cached) {
-        setSaved(cached);
+        setSaved(applyAccountDefaults(cached));
         setCloudReadyUserId(userId);
         setCloudWriteUserId(null);
         setSyncStatus('offline');
@@ -727,6 +731,21 @@ export default function App() {
 
   const chooseSubject = useCallback((nextSubject) => {
     patchSaved({ subject: nextSubject, activeChapterIndex: 0, activeLessonIndex: 0 });
+  }, [patchSaved]);
+
+  const setDefaultGrade = useCallback((nextGrade) => {
+    if (!['10', '11', '12'].includes(String(nextGrade))) return;
+    patchSaved({ grade: String(nextGrade), defaultGrade: String(nextGrade), activeChapterIndex: 0, activeLessonIndex: 0 });
+  }, [patchSaved]);
+
+  const setDefaultSubject = useCallback((nextSubject) => {
+    if (!SUBJECT_META[nextSubject] || nextSubject === 'van') return;
+    patchSaved({ subject: nextSubject, defaultSubject: nextSubject, activeChapterIndex: 0, activeLessonIndex: 0 });
+  }, [patchSaved]);
+
+  const setDefaultTheme = useCallback((nextTheme) => {
+    if (!['light', 'dark'].includes(nextTheme)) return;
+    patchSaved({ defaultTheme: nextTheme, darkMode: nextTheme === 'dark' });
   }, [patchSaved]);
 
   const chooseChapter = useCallback((index) => {
@@ -894,7 +913,7 @@ export default function App() {
         const message = error instanceof Error ? error.message : 'Lỗi kết nối DeepSeek.';
         setAiConnectionStatus('error');
         setAiConnectionError(message);
-        const fallback = retrievedSources.length ? offlineSourceReply(retrievedSources, ragLesson) : getOfflineTutorReply(prompt, mode, subjectKey, gradeKey, latestError);
+        const fallback = retrievedSources.length ? offlineSourceReply(retrievedSources, ragLesson) : getOfflineTutorReply(prompt, mode, subjectKey, gradeKey, latestError, currentLesson, ragLesson);
         return fallback + '\n\n_(DeepSeek chưa kết nối được: ' + message.slice(0, 180) + '. Mình đã trả lời bằng nội dung có sẵn trên thiết bị.)_';
       }
     }
@@ -908,7 +927,7 @@ export default function App() {
     }
     setAiConnectionStatus('offline');
     if (retrievedSources.length) return offlineSourceReply(retrievedSources, ragLesson);
-    return getOfflineTutorReply(offlinePrompt, mode, subjectKey, gradeKey, latestError);
+    return getOfflineTutorReply(offlinePrompt, mode, subjectKey, gradeKey, latestError, currentLesson, ragLesson);
   }, [aiOnlineReady, supabaseClient, subjectKey, gradeKey, currentLesson, activeChapter, chapters, lessonContent.core, currentMastery, masteryMap, errorLog, latestError, ragLesson, ragIndex.chunks]);
   const createFlashcardDeck = useCallback(async ({ deckName, sourceType, sourceName, sourceCitation = '', sourceText = '', sourceSubject = '', sourceGrade = '', files = [] }) => {
     const prompt = [
@@ -958,6 +977,69 @@ export default function App() {
 
   const openExercises = useCallback((tab = 'quiz') => setExercise({ open: true, tab }), []);
   const closeExercises = useCallback(() => setExercise((current) => ({ ...current, open: false })), []);
+  const generatePracticeQuestion = useCallback(async () => {
+    if (!aiOnlineReady) throw new Error('Cần kết nối DeepSeek để tạo câu hỏi riêng cho bài này.');
+    if (!ragLesson) throw new Error('Chưa tìm thấy học liệu RAG khớp chính xác với bài đang mở. Hãy kiểm tra lớp, môn và bài học.');
+    const rankedSources = retrieveVerifiedSources(ragLesson, ragIndex.chunks, `${currentLesson} ${ragLesson.coreIdea || ''}`, 4);
+    const sources = rankedSources.length ? rankedSources : verifiedSourcesForLesson(ragLesson, ragIndex.chunks).slice(0, 4);
+    if (!ragLesson.coreIdea && !ragLesson.steps?.length && !sources.length) {
+      throw new Error('Kho học liệu chưa có đủ nội dung đã xác minh cho bài này để tạo câu hỏi chính xác.');
+    }
+    const prompt = [
+      'Tạo đúng 1 câu trắc nghiệm THPT bằng tiếng Việt, bám sát CHÍNH XÁC lớp, môn và bài học trong ngữ cảnh lesson. Không được dùng kiến thức hoặc ví dụ từ lớp/môn/bài khác.',
+      'Chỉ dựa vào coreIdea, steps và nguồn SGK được đính kèm. Nếu nguồn không đủ căn cứ, trả về JSON với "error":"Chưa đủ dữ liệu để tạo câu hỏi chính xác".',
+      'Trả về JSON thuần, không markdown, theo cấu trúc: {"quiz":{"question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correctIndex":0,"optionTruth":[true,false,false,false],"explanation":"...","wrongHint":"...","errorTitle":"...","errorCategory":"...","errorGap":"..."},"debug":{"problemTag":"Đề bài...","steps":[{"text":"Bước 1...","wrong":false},{"text":"Bước 2...","wrong":true},{"text":"Bước 3...","wrong":false}],"successText":"...","wrongHint":"...","errorTitle":"...","errorGap":"..."}}. optionTruth phải đánh giá riêng từng đáp án và có đúng một true ở vị trí correctIndex; ba đáp án còn lại phải sai rõ ràng. Chỉ có đúng một bước sai trong debug.steps.',
+      `Ngữ cảnh hiện tại: ${SUBJECT_META[subjectKey].name} lớp ${gradeKey}, chương ${activeChapter?.title || ''}, bài ${currentLesson}.`,
+      'Trước khi trả JSON, tự giải và kiểm tra cả bốn lựa chọn. Tránh dạng câu có thể có nhiều đáp án đúng như hỏi hàm số đồng biến trên khoảng nào khi nó đồng biến trên hai khoảng rời nhau; hãy đổi thành câu hỏi có một đáp án duy nhất, dễ chứng minh. Nếu không thể bảo đảm, trả về JSON với trường error thay vì đoán.',
+      'Không nhắc hoặc tạo nội dung về sin, cos, góc lượng giác nếu bài hiện tại không thuộc chủ đề đó. Lời giải phải chứng minh đáp án duy nhất từ nội dung nguồn.',
+    ].join('\n\n');
+    const context = {
+      lesson: {
+        grade: gradeKey,
+        subject: SUBJECT_META[subjectKey].name,
+        chapter: activeChapter?.title || '',
+        title: currentLesson,
+        coreIdea: ragLesson?.coreIdea || '',
+        steps: ragLesson?.steps || [],
+        interactive: ragLesson?.interactive || {},
+      },
+      sources: sources.map((source) => ({ citation: citationForSource(source), section: source.sectionTitle || '', text: source.text })),
+    };
+    const requestQuestion = async (requestPrompt) => requestDeepseekChat(supabaseClient, {
+      prompt: requestPrompt,
+      mode: 'practice-generate',
+      context,
+    });
+    const parseQuestion = (result) => {
+      const answer = String(result?.text || '').trim();
+      const jsonText = answer.match(/\{[\s\S]*\}/)?.[0];
+      try { return JSON.parse(jsonText || ''); } catch { return null; }
+    };
+    const isValidQuestion = (question) => {
+      const quiz = question?.quiz;
+      const debug = question?.debug;
+      return Boolean(quiz && typeof quiz.question === 'string' && quiz.question.trim()
+        && Array.isArray(quiz.options) && quiz.options.length === 4
+        && quiz.options.every((option) => typeof option === 'string' && option.trim())
+        && Number.isInteger(quiz.correctIndex) && quiz.correctIndex >= 0 && quiz.correctIndex < 4
+        && Array.isArray(quiz.optionTruth) && quiz.optionTruth.length === 4
+        && quiz.optionTruth.every((isTrue) => typeof isTrue === 'boolean')
+        && quiz.optionTruth.filter(Boolean).length === 1 && quiz.optionTruth[quiz.correctIndex] === true
+        && debug && typeof debug.problemTag === 'string' && Array.isArray(debug.steps) && debug.steps.length === 3
+        && debug.steps.every((step) => typeof step?.text === 'string' && step.text.trim() && typeof step.wrong === 'boolean')
+        && debug.steps.filter((step) => step.wrong).length === 1);
+    };
+    let question = parseQuestion(await requestQuestion(prompt));
+    if (!isValidQuestion(question)) {
+      const retryPrompt = `${prompt}\n\nLần trả lời trước thiếu cấu trúc hoặc chưa tự xác nhận đủ 4 đáp án. Hãy làm lại từ đầu, bắt buộc trả đúng JSON schema, có optionTruth gồm bốn boolean và chỉ một true trùng correctIndex. Không được bỏ trường nào.`;
+      question = parseQuestion(await requestQuestion(retryPrompt));
+    }
+    if (!isValidQuestion(question)) {
+      if (question?.error) throw new Error(String(question.error));
+      throw new Error('AI chưa tạo được câu hỏi có đáp án duy nhất sau khi thử lại. Hãy bấm tạo lại sau.');
+    }
+    return question;
+  }, [aiOnlineReady, supabaseClient, ragLesson, ragIndex.chunks, currentLesson, subjectKey, gradeKey, activeChapter]);
   const toggleTheme = useCallback(() => patchSaved({ darkMode: !darkMode }), [darkMode, patchSaved]);
   const togglePomodoro = useCallback(() => {
     if (pomoRunning) {
@@ -1038,7 +1120,7 @@ export default function App() {
           setSyncStatus('choose');
           return;
         }
-        setSaved(cloudState);
+        setSaved(applyAccountDefaults(cloudState));
         setCloudReadyUserId(userId);
         setCloudWriteUserId(userId);
         setSyncStatus('synced');
@@ -1059,17 +1141,21 @@ export default function App() {
     const chosenState = importLocalData
       ? migrationPrompt.localState
       : migrationPrompt.cloudState || createEmptyStudentState();
-    setSaved(chosenState);
+    setSaved(applyAccountDefaults(chosenState));
     setCloudReadyUserId(migrationPrompt.userId);
     setCloudWriteUserId(migrationPrompt.userId);
     setMigrationPrompt(null);
     setSyncStatus('saving');
   }, [migrationPrompt, accountUser?.id]);
 const completeGradeOnboarding = useCallback(({ grade: pickedGrade, subject: pickedSubject }) => {
+    const nextGrade = ['10', '11', '12'].includes(String(pickedGrade)) ? String(pickedGrade) : '10';
+    const nextSubject = SUBJECT_META[pickedSubject] && pickedSubject !== 'van' ? pickedSubject : 'toan';
     setSaved((current) => ({
       ...current,
-      grade: ['10', '11', '12'].includes(String(pickedGrade)) ? String(pickedGrade) : '10',
-      subject: SUBJECT_META[pickedSubject] && pickedSubject !== 'van' ? pickedSubject : 'toan',
+      grade: nextGrade,
+      defaultGrade: nextGrade,
+      subject: nextSubject,
+      defaultSubject: nextSubject,
       activeChapterIndex: 0,
       activeLessonIndex: 0,
       onboardingDone: true,
@@ -1105,11 +1191,13 @@ const completeGradeOnboarding = useCallback(({ grade: pickedGrade, subject: pick
   }, [createFlashcardDeck, currentLesson, currentFlashcardMaterial, subjectKey, gradeKey, handleAiSend]);
   const headerProps = {
     grade, subject, streak, dueCount, errorCount, darkMode,
+    defaultGrade: saved.defaultGrade, defaultSubject: saved.defaultSubject, defaultTheme: saved.defaultTheme,
     pomoSeconds, pomoPhase, pomoRunning, pomoMinutes, pomoBreakMinutes,
     accountUser, accountStatus, syncStatus, accountError, accountBusy,
     onGoogleSignIn: signInWithGoogle, onSignOut: signOutFromGoogle,
     onRetryAccountSync: retryAccountSync,
     onChooseGrade: chooseGrade, onChooseSubject: chooseSubject,
+    onSetDefaultGrade: setDefaultGrade, onSetDefaultSubject: setDefaultSubject, onSetDefaultTheme: setDefaultTheme,
     onToggleTheme: toggleTheme, onTogglePomodoro: togglePomodoro,
     onOpenAi: () => setAiOpen(true), onHome: () => changeView('home'),
   };
@@ -1205,9 +1293,11 @@ const completeGradeOnboarding = useCallback(({ grade: pickedGrade, subject: pick
       />
       {exercise.open && (
         <ExerciseModal
-          key={`${subjectKey}-${exercise.tab}-${activeChapterIndex}-${activeLessonIndex}`}
+          key={`${subjectKey}-${gradeKey}-${activeChapterIndex}-${activeLessonIndex}`}
           subject={subjectKey}
           grade={gradeKey}
+          lessonTitle={currentLesson}
+          onGenerateQuestion={generatePracticeQuestion}
           tab={exercise.tab}
           onTabChange={(tab) => setExercise((current) => ({ ...current, tab }))}
           onClose={closeExercises}

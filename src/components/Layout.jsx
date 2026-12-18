@@ -10,7 +10,7 @@ const navItems = [
   { id: 'error-log', icon: 'warning', label: 'Sổ lỗi sai cá nhân' },
 ];
 
-export function Header({ grade, subject, streak, dueCount, errorCount, darkMode, defaultTheme = 'light', defaultGrade = '10', pomoSeconds, pomoPhase, pomoRunning, accountUser, accountStatus, syncStatus, accountError, accountBusy = false, onGoogleSignIn, onSignOut, onRetryAccountSync, onChooseGrade, onChooseSubject, onSetDefaultTheme, onSetDefaultGrade, onToggleTheme, onTogglePomodoro, onOpenAi, onHome }) {
+export function Header({ grade, subject, streak, dueCount, errorCount, darkMode, defaultTheme = 'light', defaultGrade = '10', defaultSubject = 'toan', pomoSeconds, pomoPhase, pomoRunning, accountUser, accountStatus, syncStatus, accountError, accountBusy = false, onGoogleSignIn, onSignOut, onRetryAccountSync, onChooseGrade, onChooseSubject, onSetDefaultTheme, onSetDefaultGrade, onSetDefaultSubject, onToggleTheme, onTogglePomodoro, onOpenAi, onHome }) {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const selectorRef = useRef(null);
@@ -124,6 +124,12 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
                     <option value="10">Lớp 10</option>
                     <option value="11">Lớp 11</option>
                     <option value="12">Lớp 12</option>
+                  </select>
+                  <label htmlFor="account-default-subject" className="mt-3 block font-label text-label-sm text-on-surface-muted">Môn mặc định</label>
+                  <select id="account-default-subject" className="ed-account-setting-select" value={defaultSubject} disabled={['loading', 'checking', 'choose'].includes(syncStatus)} onChange={(event) => onSetDefaultSubject?.(event.target.value)}>
+                    <option value="toan">Toán học</option>
+                    <option value="ly">Vật lí</option>
+                    <option value="hoa">Hóa học</option>
                   </select>
                 </div>
                 {(syncStatus === 'offline' || syncStatus === 'error') && <button type="button" onClick={onRetryAccountSync} className="mt-3 min-h-11 w-full rounded-xl border border-outline bg-surface-container px-3 py-2 font-label text-label-sm font-semibold text-on-surface hover:border-primary">Thử đồng bộ lại</button>}
