@@ -339,7 +339,6 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
               <div className="mt-4 flex flex-col gap-3">
                 {selectedLesson.sources.map((source, index) => {
                   const isCuratedSummary = source.sourceType === 'curated-summary';
-                  const isLowConfidence = !isCuratedSummary && typeof source.ocrConfidence === 'number' && source.ocrConfidence < 90;
                   const isReported = reportedIdSet.has(source.chunkId);
                   return (
                     <details key={source.chunkId} className="rag-library-source" open={index === 0}>
@@ -352,11 +351,6 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
                             {isCuratedSummary && (
                               <span className="rounded-full bg-primary-container px-2 py-0.5 font-label text-[11px] text-on-primary-container">
                                 Tóm lược, không phải trích đoạn SGK
-                              </span>
-                            )}
-                            {isLowConfidence && (
-                              <span className="rounded-full border border-outline bg-surface-container px-2 py-0.5 font-label text-[11px] text-on-surface-muted">
-                                OCR cần đối soát
                               </span>
                             )}
                           </span>

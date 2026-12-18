@@ -1,7 +1,7 @@
 import books from '../data/books.json';
 
 const EMPTY_INDEX = { status: 'unavailable', lessons: [], chunks: [] };
-const MIN_PUBLISHED_OCR_CONFIDENCE = 85;
+const MIN_PUBLISHED_OCR_CONFIDENCE = 90;
 const KNOWN_DAMAGED_CHUNK_IDS = new Set([
   'toan10_tap1-p009-c01',
   'toan10_tap1-p079-c01',
