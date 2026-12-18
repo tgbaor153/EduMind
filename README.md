@@ -1,6 +1,6 @@
 # EduMind
 
-EduMind is a React + Vite study app for Vietnamese high-school learners. It keeps the lesson explorer, interactive simulations, three-step practice, flashcards, error notebook, Pomodoro timer, light/dark themes, and optional Gemini tutor.
+EduMind is a React + Vite study app for Vietnamese high-school learners. It includes the lesson explorer, interactive simulations, three-step practice, flashcards, error notebook, Pomodoro timer, light/dark themes, and an adaptive DeepSeek tutor.
 
 The current app architecture is preserved. RAG is an optional data/retrieval layer in `src/lib/rag.js`; the existing lesson screen, app state, and tutor flow use it without replacing the UI.
 
@@ -42,9 +42,15 @@ npm run publish:lessons
 
 OCR drafts, scans, and review artifacts belong in ignored `corpus/` or root `data/` folders. Publish only reviewed excerpts and lesson packages. Do not upload textbook PDFs or unreviewed OCR text to the public repository.
 
-## Gemini tutor
+## DeepSeek tutor
 
-Learners can enter their own Gemini API key in the tutor settings. The app keeps that key in the browser session; never commit a personal key, `.env` file, or credential to this repository. When verified lesson sources are available, the tutor receives the matching excerpts and citation metadata. Without them, the tutor is instructed not to invent page references and the app reports the source limitation.
+The tutor calls a server-side DeepSeek endpoint. Supabase mode uses an authenticated Edge Function; Vercel mode uses `/api/deepseek-ai` and supports guest access. In both modes, the DeepSeek key stays server-side. Requests include recent chats, saved learning requests, current lesson data, verified RAG excerpts, and a learning summary from mastery and error records. Chat history is saved in the learner profile or browser storage for guests.
+
+Setup and deployment steps for Supabase are in [`docs/deepseek-setup.md`](docs/deepseek-setup.md). For Vercel hosting where learners do not need to sign in to the app, use [`docs/vercel-deepseek-setup.md`](docs/vercel-deepseek-setup.md) and set `VITE_AI_PROVIDER=vercel`. Never place a DeepSeek secret in a `VITE_*` variable, browser storage, or source control. Supabase mode accepts up to 5 MB of uploads; Vercel mode caps uploads at 2.5 MB to fit its serverless request-body limit. Uploaded files expire after 24 hours. Do not attach confidential student records.
+
+For a local demo without learner login or Supabase/Vercel CLI login, set `VITE_AI_PROVIDER=vercel` and `DEEPSEEK_API_KEY` in the ignored root `.env.local`, then run the existing `npm run dev`. The local Vite server provides the API route. See the local-demo section in [`docs/vercel-deepseek-setup.md`](docs/vercel-deepseek-setup.md).
+
+Offline mode answers from the local lesson corpus and built-in practice pack. It can read TXT, MD, CSV, and JSON attachments locally; image and document understanding requires the online function.
 
 ## Google account sync
 

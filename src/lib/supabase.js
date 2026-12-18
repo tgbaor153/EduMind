@@ -30,3 +30,4 @@ export async function saveStudentProgress(userId, progress) {
     .upsert({ user_id: userId, progress, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
   if (error) throw error;
 }
+

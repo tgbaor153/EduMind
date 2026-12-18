@@ -1,10 +1,13 @@
 import LessonLeadSection from './LessonLeadSection';
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { SUBJECT_META } from '../data/appData.js';
 import { MathContent } from './MathContent.jsx';
 import { Simulation } from './Simulation.jsx';
 
 const Icon = ({ children, className = '' }) => <span className={`material-symbols-outlined ${className}`.trim()} aria-hidden="true">{children}</span>;
+const attemptDateLabel = (value) => Number.isFinite(Date.parse(value))
+  ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' }).format(new Date(value))
+  : 'ngày chưa xác định';
 
 function ChapterIllustration({ type }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -95,22 +98,22 @@ export function HomeView({ grade, subject, chapters, activeHook, hookRevealed, m
   </section>;
 }
 
-export function LessonView({ grade, subject, chapters, activeChapterIndex, activeLessonIndex, currentLesson, lessonContent, currentMastery, masteryMap, simPreset, ragStatus, ragSources = [], ragLesson, onNeedHelp, onBackHome, onChooseLesson, onOpenExercises, onOpenAi, onBumpMastery, onRecordStudyActivity }) {
+export function LessonView({ grade, subject, chapters = [], activeChapterIndex = 0, activeLessonIndex = 0, currentLesson, lessonContent = {}, currentMastery = 0, masteryMap = {}, simPreset, ragStatus, ragSources = [], ragLesson, isCompleted = false, onNeedHelp, onBackHome, onChooseLesson, onOpenExercises, onOpenAi, onBumpMastery, onUnderstood, onMarkStudied }) {
   const [outlineOpen, setOutlineOpen] = useState(false);
-  const chapter = chapters[activeChapterIndex] || chapters[0];
-  const meta = SUBJECT_META[subject];
-  const markAsStudied = () => {
-    onBumpMastery(5);
-    onRecordStudyActivity?.();
-  };
+  const safeChapters = Array.isArray(chapters) ? chapters.filter((item) => item && Array.isArray(item.lessons)) : [];
+  const chapter = safeChapters[activeChapterIndex] || safeChapters[0] || { id: 'empty', title: 'Chưa có chương học', lessons: [] };
+  const activeLesson = typeof currentLesson === 'string' && currentLesson.trim()
+    ? currentLesson
+    : chapter.lessons[activeLessonIndex] || 'Chưa có bài học trong chương này';
+  const meta = SUBJECT_META[subject] || SUBJECT_META.toan;
   return <section className="flex flex-col gap-6">
     <div className="rounded-lg bg-surface border border-outline px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap items-center gap-1.5 font-body text-body-sm text-on-surface-muted"><button onClick={onBackHome} className="hover:text-primary hover:underline font-medium">Trang chủ</button><span>›</span><span>Lớp {grade}</span><span>›</span><button onClick={onBackHome} className="hover:text-primary hover:underline font-medium">{meta.name}</button><span>›</span><span>{chapter.title.split(':')[0]}</span></div>
+      <div className="flex flex-wrap items-center gap-1.5 font-body text-body-sm text-on-surface-muted"><button onClick={onBackHome} className="hover:text-primary hover:underline font-medium">Trang chủ</button><span>›</span><span>Lớp {grade || '—'}</span><span>›</span><button onClick={onBackHome} className="hover:text-primary hover:underline font-medium">{meta.name}</button><span>›</span><span>{String(chapter.title || '').split(':')[0]}</span></div>
       <div className="flex flex-wrap gap-2"><button type="button" onClick={onOpenAi} className="inline-flex items-center gap-1.5 rounded-full bg-primary-container text-on-primary-container px-3.5 py-2 font-label text-label-sm"><Icon>auto_awesome</Icon> Hỏi AI bài này</button><button type="button" onClick={()=>setOutlineOpen((open)=>!open)} className="inline-flex items-center gap-1.5 rounded-full bg-surface-container border border-outline px-3.5 py-2 font-label text-label-sm text-on-surface md:hidden"><Icon>menu_book</Icon> Mục lục bài</button></div>
     </div>
     <div className="grid grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)] gap-5 items-start">
       <aside className={`${outlineOpen?'block':'hidden'} lg:block rounded-xl bg-surface-sidebar border border-outline p-4 flex flex-col gap-4`}><div className="flex items-center justify-between"><h2 className="font-title text-title-md text-on-surface">Mục lục Chương & Bài</h2><button className="lg:hidden" onClick={()=>setOutlineOpen(false)} aria-label="Đóng mục lục"><Icon>close</Icon></button></div>
-        {chapters.map((item,cIndex)=><div key={item.id} className="flex flex-col gap-1.5"><h3 className="font-label text-label-sm text-on-surface px-2">{item.title}</h3>{item.lessons.map((lesson,lIndex)=><button key={`${cIndex}-${lIndex}`} onClick={()=>{onChooseLesson(cIndex,lIndex);setOutlineOpen(false);}} className={`text-left rounded-md px-3 py-2 font-body text-body-sm transition-colors ${cIndex===activeChapterIndex&&lIndex===activeLessonIndex?'bg-primary-container text-on-primary-container font-semibold border-l-4 border-primary':'text-on-surface-muted hover:bg-surface hover:text-on-surface'}`}>{lesson}</button>)}</div>)}
+        {safeChapters.map((item,cIndex)=><div key={item.id || cIndex} className="flex flex-col gap-1.5"><h3 className="font-label text-label-sm text-on-surface px-2">{item.title || 'Chương học'}</h3>{item.lessons.map((lesson,lIndex)=><button key={`${cIndex}-${lIndex}`} type="button" onClick={()=>{onChooseLesson?.(cIndex,lIndex);setOutlineOpen(false);}} className={`text-left rounded-md px-3 py-2 font-body text-body-sm transition-colors ${cIndex===activeChapterIndex&&lIndex===activeLessonIndex?'bg-primary-container text-on-primary-container font-semibold border-l-4 border-primary':'text-on-surface-muted hover:bg-surface hover:text-on-surface'}`}>{lesson}</button>)}</div>)}
       </aside>
       <article className="rounded-xl bg-surface border border-outline p-5 sm:p-8 flex flex-col gap-6 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -124,59 +127,27 @@ export function LessonView({ grade, subject, chapters, activeChapterIndex, activ
           </div>
           <span className={`rounded-full px-3 py-1 font-label text-label-sm ${currentMastery>=75?'bg-success-container text-on-success-container':currentMastery>0?'bg-primary-container text-on-primary-container':'bg-surface-container text-on-surface-muted'}`}>{currentMastery>=75?`Làm chủ (${currentMastery}%)`:currentMastery>0?`Đang luyện (${currentMastery}%)`:'Mới khám phá'}</span>
         </div>
-        <div className="flex flex-wrap items-start justify-between gap-3"><h1 className="font-headline text-headline-lg text-on-surface text-balance max-w-3xl">{currentLesson}</h1><button type="button" onClick={onOpenExercises} className="inline-flex items-center gap-1.5 rounded-full bg-primary text-on-primary px-4 py-2 font-label text-label-sm"><Icon>edit_note</Icon> Luyện tập 3 bước</button></div>
-        <div className="rounded-lg border border-outline overflow-hidden"><div className="grid grid-cols-3 bg-surface-container">{['1. Gợi mở tư duy','2. Bản chất cốt lõi','3. Mô phỏng trực quan'].map((step,index)=><div key={step} className={`p-2.5 sm:p-3 text-center font-label text-[10px] sm:text-label-sm ${index===0?'text-primary':''}`}>{step}</div>)}</div></div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><h1 className="font-headline text-headline-lg text-on-surface text-balance max-w-3xl">{activeLesson}</h1><button type="button" onClick={onOpenExercises} className="ed-btn-primary shrink-0"><Icon>edit_note</Icon> Luyện tập 3 bước</button></div>        <div className="rounded-lg border border-outline overflow-hidden"><div className="grid grid-cols-3 bg-surface-container">{['1. Gợi mở tư duy','2. Bản chất cốt lõi','3. Mô phỏng trực quan'].map((step,index)=><div key={step} className={`p-2.5 sm:p-3 text-center font-label text-[10px] sm:text-label-sm ${index===0?'text-primary':''}`}>{step}</div>)}</div></div>
         <LessonLeadSection
-            ragLesson={ragLesson}
-            fallbackContent={lessonContent}
-            onUnderstood={markAsStudied}
-            onNeedHelp={onNeedHelp || (() => onOpenAi())}
-          />
-        <div id="lesson-simulation" className="scroll-mt-24 flex flex-col gap-2">{ragLesson?.simulation?.enabled !== false && ragLesson?.simulation?.simKey !== 'none' && <><h2 className="font-title text-title-md text-on-surface">3. {ragLesson?.simulation?.title || lessonContent.simTitle}</h2><p className="font-body text-body-sm text-on-surface-muted">Mô hình minh họa các tham số chính của bài học. Điều chỉnh thanh trượt để quan sát sự thay đổi.</p><Simulation key={`${subject}-${ragLesson?.id || currentLesson}`} subject={subject} ragLesson={ragLesson} externalPreset={simPreset} onBumpMastery={onBumpMastery}/></>}</div>
-        <div className="rounded-lg bg-surface-container p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="font-label text-label-sm text-on-surface">Hoàn thành phần học</p><p className="font-body text-body-sm text-on-surface-muted">Luyện tập để củng cố kiến thức và tăng mức độ làm chủ.</p></div><button onClick={markAsStudied} className="rounded-full bg-success text-on-success px-4 py-2 font-label text-label-sm">Đánh dấu đã học</button></div>
-      </article>
+          ragLesson={ragLesson}
+          fallbackContent={lessonContent}
+          onUnderstood={onUnderstood}
+          onNeedHelp={onNeedHelp || (() => onOpenAi())}
+          onOpenExercises={onOpenExercises}
+        />
+        <div id="lesson-simulation" className="scroll-mt-24 flex flex-col gap-2">{ragLesson?.simulation?.enabled !== false && ragLesson?.simulation?.simKey !== 'none' && <><h2 className="font-title text-title-md text-on-surface">3. {ragLesson?.simulation?.title || lessonContent.simTitle || 'Mô phỏng trực quan'}</h2><p className="font-body text-body-sm text-on-surface-muted">Mô hình minh họa các tham số chính của bài học. Điều chỉnh thanh trượt để quan sát sự thay đổi.</p><Simulation key={`${subject}-${ragLesson?.id || activeLesson}`} subject={subject} ragLesson={ragLesson} externalPreset={simPreset} onBumpMastery={onBumpMastery}/></>}</div>
+        <div className="rounded-lg bg-surface-container border border-outline p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="font-title text-title-sm text-on-surface">Hoàn thành phần học</p><p className="font-body text-body-sm text-on-surface-muted">{isCompleted?'Đã ghi nhận bài học này trong tiến độ của em.':'Đánh dấu một lần sau khi học xong để cập nhật tiến độ và streak.'}</p></div><button type="button" disabled={isCompleted} aria-pressed={isCompleted} onClick={onMarkStudied} className="ed-btn-success shrink-0 disabled:opacity-60">{isCompleted?'Đã đánh dấu':'Đánh dấu đã học'}</button></div>      </article>
     </div>
   </section>;
 }
 
-export function FlashcardView({ cards, onUpdateCards, onBack, onAskAi }) {
-  const [filter, setFilter] = useState('all');
-  const [index, setIndex] = useState(0);
-  const [flipped, setFlipped] = useState(false);
-  const list = useMemo(() => {
-    if (filter !== 'due') return cards;
-    const due = cards.filter((card)=>card.status!=='remembered');
-    return due.length ? due : cards;
-  }, [cards, filter]);
-  const safeIndex = list.length ? index % list.length : 0;
-  const card = list[safeIndex];
-  const remembered = cards.filter((item)=>item.status==='remembered').length;
-  const review = cards.length-remembered;
-  const next = (delta) => { if (!list.length) return; setIndex((current)=>(current+delta+list.length)%list.length); setFlipped(false); };
-  const mark = (status) => {
-    if (!card) return;
-    onUpdateCards(cards.map((item)=>item.id===card.id?{...item,status}:item));
-    next(1);
-  };
-  return <section className="flex flex-col gap-6 max-w-3xl mx-auto w-full">
-    <div className="flex flex-wrap items-center justify-between gap-3"><button onClick={()=>onBack()} className="inline-flex items-center gap-1.5 text-on-surface-muted hover:text-primary font-label text-label-sm"><Icon>arrow_back</Icon> Quay lại bài học</button><div className="flex flex-wrap gap-2"><span className="rounded-full bg-surface-container px-3 py-1 font-label text-label-sm">{list.length?`${safeIndex+1} / ${list.length}`:'0 / 0'}</span><span className="rounded-full bg-success-container text-on-success-container px-3 py-1 font-label text-label-sm">Đã nhớ: {remembered}</span><span className="rounded-full bg-warning-container text-on-warning-container px-3 py-1 font-label text-label-sm">Cần ôn: {review}</span></div></div>
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"><div><h1 className="font-headline text-headline-lg text-on-surface">Flashcard Ôn Tập Khái Niệm</h1><p className="font-body text-body-sm text-on-surface-muted mt-1">Nhấp thẻ hoặc nhấn Enter để lật; dùng các nút bên dưới để chuyển thẻ.</p></div><div className="rounded-full bg-surface-container p-1 inline-flex"><button onClick={()=>{setFilter('all');setIndex(0);setFlipped(false);}} className={`rounded-full px-3 py-1 font-label text-label-sm ${filter==='all'?'bg-primary text-on-primary':'text-on-surface-muted'}`}>Tất cả</button><button onClick={()=>{setFilter('due');setIndex(0);setFlipped(false);}} className={`rounded-full px-3 py-1 font-label text-label-sm ${filter==='due'?'bg-primary text-on-primary':'text-on-surface-muted'}`}>Cần ôn</button></div></div>
-    {card ? <div className="perspective-1000 w-full"><button type="button" onClick={()=>setFlipped((value)=>!value)} onKeyDown={(event)=>{if(event.key==='ArrowRight'){event.preventDefault();next(1);}if(event.key==='ArrowLeft'){event.preventDefault();next(-1);}}} aria-pressed={flipped} className={`relative w-full min-h-[310px] sm:min-h-[360px] rounded-2xl border border-outline shadow-sm preserve-3d ${flipped?'rotate-y-180':''}`}>
-      <div className="absolute inset-0 backface-hidden rounded-2xl bg-surface p-6 sm:p-9 flex flex-col items-center justify-center gap-5"><div className="w-full flex items-center justify-between gap-2"><span className="rounded-full bg-primary-container text-on-primary-container px-3 py-1 font-label text-label-sm">{card.tag}</span><span className="rounded-full bg-surface-container text-on-surface-muted px-2.5 py-1 font-label text-label-sm">{card.status==='remembered'?'Đã nhớ':card.status==='review'?'Cần ôn lại':'Thẻ mới'}</span></div><p className="font-label text-label-sm text-primary">MẶT TRƯỚC</p><MathContent as="h2" className="font-headline text-headline-md text-on-surface text-balance text-center">{card.front}</MathContent><p className="font-body text-body-sm text-on-surface-muted">Nhấp để xem lời giải</p></div>
-      <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-primary-container p-6 sm:p-9 flex flex-col items-center justify-center gap-5"><p className="font-label text-label-sm text-on-primary-container">GIẢI THÍCH TRỰC QUAN & CÔNG THỨC</p><MathContent className="font-body text-body-lg text-on-primary-container text-pretty text-center">{card.back}</MathContent><p className="font-body text-body-sm text-on-primary-container/70">Nhấp để quay lại mặt trước</p></div>
-    </button></div> : <div className="rounded-xl bg-surface border border-outline p-10 text-center"><Icon className="text-4xl text-success">task_alt</Icon><h2 className="font-title text-title-md mt-2">Chưa có flashcard</h2><p className="font-body text-body-sm text-on-surface-muted">Hãy thêm thẻ từ Gia sư AI hoặc khôi phục dữ liệu mẫu.</p></div>}
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-2"><button onClick={()=>next(-1)} className="rounded-full bg-surface border border-outline px-4 py-2 font-label text-label-sm">‹ Thẻ trước</button><div className="flex flex-wrap gap-2"><button disabled={!card} onClick={()=>mark('review')} className="rounded-full bg-warning-container text-on-warning-container px-4 py-2 font-label text-label-sm disabled:opacity-40">Cần ôn lại</button><button disabled={!card} onClick={()=>mark('remembered')} className="rounded-full bg-success text-on-success px-4 py-2 font-label text-label-sm disabled:opacity-40">Đã nhớ</button></div><button onClick={()=>next(1)} className="rounded-full bg-surface border border-outline px-4 py-2 font-label text-label-sm">Thẻ tiếp ›</button></div>
-    <button type="button" onClick={()=>onAskAi(`Giải thích thêm flashcard: ${card?.front||'khái niệm đang học'}`,'step')} className="self-center font-label text-label-sm text-primary hover:underline">Hỏi Gia sư AI về thẻ này</button>
-  </section>;
-}
-
-export function ErrorLogView({ errors, onReset, onResolve, onRetry, onAskAi, onBack }) {
+export function ErrorLogView({ errors, onResolve, onRetry, onAskAi, onBack }) {
   const active = errors.filter((item)=>!item.resolved).length;
   return <section className="flex flex-col gap-6">
-    <div className="flex flex-wrap items-center justify-between gap-3"><button onClick={()=>onBack()} className="inline-flex items-center gap-1.5 text-on-surface-muted hover:text-primary font-label text-label-sm"><Icon>arrow_back</Icon> Quay lại bài học</button><div className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-3 py-1 font-label text-label-sm ${active?'bg-error-container text-on-error-container':'bg-success-container text-on-success-container'}`}>{active?`${active} lỗi cần khắc phục`:'Đã khắc phục toàn bộ lỗi!'}</span><button onClick={onReset} className="rounded-full bg-surface border border-outline px-3 py-1.5 font-label text-label-sm">Khôi phục mẫu</button></div></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><button onClick={()=>onBack()} className="inline-flex items-center gap-1.5 text-on-surface-muted hover:text-primary font-label text-label-sm"><Icon>arrow_back</Icon> Quay lại bài học</button><span className={`rounded-full px-3 py-1 font-label text-label-sm ${active?'bg-error-container text-on-error-container':'bg-success-container text-on-success-container'}`}>{active?`${active} lỗi cần khắc phục`:'Đã khắc phục toàn bộ lỗi!'}</span></div>
     <div><h1 className="font-headline text-headline-lg text-on-surface">Sổ Lỗi Sai Cá Nhân</h1><p className="font-body text-body-sm text-on-surface-muted mt-1">Tự động ghi nhận các câu làm sai từ phần luyện tập. Hãy xem lại lỗ hổng và thử dạng bài tương tự.</p></div>
     {errors.length===0 ? <div className="rounded-xl bg-surface border border-outline p-8 text-center flex flex-col items-center gap-3"><Icon className="text-4xl text-success">verified</Icon><h2 className="font-title text-title-md text-on-surface">Chưa có lỗi sai nào được ghi nhận</h2><p className="font-body text-body-sm text-on-surface-muted max-w-md">Hãy thử sức với phần Luyện tập 3 bước; bất kỳ câu làm sai nào sẽ được lưu tại đây để bạn ôn lại.</p></div> : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch">{errors.map((item)=><article key={item.id} className={`error-log-card ${item.resolved?'is-resolved':'is-active'} rounded-xl border p-5 flex flex-col justify-between gap-4`}>
-      <div className="flex flex-col gap-3"><header className="flex items-start justify-between gap-2"><div className="min-w-0"><MathContent as="h2" className="font-title text-title-md text-on-surface break-words">{item.title}</MathContent><p className="font-body text-body-sm text-on-surface-muted mt-1">{item.lessonTag}</p></div><span className={`rounded-full px-2.5 py-0.5 font-label text-label-sm shrink-0 ${item.resolved?'bg-success-container text-on-success-container':'bg-error-container text-on-error-container'}`}>{item.resolved?'Đã sửa':item.category}</span></header><MathContent className="error-step-content rounded-md p-3 font-body text-body-md break-words"><strong>Bước sai:</strong> {item.wrongStep}</MathContent><MathContent className="error-gap-content font-body text-body-sm"><strong>Lỗ hổng:</strong> {item.gap}</MathContent></div>
+      <div className="flex flex-col gap-3"><header className="flex items-start justify-between gap-2"><div className="min-w-0"><MathContent as="h2" className="font-title text-title-md text-on-surface break-words">{item.title}</MathContent><p className="font-body text-body-sm text-on-surface-muted mt-1">{item.lessonTag}</p></div><span className={`rounded-full px-2.5 py-0.5 font-label text-label-sm shrink-0 ${item.resolved?'bg-success-container text-on-success-container':'bg-error-container text-on-error-container'}`}>{item.resolved?'Đã sửa':item.category}</span></header>{item.questionText&&<MathContent className="font-body text-body-sm text-on-surface-muted">{item.questionText}</MathContent>}<MathContent className="error-step-content rounded-md p-3 font-body text-body-md break-words"><strong>Câu trả lời sai:</strong> {item.wrongStep}</MathContent><MathContent className="error-gap-content font-body text-body-sm"><strong>Lỗ hổng:</strong> {item.gap}</MathContent><span className="font-body text-[11px] text-on-surface-muted">Sai {item.attempts||1} lần{item.lastAttemptAt?` · Ghi nhận ${attemptDateLabel(item.lastAttemptAt)}`:''}</span></div>
       <footer className="error-log-card-footer pt-3 border-t border-outline flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><button onClick={()=>onAskAi(item)} className="rounded-full bg-surface-container border border-outline px-3 py-1.5 font-label text-label-sm">Hỏi AI</button><button onClick={()=>onResolve(item.id)} className="rounded-full bg-surface-container border border-outline px-3 py-1.5 font-label text-label-sm">{item.resolved?'Mở lại':'Đã hiểu'}</button></div><button onClick={()=>onRetry(item)} className="rounded-full bg-primary text-on-primary px-3.5 py-1.5 font-label text-label-sm">Làm lại tương tự</button></footer>
     </article>)}</div>}
   </section>;

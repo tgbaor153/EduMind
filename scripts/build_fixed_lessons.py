@@ -560,7 +560,7 @@ def main() -> None:
 
     print(f"Built {len(lessons)} fixed guide drafts across {len(BOOKS)} books.")
     print(f"Mapped {len(all_chunks)} local chunks; published {len(public_chunks)} lesson-linked OCR excerpts, all needs_review.")
-    print("No OCR chunk is marked verified; Gemini stays gated until source review.")
+    print("No OCR chunk is marked verified; AI source citations stay gated until source review.")
 
 
 if __name__ == "__main__":

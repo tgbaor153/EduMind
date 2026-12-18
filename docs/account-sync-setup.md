@@ -34,7 +34,7 @@ The publishable key is designed to be used in a browser; the RLS policies protec
 - Without configuration, EduMind continues to work in browser-local mode and shows that Google login has not been configured.
 - After Google sign-in, EduMind loads that account's cloud row. A new account is asked whether to copy this browser's local progress or start with an empty profile. Choosing an option never deletes the local browser copy.
 - Existing accounts load their own row; their flashcards, error notebook, streak, and lesson progress are cached under a browser key scoped to the Supabase user ID.
-- Saves are debounced and sent through the user's authenticated Supabase session. The Gemini API key stays in session storage and is not included in the progress row.
+- Saves are debounced and sent through the user's authenticated Supabase session. DeepSeek credentials are stored as a Supabase Edge Function secret and are never included in the progress row or browser bundle.
 
 ## 5. Verify before enabling for learners
 

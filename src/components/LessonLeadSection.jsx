@@ -94,8 +94,10 @@ export default function LessonLeadSection({
   fallbackContent,
   onUnderstood,
   onNeedHelp,
+  onOpenExercises,
 }) {
   const [understoodState, setUnderstoodState] = useState(null);
+  const [masteryAwarded, setMasteryAwarded] = useState(false);
   const [showMisconceptions, setShowMisconceptions] = useState(false);
   const [visibleSections, setVisibleSections] = useState({ lead: true, core: true });
   const leadRef = useRef(null);
@@ -103,8 +105,9 @@ export default function LessonLeadSection({
 
   useEffect(() => {
     setUnderstoodState(null);
+    setMasteryAwarded(false);
     setShowMisconceptions(false);
-  }, [ragLesson?.id]);
+  }, [ragLesson?.id, fallbackContent?.core]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -122,6 +125,65 @@ export default function LessonLeadSection({
     if (coreRef.current) observer.observe(coreRef.current);
     return () => observer.disconnect();
   }, [ragLesson?.id]);
+
+  const handleUnderstand = () => {
+    if (understoodState === 'yes') return;
+    setUnderstoodState('yes');
+    if (!masteryAwarded && typeof onUnderstood === 'function') {
+      setMasteryAwarded(true);
+      onUnderstood();
+    }
+  };
+
+  const handleNeedHelp = () => {
+    setUnderstoodState('no');
+    if (typeof onNeedHelp === 'function') onNeedHelp();
+  };
+
+  const understandSection = (
+    <div className="flex flex-col gap-3">
+      <div className="ed-understand-card">
+        <span className="ed-understand-prompt">Em đã hiểu rõ nội dung bài này chưa?</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleUnderstand}
+            disabled={understoodState === 'yes'}
+            className={`ed-btn-understood ${understoodState === 'yes' ? 'is-active' : ''}`}
+          >
+            {understoodState === 'yes' ? '✓ Đã hiểu (+5%)' : 'Hiểu'}
+          </button>
+          <button
+            type="button"
+            onClick={handleNeedHelp}
+            className="ed-btn-need-help"
+          >
+            Chưa hiểu
+          </button>
+        </div>
+      </div>
+
+      {understoodState === 'yes' && (
+        <div className="ed-practice-reveal-card" role="status">
+          <div className="min-w-0 flex-1">
+            <h4 className="ed-practice-reveal-title">Luyện tập 3 bước</h4>
+            <p className="ed-practice-reveal-desc">
+              Em đã nắm được ý chính. Làm nhanh bộ câu hỏi 3 bước (Trắc nghiệm · Đúng/Sai · Trả lời ngắn) để củng cố kiến thức.
+            </p>
+          </div>
+          {typeof onOpenExercises === 'function' && (
+            <button
+              type="button"
+              onClick={onOpenExercises}
+              className="ed-btn-primary shrink-0"
+            >
+              Bắt đầu luyện tập 3 bước →
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   if (!ragLesson) {
     return (
@@ -144,39 +206,11 @@ export default function LessonLeadSection({
           data-reveal="core"
           className={`scroll-mt-4 rounded-xl bg-surface border border-outline p-5 sm:p-6 flex flex-col gap-3 ${visibleSections.core ? 'ed-reveal-in' : ''}`}
         >
-          <h3 className="text-base font-bold text-primary">2. Trọng tâm bài học</h3>
+          <h3 className="font-title text-title-md text-primary">2. Trọng tâm bài học</h3>
           <MathContent className="text-sm sm:text-base leading-relaxed">{fallbackContent?.core || ''}</MathContent>
         </section>
 
-        <div className="rounded-xl bg-surface-container border border-outline p-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-medium">Em đã nắm được nội dung bài này chưa?</span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setUnderstoodState('yes');
-                if (typeof onUnderstood === 'function') onUnderstood();
-              }}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition ${
-                understoodState === 'yes'
-                  ? 'bg-success text-white border-success'
-                  : 'bg-surface border-outline hover:opacity-90'
-              }`}
-            >
-              {understoodState === 'yes' ? 'Đã hiểu (+5%)' : 'Hiểu'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUnderstoodState('no');
-                if (typeof onNeedHelp === 'function') onNeedHelp();
-              }}
-              className="px-4 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:opacity-90 transition"
-            >
-              Chưa hiểu
-            </button>
-          </div>
-        </div>
+        {understandSection}
       </div>
     );
   }
@@ -197,7 +231,7 @@ export default function LessonLeadSection({
             1. Khởi động tư duy
           </span>
           {ragLesson.sourceAvailability === 'available' && (
-            <span className="text-xs font-medium text-primary bg-primary-container px-2.5 py-0.5 rounded-full">
+            <span className="text-xs font-semibold text-primary bg-primary-container px-2.5 py-0.5 rounded-full">
               Chuẩn SGK
             </span>
           )}
@@ -214,7 +248,7 @@ export default function LessonLeadSection({
         className={`scroll-mt-4 rounded-xl bg-surface border border-outline p-5 sm:p-7 flex flex-col gap-5 ${visibleSections.core ? 'ed-reveal-in' : ''}`}
       >
         <div className="flex flex-col gap-2">
-          <h3 className="text-base sm:text-lg font-bold text-primary">
+          <h3 className="font-title text-title-md text-primary">
             2. Trọng tâm cần nhớ
           </h3>
           <MathContent className="text-sm sm:text-base leading-relaxed">
@@ -260,35 +294,7 @@ export default function LessonLeadSection({
         )}
       </section>
 
-      <div className="rounded-xl bg-surface-container border border-outline p-4 flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm font-medium">Em đã hiểu rõ nội dung bài này chưa?</span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setUnderstoodState('yes');
-              if (typeof onUnderstood === 'function') onUnderstood();
-            }}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition ${
-              understoodState === 'yes'
-                ? 'bg-success text-white border-success'
-                : 'bg-surface border-outline hover:opacity-90'
-            }`}
-          >
-            {understoodState === 'yes' ? 'Đã hiểu (+5%)' : 'Hiểu'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setUnderstoodState('no');
-              if (typeof onNeedHelp === 'function') onNeedHelp();
-            }}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:opacity-90 transition"
-          >
-            Chưa hiểu
-          </button>
-        </div>
-      </div>
+      {understandSection}
     </div>
   );
 }

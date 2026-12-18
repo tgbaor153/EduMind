@@ -8,14 +8,14 @@ const tabs = [
   { id: 'speed', label: '3. Thử thách 30s' },
 ];
 
-export function ExerciseModal({ subject, grade, tab, onTabChange, onClose, onCorrect, onMistake }) {
+export function ExerciseModal({ subject, grade, tab, retryIndex = 0, onTabChange, onClose, onCorrect, onMistake }) {
   const pack = EXERCISES_BY_SUBJECT[subject] || EXERCISES_BY_SUBJECT.toan;
-  const [quizIndex, setQuizIndex] = useState(0);
+  const [quizIndex, setQuizIndex] = useState(() => tab === 'quiz' ? retryIndex % pack.quizzes.length : 0);
   const [quizAnswer, setQuizAnswer] = useState(null);
   const [debugAnswer, setDebugAnswer] = useState(null);
   const [speedSeconds, setSpeedSeconds] = useState(30);
   const [speedAnswer, setSpeedAnswer] = useState(null);
-  const [speedIndex, setSpeedIndex] = useState(0);
+  const [speedIndex, setSpeedIndex] = useState(() => tab === 'speed' ? retryIndex % pack.quizzes.length : 0);
   const [speedExpired, setSpeedExpired] = useState(false);
   const quiz = pack.quizzes[quizIndex % pack.quizzes.length];
   const debug = pack.debug;
@@ -31,8 +31,22 @@ export function ExerciseModal({ subject, grade, tab, onTabChange, onClose, onCor
   }, [tab, speedExpired, speedAnswer]);
 
   useEffect(() => {
-    if (tab === 'speed' && speedSeconds === 0 && speedAnswer === null) setSpeedExpired(true);
-  }, [tab, speedSeconds, speedAnswer]);
+    if (tab !== 'speed' || speedSeconds !== 0 || speedAnswer !== null || speedExpired) return;
+    setSpeedExpired(true);
+    onMistake({
+      title: speedQuestion.errorTitle,
+      lessonTag: `${SUBJECT_META[subject].name} ${grade} · Thử thách 30s`,
+      subject,
+      grade,
+      category: speedQuestion.errorCategory,
+      wrongStep: 'Hết thời gian, chưa gửi đáp án.',
+      gap: speedQuestion.errorGap,
+      questionText: speedQuestion.question,
+      retryKey: `speed:${subject}:${grade}:${speedIndex}`,
+      retryTab: 'speed',
+      retryIndex: speedIndex,
+    });
+  }, [tab, speedSeconds, speedAnswer, speedExpired, speedQuestion, speedIndex, subject, grade, onMistake]);
 
   useEffect(() => {
     const onKey = (event) => { if (event.key === 'Escape') onClose(); };
@@ -40,40 +54,46 @@ export function ExerciseModal({ subject, grade, tab, onTabChange, onClose, onCor
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const recordQuizMistake = (question, chosenIndex) => onMistake({
+  const recordQuizMistake = (question, chosenIndex, questionIndex, retryTab) => onMistake({
     title: question.errorTitle,
     lessonTag: `${SUBJECT_META[subject].name} ${grade} · Luyện tập`,
     subject, grade, category: question.errorCategory,
     wrongStep: question.options[chosenIndex], gap: question.errorGap,
-    retryTab: 'quiz',
+    questionText: question.question,
+    retryKey: `${retryTab}:${subject}:${grade}:${questionIndex}`,
+    retryTab,
+    retryIndex: questionIndex,
   });
 
   const answerQuiz = (index) => {
     if (quizAnswer !== null) return;
     setQuizAnswer(index);
-    if (index === quiz.correctIndex) onCorrect();
-    else recordQuizMistake(quiz, index);
+    if (index === quiz.correctIndex) onCorrect({ retryTab: 'quiz', retryIndex: quizIndex });
+    else recordQuizMistake(quiz, index, quizIndex, 'quiz');
   };
 
   const answerDebug = (index) => {
     if (debugAnswer !== null) return;
     setDebugAnswer(index);
-    if (debug.steps[index]?.wrong) onMistake({
+    if (debug.steps[index]?.wrong) onCorrect({ retryTab: 'debug', retryIndex: 0 });
+    else onMistake({
       title: debug.errorTitle,
       lessonTag: `${SUBJECT_META[subject].name} ${grade} · Gỡ lỗi`,
       subject, grade, category: 'Phân tích lời giải',
       wrongStep: debug.steps[index].text,
       gap: debug.errorGap,
+      questionText: debug.problemTag,
+      retryKey: `debug:${subject}:${grade}`,
       retryTab: 'debug',
+      retryIndex: 0,
     });
-    else onCorrect();
   };
 
   const answerSpeed = (index) => {
     if (speedAnswer !== null || speedExpired) return;
     setSpeedAnswer(index);
-    if (index === speedQuestion.correctIndex) onCorrect();
-    else recordQuizMistake(speedQuestion, index);
+    if (index === speedQuestion.correctIndex) onCorrect({ retryTab: 'speed', retryIndex: speedIndex });
+    else recordQuizMistake(speedQuestion, index, speedIndex, 'speed');
   };
 
   const nextQuiz = () => { setQuizIndex((index)=>(index+1)%pack.quizzes.length); setQuizAnswer(null); };

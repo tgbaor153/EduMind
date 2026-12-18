@@ -49,7 +49,7 @@ Each lesson record in `public/data/lesson-packages.json` has `id`, `bookId`,
 `coreIdea`, `steps`, `interactive`, `misconceptions`, `sourceChunkIds`, and
 `status`. Add a `sourceChunkId` only after the text and printed page are checked.
 Only `verified` chunks should be published in `sourceChunkIds`; demo packages
-must remain clearly marked and cannot call Gemini.
+must remain clearly marked and cannot be treated as verified source material.
 
 Use [`src/data/pedagogy-rules.json`](../src/data/pedagogy-rules.json) when
 authoring fixed guides: it defines the shared Socratic style and subject-specific
@@ -71,8 +71,8 @@ teaching sequence for Math, Physics, and Chemistry.
 6. Run `npm run publish:lessons` to copy only verified lesson-linked excerpts
    into the static public folder.
 7. Run the app. The lesson page displays verified source excerpts when they
-   exist. The existing Gemini tutor receives only the verified excerpts linked
-   to the active lesson; without them, the app reports that source coverage is
+   exist. The EduMind tutor receives only the verified excerpts linked to the
+   active lesson; without them, the app reports that source coverage is
    unavailable.
 
 The published corpus currently includes 242 ready lesson packages and 1,876

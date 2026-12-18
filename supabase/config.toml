@@ -1,0 +1,2 @@
+[functions.deepseek-ai]
+verify_jwt = true

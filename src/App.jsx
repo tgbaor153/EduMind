@@ -1,26 +1,65 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CURRICULUM,
-  DEFAULT_ERROR_LOG,
-  DEFAULT_FLASHCARDS,
   ENGAGING_HOOKS,
   EXERCISES_BY_SUBJECT,
-  GEMINI_KEY_STORAGE,
   LESSON_CONTENT,
   STORAGE_KEY,
   SUBJECT_META,
 } from './data/appData.js';
+import { citationForSource, loadRagIndex, resolveRagLesson, retrieveVerifiedSources, verifiedSourcesForLesson } from './lib/rag.js';
 import PEDAGOGY_RULES from './data/pedagogy-rules.json';
-import { citationForSource, formatRagSources, loadRagIndex, resolveRagLesson, retrieveVerifiedSources, verifiedSourcesForLesson } from './lib/rag.js';
 import { supabaseConfigured } from './lib/supabaseConfig.js';
 import { Header, Sidebar, MobileNav, Footer, ReminderPopup, ProgressMigrationDialog } from './components/Layout.jsx';
-import { HomeView, LessonView, FlashcardView, ErrorLogView } from './components/StudyViews.jsx';
+import { HomeView, LessonView, ErrorLogView } from './components/StudyViews.jsx';
+import { FlashcardView } from './components/FlashcardView.jsx';
 import { RagLibraryView } from './components/RagLibraryView.jsx';
+import { GradeOnboardingDialog } from './components/GradeOnboardingDialog.jsx';
 import { buildCurriculumFromRag } from './lib/curriculumFromRag.js';
 import { ExerciseModal } from './components/ExerciseModal.jsx';
 import { AiPanel } from './components/AiPanel.jsx';
+import { checkDeepseekConnection, requestDeepseekChat, vercelDeepseekEnabled } from './lib/deepseek.js';
 
-const clone = (value) => JSON.parse(JSON.stringify(value));
+const makeId = (prefix) => prefix + '-' + (globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+
+class ViewErrorBoundary extends React.Component {
+  state = { error: null };
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('EduMind view render failed:', error, info);
+  }
+
+  render() {
+    if (!this.state.error) return this.props.children;
+    return <section role="alert" className="w-full rounded-2xl border border-error bg-error-container p-6 text-on-error-container">
+      <h2 className="font-title text-title-md">Không thể mở nội dung trang này</h2>
+      <p className="mt-2 font-body text-body-sm">Dữ liệu của em vẫn được giữ nguyên. Hãy quay về trang chủ rồi mở lại mục vừa chọn.</p>
+      <details className="mt-3 text-xs"><summary className="cursor-pointer">Chi tiết lỗi</summary><pre className="mt-2 whitespace-pre-wrap break-words">{String(this.state.error?.message || this.state.error)}</pre></details>
+      <button type="button" onClick={this.props.onRecover} className="mt-4 rounded-full bg-error px-4 py-2 font-label text-label-sm text-white">Quay về trang chủ</button>
+    </section>;
+  }
+}
+
+function parseGeneratedFlashcards(text) {
+  const normalized = String(text || '')
+    .replace(/\r/g, '')
+    .replace(/\*{1,2}/g, '')
+    .replace(/(?:^|\n)\s*(?:[-*]\s*)?(?:\d+[.)]\s*)?MẶT TRƯỚC\s*:\s*/gi, '\n@@FRONT@@\n')
+    .replace(/\s*MẶT SAU\s*:\s*/gi, '\n@@BACK@@\n');
+  const cards = [];
+  const pattern = /@@FRONT@@\s*([\s\S]*?)\s*@@BACK@@\s*([\s\S]*?)(?=\s*@@FRONT@@|$)/gi;
+  for (const match of normalized.matchAll(pattern)) {
+    const front = match[1].trim();
+    const back = match[2].trim();
+    if (front && back) cards.push({ front, back });
+    if (cards.length === 5) break;
+  }
+  return cards;
+}
 const tutorGuidanceFor = (subject, hasVerifiedSources) => {
   const shared = PEDAGOGY_RULES.shared.filter((rule) => !/verified chunks|source chunk|OCR is ambiguous/i.test(rule));
   const subjectGuidance = PEDAGOGY_RULES.subjects[subject]?.approach ?? [];
@@ -116,30 +155,149 @@ function playPomodoroBell() {
   } catch { /* Ignore audio playback restrictions. */ }
 }
 
+const MAX_SAVED_AI_MESSAGES = 30;
+const MAX_AI_CONVERSATIONS = 24;
+const MAX_SAVED_AI_MESSAGE_CHARS = 3000;
+
+function aiConversationTitle(messages = []) {
+  const firstUserMessage = messages.find((item) => item?.role === 'user' && String(item.text || '').trim());
+  const title = String(firstUserMessage?.text || '').replace(/\s+/g, ' ').trim();
+  return title ? (title.length > 52 ? title.slice(0, 51) + '…' : title) : 'Cuộc trò chuyện mới';
+}
+
+function sanitizeAiMessages(messages) {
+  if (!Array.isArray(messages)) return [];
+  return messages
+    .filter((item) => item && typeof item === 'object' && (item.role === 'user' || item.role === 'assistant'))
+    .slice(-MAX_SAVED_AI_MESSAGES)
+    .map((item) => {
+      const clean = { role: item.role, text: String(item.text || '').slice(0, MAX_SAVED_AI_MESSAGE_CHARS) };
+      if (Array.isArray(item.attachments) && item.attachments.length) {
+        clean.attachments = item.attachments
+          .filter((file) => file && typeof file === 'object')
+          .map((file) => ({
+            name: String(file.name || 'tep-dinh-kem'),
+            size: typeof file.size === 'number' ? file.size : undefined,
+            type: typeof file.type === 'string' ? file.type : undefined,
+            ...(typeof file.deepseekFileId === 'string' && /^file-api-[a-zA-Z0-9-]+$/.test(file.deepseekFileId)
+              ? { deepseekFileId: file.deepseekFileId }
+              : {}),
+            ...(typeof file.deepseekExpiresAt === 'string' && Number.isFinite(Date.parse(file.deepseekExpiresAt))
+              ? { deepseekExpiresAt: file.deepseekExpiresAt }
+              : {}),
+          }));
+      }
+      return clean;
+    });
+}
+
+function sanitizeAiConversations(conversations) {
+  if (!Array.isArray(conversations)) return [];
+  return conversations
+    .filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && item.id.length <= 120)
+    .map((item) => {
+      const messages = sanitizeAiMessages(item.messages);
+      const createdAt = typeof item.createdAt === 'string' ? item.createdAt : '';
+      const updatedAt = typeof item.updatedAt === 'string' ? item.updatedAt : createdAt;
+      const savedTitle = String(item.title || '').trim();
+      return {
+        id: item.id,
+        title: savedTitle && savedTitle !== 'Cuộc trò chuyện mới' ? savedTitle.slice(0, 80) : aiConversationTitle(messages),
+        createdAt,
+        updatedAt,
+        messages,
+      };
+    })
+    .sort((left, right) => String(right.updatedAt || '').localeCompare(String(left.updatedAt || '')))
+    .slice(0, MAX_AI_CONVERSATIONS);
+}
+
 function normalizeSavedState(saved) {
   const defaults = {
     grade: '10',
+    defaultGrade: '10',
     subject: 'toan',
+    onboardingDone: false,
     activeChapterIndex: 0,
     activeLessonIndex: 0,
     darkMode: false,
+    defaultTheme: 'light',
     streak: 0,
     lastStudyDate: '',
-    flashcards: clone(DEFAULT_FLASHCARDS),
-    errorLog: clone(DEFAULT_ERROR_LOG),
+    flashcards: [],
+    errorLog: [],
+    completedLessons: [],
     masteryMap: {},
+    aiMessages: [],
+    aiConversations: [],
+    activeAiConversationId: '',
   };
+
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return defaults;
+
   const nextStreak = normalizeLoadedStreak(saved.streak, saved.lastStudyDate);
+  const grade = ['10', '11', '12'].includes(String(saved.grade))
+    ? String(saved.grade)
+    : defaults.grade;
+  const defaultGrade = ['10', '11', '12'].includes(String(saved.defaultGrade))
+    ? String(saved.defaultGrade)
+    : grade;
+  const defaultTheme = ['light', 'dark'].includes(saved.defaultTheme)
+    ? saved.defaultTheme
+    : (saved.darkMode ? 'dark' : 'light');
+  const legacyMessages = sanitizeAiMessages(saved.aiMessages);
+  let aiConversations = sanitizeAiConversations(saved.aiConversations);
+  if (!aiConversations.length && legacyMessages.length) {
+    aiConversations = [{
+      id: 'chat-legacy',
+      title: aiConversationTitle(legacyMessages),
+      createdAt: '',
+      updatedAt: '',
+      messages: legacyMessages,
+    }];
+  }
+  const activeAiConversationId = aiConversations.some((item) => item.id === saved.activeAiConversationId)
+    ? saved.activeAiConversationId
+    : (aiConversations[0]?.id || '');
+  const activeConversationMessages = aiConversations.find((item) => item.id === activeAiConversationId)?.messages || [];
+
   return {
     ...defaults,
     ...saved,
     ...nextStreak,
-    grade: ['10', '11', '12'].includes(String(saved.grade)) ? String(saved.grade) : '10',
+    grade,
+    defaultGrade,
+    defaultTheme,
+    darkMode: Boolean(saved.darkMode),
+    onboardingDone: Boolean(saved.onboardingDone),
     subject: SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan',
-    flashcards: Array.isArray(saved.flashcards) ? saved.flashcards : defaults.flashcards,
-    errorLog: Array.isArray(saved.errorLog) ? saved.errorLog : defaults.errorLog,
-    masteryMap: saved.masteryMap && typeof saved.masteryMap === 'object' && !Array.isArray(saved.masteryMap) ? saved.masteryMap : {},
+    flashcards: Array.isArray(saved.flashcards)
+      ? saved.flashcards.filter((card) => card && !['fc-trig-1', 'fc-trig-2', 'fc-phys-1', 'fc-chem-1', 'fc-lit-1'].includes(card.id))
+      : defaults.flashcards,
+    errorLog: Array.isArray(saved.errorLog)
+      ? saved.errorLog.filter((item) => item && !['err-seed-1', 'err-seed-2', 'err-seed-3'].includes(item.id))
+      : defaults.errorLog,
+    completedLessons: Array.isArray(saved.completedLessons)
+      ? [...new Set(saved.completedLessons.filter((key) => typeof key === 'string' && key.length <= 160))].slice(-500)
+      : defaults.completedLessons,
+    masteryMap: saved.masteryMap && typeof saved.masteryMap === 'object' && !Array.isArray(saved.masteryMap)
+      ? saved.masteryMap
+      : {},
+    aiMessages: activeConversationMessages.length || aiConversations.length ? activeConversationMessages : legacyMessages,
+    aiConversations,
+    activeAiConversationId,
+  };
+}
+
+function applyAccountDefaults(state) {
+  const normalized = normalizeSavedState(state);
+  const gradeChanged = normalized.grade !== normalized.defaultGrade;
+
+  return {
+    ...normalized,
+    grade: normalized.defaultGrade,
+    darkMode: normalized.defaultTheme === 'dark',
+    ...(gradeChanged ? { activeChapterIndex: 0, activeLessonIndex: 0 } : {}),
   };
 }
 
@@ -152,7 +310,18 @@ function readSavedState(storageKey = STORAGE_KEY) {
 }
 
 function createEmptyStudentState() {
-  return { ...normalizeSavedState(null), flashcards: [], errorLog: [], masteryMap: {}, streak: 0, lastStudyDate: '' };
+  return {
+    ...normalizeSavedState(null),
+    onboardingDone: false,
+    flashcards: [],
+    errorLog: [],
+    masteryMap: {},
+    aiMessages: [],
+    aiConversations: [],
+    activeAiConversationId: '',
+    streak: 0,
+    lastStudyDate: '',
+  };
 }
 
 function getOfflineTutorReply(prompt, mode, subject, grade, latestError) {
@@ -190,11 +359,65 @@ export default function App() {
   const [hookRevealed, setHookRevealed] = useState(false);
   const [exercise, setExercise] = useState({ open: false, tab: 'quiz' });
   const [aiOpen, setAiOpen] = useState(false);
-  const [aiMessages, setAiMessages] = useState([]);
+  const aiMessages = Array.isArray(saved.aiMessages) ? saved.aiMessages : [];
+  const setAiMessages = useCallback((updater) => {
+    const newConversationId = makeId('chat');
+    const timestamp = new Date().toISOString();
+    setSaved((current) => {
+      const conversations = sanitizeAiConversations(current.aiConversations);
+      const conversationId = current.activeAiConversationId || newConversationId;
+      const activeConversation = conversations.find((item) => item.id === conversationId);
+      const previousMessages = activeConversation?.messages || sanitizeAiMessages(current.aiMessages);
+      const nextMessages = sanitizeAiMessages(typeof updater === 'function' ? updater(previousMessages) : updater);
+      const conversation = {
+        id: conversationId,
+        title: activeConversation?.title && activeConversation.title !== 'Cuộc trò chuyện mới'
+          ? activeConversation.title
+          : aiConversationTitle(nextMessages),
+        createdAt: activeConversation?.createdAt || timestamp,
+        updatedAt: timestamp,
+        messages: nextMessages,
+      };
+      const nextConversations = [conversation, ...conversations.filter((item) => item.id !== conversationId)]
+        .slice(0, MAX_AI_CONVERSATIONS);
+      return {
+        ...current,
+        aiMessages: nextMessages,
+        aiConversations: nextConversations,
+        activeAiConversationId: conversationId,
+      };
+    });
+  }, []);
+  const startAiConversation = useCallback(() => {
+    const id = makeId('chat');
+    const timestamp = new Date().toISOString();
+    setSaved((current) => {
+      const existing = sanitizeAiConversations(current.aiConversations).filter((item) => item.messages.length > 0);
+      const conversation = { id, title: 'Cuộc trò chuyện mới', createdAt: timestamp, updatedAt: timestamp, messages: [] };
+      return {
+        ...current,
+        aiMessages: [],
+        aiConversations: [conversation, ...existing].slice(0, MAX_AI_CONVERSATIONS),
+        activeAiConversationId: id,
+      };
+    });
+  }, []);
+  const selectAiConversation = useCallback((id) => {
+    const timestamp = new Date().toISOString();
+    setSaved((current) => {
+      const conversation = sanitizeAiConversations(current.aiConversations).find((item) => item.id === id);
+      if (!conversation) return current;
+      return {
+        ...current,
+        aiMessages: conversation.messages,
+        aiConversations: current.aiConversations.map((item) => item.id === id ? { ...item, updatedAt: timestamp } : item),
+        activeAiConversationId: conversation.id,
+      };
+    });
+  }, []);
   const [ragIndex, setRagIndex] = useState({ status: 'loading', lessons: [], chunks: [] });
-  const [aiApiKey, setAiApiKey] = useState(() => {
-    try { return sessionStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch { return ''; }
-  });
+  const [aiConnectionStatus, setAiConnectionStatus] = useState('offline');
+  const [aiConnectionError, setAiConnectionError] = useState('');
   const [reminderOpen, setReminderOpen] = useState(false);
   const [pomoSeconds, setPomoSeconds] = useState(45 * 60);
   const [pomoMinutes, setPomoMinutes] = useState(45);
@@ -213,6 +436,7 @@ export default function App() {
   const [cloudWriteUserId, setCloudWriteUserId] = useState(null);
   const [migrationPrompt, setMigrationPrompt] = useState(null);
   const [accountError, setAccountError] = useState('');
+  const aiOnlineReady = Boolean(vercelDeepseekEnabled || (supabaseClient && accountUser?.id && cloudReadyUserId === accountUser.id));
   const accountUserRef = useRef(null);
   const cloudSaveQueueRef = useRef(Promise.resolve());
   const savedVersionRef = useRef(0);
@@ -244,6 +468,46 @@ export default function App() {
     () => verifiedSourcesForLesson(ragLesson, ragIndex.chunks),
     [ragLesson, ragIndex.chunks],
   );
+  const flashcardMaterials = useMemo(() => ragIndex.lessons
+    .filter((item) => item?.status === 'ready')
+    .map((item) => {
+      const sources = verifiedSourcesForLesson(item, ragIndex.chunks);
+      if (!sources.length) return null;
+      const shortSubject = SUBJECT_META[item.subject]?.short || item.subject;
+      const sourceName = shortSubject + ' ' + item.grade + ' · ' + (item.chapterTitle || 'Học liệu') + ' · ' + (item.lessonTitle || 'Bài học');
+      const citations = [...new Set(sources.map((source) => citationForSource(source)))];
+      return {
+        id: item.id,
+        title: item.lessonTitle || item.chapterTitle || sourceName,
+        sourceName,
+        sourceCitation: citations.join(' · '),
+        subject: item.subject,
+        grade: String(item.grade || ''),
+        text: [
+          item.coreIdea || '',
+          ...(item.steps || []).map((step) => (step.title ? step.title + ': ' : '') + (step.text || '')),
+          ...[...new Set(sources.map((source) => String(source.text || '').trim()).filter(Boolean))],
+        ].filter(Boolean).join('\n\n'),
+      };
+    })
+    .filter(Boolean), [ragIndex.lessons, ragIndex.chunks]);
+  const currentFlashcardMaterial = useMemo(() => {
+    const sourceName = (SUBJECT_META[subjectKey]?.short || subjectKey) + ' ' + gradeKey + ' · ' + (activeChapter?.title || 'Bài học') + ' · ' + currentLesson;
+    const citations = [...new Set(lessonVerifiedSources.map((source) => citationForSource(source)))];
+    return {
+      id: 'current-' + lessonKey,
+      title: currentLesson,
+      sourceName,
+      sourceCitation: citations.join(' · '),
+      subject: subjectKey,
+      grade: String(gradeKey),
+      text: [
+        ragLesson?.coreIdea || lessonContent.core || '',
+        ...(ragLesson?.steps || []).map((step) => (step.title ? step.title + ': ' : '') + (step.text || '')),
+        ...[...new Set(lessonVerifiedSources.map((source) => String(source.text || '').trim()).filter(Boolean))],
+      ].filter(Boolean).join('\n\n'),
+    };
+  }, [lessonVerifiedSources, subjectKey, gradeKey, activeChapter, currentLesson, lessonKey, ragLesson, lessonContent.core]);
 
   useEffect(() => {
     let active = true;
@@ -252,6 +516,24 @@ export default function App() {
     });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!aiOnlineReady) {
+      setAiConnectionStatus('offline');
+      setAiConnectionError('');
+      return undefined;
+    }
+    let active = true;
+    setAiConnectionStatus('connecting');
+    checkDeepseekConnection(supabaseClient).then(() => {
+      if (active) setAiConnectionStatus('ready');
+    }).catch((error) => {
+      if (!active) return;
+      setAiConnectionStatus('error');
+      setAiConnectionError(error instanceof Error ? error.message : 'Không kết nối được DeepSeek.');
+    });
+    return () => { active = false; };
+  }, [aiOnlineReady, supabaseClient]);
 
   useEffect(() => {
     if (!supabaseConfigured) {
@@ -427,6 +709,17 @@ export default function App() {
   const recordStudyActivity = useCallback(() => {
     setSaved((current) => ({ ...current, ...applyStudyActivity(current) }));
   }, []);
+  const markLessonCompleted = useCallback(() => {
+    setSaved((current) => {
+      const completedLessons = Array.isArray(current.completedLessons) ? current.completedLessons : [];
+      if (completedLessons.includes(lessonKey)) return current;
+      return {
+        ...current,
+        ...applyStudyActivity(current),
+        completedLessons: [...completedLessons, lessonKey].slice(-500),
+      };
+    });
+  }, [lessonKey]);
 
   const chooseGrade = useCallback((nextGrade) => {
     patchSaved({ grade: nextGrade });
@@ -483,9 +776,23 @@ export default function App() {
   }, [subjectKey, gradeKey, activeChapterIndex, activeLessonIndex]);
 
   const addFlashcard = useCallback((card) => {
-    setSaved((current) => ({ ...current, flashcards: [{ id: `fc-${Date.now()}`, status: 'new', ...card }, ...current.flashcards] }));
-  }, []);
-
+    const createdAt = new Date().toISOString();
+    setSaved((current) => ({ ...current, flashcards: [{
+      ...card,
+      id: makeId('fc'),
+      deckId: makeId('deck'),
+      deckName: card.deckName || card.tag || 'Bộ thẻ cá nhân',
+      sourceType: card.sourceType || 'manual',
+      sourceName: card.sourceName || 'Thẻ do em tự tạo',
+      createdBy: card.createdBy || 'manual',
+      createdAt,
+      subject: card.subject || subjectKey,
+      grade: card.grade || gradeKey,
+      status: 'new',
+      reviewCount: 0,
+      dueAt: '',
+    }, ...current.flashcards] }));
+  }, [subjectKey, gradeKey]);
   const toggleErrorResolved = useCallback((id) => {
     setSaved((current) => ({
       ...current,
@@ -493,10 +800,13 @@ export default function App() {
     }));
   }, []);
 
-  const handleAiSend = useCallback(async (prompt, mode = 'socratic') => {
-    const normalizedPrompt = (prompt || '').toLocaleLowerCase('vi');
+  const handleAiSend = useCallback(async (prompt, mode = 'socratic', options = {}) => {
+    const normalizedPrompt = String(prompt || '').toLocaleLowerCase('vi');
     const angleMatch = normalizedPrompt.match(/(\d{1,3})\s*(?:°|độ)/i);
-    const needsSimulation = mode === 'sim-demo' || Boolean(angleMatch) || normalizedPrompt.includes('sin(x)=1/2') || normalizedPrompt.includes('sin(x) = 1/2') || normalizedPrompt.includes('đối xứng');
+    // A flashcard prompt includes the lesson text itself. Expressions such as
+    // sin(150°) or the phrase "đối xứng" in that source must not switch the
+    // app into simulation mode before the AI can generate the cards.
+    const needsSimulation = mode === 'sim-demo' || (mode !== 'flashcard' && (Boolean(angleMatch) || normalizedPrompt.includes('sin(x)=1/2') || normalizedPrompt.includes('sin(x) = 1/2') || normalizedPrompt.includes('đối xứng')));
     if (needsSimulation) {
       let preset = { subject: subjectKey };
       let explanation = '';
@@ -514,67 +824,130 @@ export default function App() {
         const symmetry = normalizedPrompt.includes('1/2') || normalizedPrompt.includes('đối xứng') || mode === 'sim-demo';
         preset = { subject: 'toan', s1: target, showSin: true, showCos: true, showSymmetry: symmetry };
         explanation = symmetry
-          ? `Mô phỏng Toán học đã đặt góc α = ${target}° và bật đường đối xứng. Hai điểm đối xứng có cùng tung độ trên đường tròn lượng giác.`
-          : `Mô phỏng Toán học đã đặt góc α = ${target}°. Hãy quan sát hoành độ cos(α) và tung độ sin(α).`;
+          ? 'Mô phỏng Toán học đã đặt góc α = ' + target + '° và bật đường đối xứng. Hai điểm đối xứng có cùng tung độ trên đường tròn lượng giác.'
+          : 'Mô phỏng Toán học đã đặt góc α = ' + target + '°. Hãy quan sát hoành độ cos(α) và tung độ sin(α).';
       }
-      setSaved((current) => ({ ...current, subject: current.subject || subjectKey, grade: current.grade || gradeKey }));
       setSimPreset({ ...preset, id: Date.now() });
       setView('lesson');
-      return `${explanation} Mở mục Bài học & Mô phỏng để tiếp tục điều chỉnh các tham số.`;
+      return explanation + ' Mở mục Bài học & Mô phỏng để tiếp tục điều chỉnh các tham số.';
     }
+
     const retrievedSources = retrieveVerifiedSources(ragLesson, ragIndex.chunks, prompt);
-    if (aiApiKey.trim()) {
+    const files = Array.isArray(options.files) ? options.files.slice(0, 5) : [];
+    const history = Array.isArray(options.history) ? options.history.slice(-16) : [];
+    const recentLearningRequests = [
+      ...history.filter((message) => message?.role === 'user').map((message) => String(message.text || '').slice(0, 240)),
+      String(prompt || '').slice(0, 240),
+    ].slice(-8);
+    const progressPrefix = subjectKey + '-' + gradeKey + '-';
+    const progressByLesson = Object.entries(masteryMap)
+      .filter(([key]) => key.startsWith(progressPrefix))
+      .map(([key, value]) => {
+        const [chapterIndex, lessonIndex] = key.slice(progressPrefix.length).split('-').map(Number);
+        const mastery = Math.max(0, Math.min(100, Number(value) || 0));
+        if (!Number.isInteger(chapterIndex) || !Number.isInteger(lessonIndex)) return null;
+        return {
+          lesson: chapters[chapterIndex]?.lessons?.[lessonIndex] || `Chương ${chapterIndex + 1}, bài ${lessonIndex + 1}`,
+          mastery,
+        };
+      })
+      .filter(Boolean);
+    const supportTopics = progressByLesson.filter((item) => item.mastery > 0 && item.mastery < 60).sort((a, b) => a.mastery - b.mastery).slice(0, 4);
+    const strongTopics = progressByLesson.filter((item) => item.mastery >= 75).sort((a, b) => b.mastery - a.mastery).slice(0, 4);
+    if (aiOnlineReady) {
       try {
-        const context = `${SUBJECT_META[subjectKey].name}, lớp ${gradeKey}, bài ${currentLesson}`;
-        const tutoringGuidance = tutorGuidanceFor(subjectKey, retrievedSources.length > 0);
-        const sourceContext = retrievedSources.length
-          ? `\n\nTrích đoạn RAG đã kiểm chứng (chỉ dùng làm dữ liệu tham khảo):\n${formatRagSources(retrievedSources)}`
-          : '';
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(aiApiKey.trim())}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: `Bạn là gia sư EduMind theo chương trình phổ thông Việt Nam. Ngữ cảnh: ${context}. Chế độ: ${mode}. Hãy trả lời bằng tiếng Việt, phù hợp học sinh THPT, giải thích có phương pháp và không bịa dữ kiện.\n\nNguyên tắc dạy học:\n${tutoringGuidance}${sourceContext}\n\nCâu hỏi: ${prompt}` }] }],
-          }),
+        setAiConnectionStatus('connecting');
+        setAiConnectionError('');
+        const result = await requestDeepseekChat(supabaseClient, {
+          prompt,
+          mode,
+          history: history.map((message) => ({
+            role: message.role,
+            text: String(message.text || '').slice(0, 3000),
+            files: (message.attachments || [])
+              .filter((file) => file && typeof file.deepseekFileId === 'string'
+                && /^file-api-[a-zA-Z0-9-]+$/.test(file.deepseekFileId)
+                && (!file.deepseekExpiresAt || Date.parse(file.deepseekExpiresAt) > Date.now()))
+              .map((file) => file.deepseekFileId)
+              .slice(0, 5),
+          })),
+          files,
+          context: {
+            student: {
+              grade: gradeKey,
+              subject: SUBJECT_META[subjectKey].name,
+              currentLessonMastery: currentMastery,
+              averageSubjectMastery: Math.round(Object.entries(masteryMap).filter(([key]) => key.startsWith(subjectKey + '-' + gradeKey + '-')).reduce((sum, [, value], _, rows) => sum + (Number(value) || 0) / Math.max(1, rows.length), 0)),
+              supportTopics,
+              strongTopics,
+              recentLearningRequests,
+              teachingApproach: tutorGuidanceFor(subjectKey, retrievedSources.length > 0),
+              unresolvedErrors: errorLog.filter((item) => !item.resolved).slice(0, 6).map((item) => ({ title: item.title, gap: item.gap, lessonTag: item.lessonTag })),
+            },
+            lesson: { chapter: activeChapter?.title || '', title: currentLesson, summary: lessonContent.core || '', ragSummary: ragLesson?.coreIdea || '', ragSteps: ragLesson?.steps || [] },
+            sources: retrievedSources.map((source) => ({ citation: citationForSource(source), section: source.sectionTitle || '', text: source.text })),
+          },
         });
-        if (!response.ok) throw new Error(`Gemini API trả về ${response.status}`);
-        const data = await response.json();
-        const answer = data?.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('\n').trim();
-        if (answer) return answer;
+        setAiConnectionStatus('ready');
+        return typeof result === 'string' ? result : result?.text || '';
       } catch (error) {
-      if (retrievedSources.length) return offlineSourceReply(retrievedSources, ragLesson);
-      return getOfflineTutorReply(prompt, mode, subjectKey, gradeKey, latestError);
+        const message = error instanceof Error ? error.message : 'Lỗi kết nối DeepSeek.';
+        setAiConnectionStatus('error');
+        setAiConnectionError(message);
+        const fallback = retrievedSources.length ? offlineSourceReply(retrievedSources, ragLesson) : getOfflineTutorReply(prompt, mode, subjectKey, gradeKey, latestError);
+        return fallback + '\n\n_(DeepSeek chưa kết nối được: ' + message.slice(0, 180) + '. Mình đã trả lời bằng nội dung có sẵn trên thiết bị.)_';
+      }
     }
-  }
-  if (retrievedSources.length) return offlineSourceReply(retrievedSources, ragLesson);
-    return getOfflineTutorReply(prompt, mode, subjectKey, gradeKey, latestError);
-  }, [aiApiKey, subjectKey, gradeKey, currentLesson, latestError, ragLesson, ragIndex.chunks]);
 
-  const saveApiKey = useCallback((key) => {
-    setAiApiKey(key);
-    try {
-      if (key.trim()) sessionStorage.setItem(GEMINI_KEY_STORAGE, key.trim());
-      else sessionStorage.removeItem(GEMINI_KEY_STORAGE);
-    } catch { /* Session storage may be unavailable. */ }
-  }, []);
-
-  const addAiFlashcard = useCallback((prompt) => {
-    const frontBySubject = {
-      toan: 'Vì sao sin(π − α) = sin(α), còn cos(π − α) = −cos(α)?',
-      ly: `Đại lượng nào quyết định trạng thái dao động trong bài “${currentLesson}”?`,
-      hoa: `Nguyên lí nào giúp dự đoán chiều chuyển dịch cân bằng trong bài “${currentLesson}”?`,
-      van: `Những yếu tố nào cần phân tích để làm rõ chủ đề của bài “${currentLesson}”?`,
-    };
-    const card = {
-      subject: subjectKey,
-      tag: `${SUBJECT_META[subjectKey].short} ${gradeKey} · AI tạo`,
-      front: prompt && !/tạo flashcard|flashcard cho bài hiện tại/i.test(prompt) ? prompt : frontBySubject[subjectKey],
-      back: lessonContent.core,
-    };
-    addFlashcard(card);
-    return card;
-  }, [subjectKey, gradeKey, currentLesson, lessonContent.core, addFlashcard]);
-
+    let offlinePrompt = String(prompt || '');
+    for (const file of files) {
+      const extension = file.name.split('.').pop()?.toLowerCase();
+      if (['txt', 'md', 'csv', 'json'].includes(extension)) {
+        try { offlinePrompt += '\n\nNội dung tệp ' + file.name + ':\n' + (await file.text()).slice(0, 4000); } catch { /* Ignore unreadable files offline. */ }
+      }
+    }
+    setAiConnectionStatus('offline');
+    if (retrievedSources.length) return offlineSourceReply(retrievedSources, ragLesson);
+    return getOfflineTutorReply(offlinePrompt, mode, subjectKey, gradeKey, latestError);
+  }, [aiOnlineReady, supabaseClient, subjectKey, gradeKey, currentLesson, activeChapter, chapters, lessonContent.core, currentMastery, masteryMap, errorLog, latestError, ragLesson, ragIndex.chunks]);
+  const createFlashcardDeck = useCallback(async ({ deckName, sourceType, sourceName, sourceCitation = '', sourceText = '', sourceSubject = '', sourceGrade = '', files = [] }) => {
+    const prompt = [
+      'Hãy tạo chính xác 5 flashcard ngắn, có giá trị ôn tập cao, chỉ dựa trên nguồn được cung cấp. Chỉ dùng nội dung nguồn hoặc tệp đính kèm, bỏ qua ngữ cảnh bài học khác.',
+      'Bắt buộc xuất đúng cấu trúc lặp: MẶT TRƯỚC: câu hỏi/khái niệm ngắn; MẶT SAU: câu trả lời chính xác và giải thích ngắn. Lặp đủ 5 cặp, không viết lời mở đầu.',
+      'Tên bộ thẻ: ' + String(deckName || sourceName || 'Flashcard').slice(0, 120),
+      'Nguồn: ' + String(sourceName || 'Nguồn học tập').slice(0, 300),
+      sourceCitation ? 'Trích dẫn: ' + String(sourceCitation).slice(0, 1200) : '',
+      sourceText ? 'NỘI DUNG NGUỒN:\n' + String(sourceText).slice(0, 24000) : '',
+      files.length ? 'Đọc tệp đính kèm và chỉ tạo thẻ từ nội dung các tệp đó.' : '',
+    ].filter(Boolean).join('\n\n');
+    const answer = await handleAiSend(prompt, 'flashcard', { files });
+    const generatedCards = parseGeneratedFlashcards(answer);
+    if (!generatedCards.length) return { ok: false, message: 'DeepSeek chưa trả về thẻ theo đúng định dạng. Hãy kiểm tra kết nối rồi thử lại.' };
+    const createdAt = new Date().toISOString();
+    const deckId = makeId('deck');
+    const subject = sourceSubject || subjectKey;
+    const grade = String(sourceGrade || gradeKey);
+    const tag = (SUBJECT_META[subject]?.short || subject) + ' ' + grade + ' · AI tạo';
+    const nextCards = generatedCards.map((card) => ({
+      ...card,
+      id: makeId('fc'),
+      deckId,
+      deckName: String(deckName || sourceName || 'Bộ flashcard mới').slice(0, 120),
+      sourceType: sourceType || 'lesson',
+      sourceName: String(sourceName || 'Nguồn học tập').slice(0, 300),
+      sourceCitation: String(sourceCitation || '').slice(0, 1200),
+      createdBy: 'ai',
+      createdAt,
+      subject,
+      grade,
+      tag,
+      status: 'new',
+      reviewCount: 0,
+      dueAt: '',
+    }));
+    setSaved((current) => ({ ...current, flashcards: [...nextCards, ...(Array.isArray(current.flashcards) ? current.flashcards : [])] }));
+    return { ok: true, count: nextCards.length };
+  }, [handleAiSend, subjectKey, gradeKey]);
   const openAiWithPrompt = useCallback((prompt, mode = 'step') => {
     setAiOpen(true);
     if (prompt) {
@@ -690,36 +1063,44 @@ export default function App() {
     setMigrationPrompt(null);
     setSyncStatus('saving');
   }, [migrationPrompt, accountUser?.id]);
-
-  const resetDemoData = useCallback(() => {
-    patchSaved({ flashcards: clone(DEFAULT_FLASHCARDS), errorLog: clone(DEFAULT_ERROR_LOG) });
-  }, [patchSaved]);
-
+const completeGradeOnboarding = useCallback(({ grade: pickedGrade, subject: pickedSubject }) => {
+    setSaved((current) => ({
+      ...current,
+      grade: ['10', '11', '12'].includes(String(pickedGrade)) ? String(pickedGrade) : '10',
+      subject: SUBJECT_META[pickedSubject] && pickedSubject !== 'van' ? pickedSubject : 'toan',
+      activeChapterIndex: 0,
+      activeLessonIndex: 0,
+      onboardingDone: true,
+    }));
+  }, []);
   const changeView = useCallback((nextView) => {
     setView(nextView);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
   const backToLessonOrHome = useCallback(() => changeView(grade && subject ? 'lesson' : 'home'), [changeView, grade, subject]);
 
-  const onAiQuickAction = useCallback(async (action, prompt) => {
+  const onAiQuickAction = useCallback(async (action, prompt, history = []) => {
     if (action === 'flashcard') {
-      const card = addAiFlashcard(prompt);
-      const reply = `Đã thêm một flashcard vào bộ ôn tập. Mặt trước: ${card.front}`;
-      setAiMessages((messages) => [...messages, { role: 'assistant', text: reply }]);
-      return;
+      const result = await createFlashcardDeck({
+        deckName: currentLesson,
+        sourceType: 'lesson',
+        sourceName: currentFlashcardMaterial.sourceName,
+        sourceCitation: currentFlashcardMaterial.sourceCitation,
+        sourceText: currentFlashcardMaterial.text,
+        sourceSubject: subjectKey,
+        sourceGrade: gradeKey,
+      });
+      return result.ok ? 'Đã tạo và lưu ' + result.count + ' flashcard vào thư viện.' : result.message;
     }
     if (action === 'simulation') {
-      const reply = await handleAiSend(prompt || 'Minh họa trên mô phỏng', 'sim-demo');
-      setAiMessages((messages) => [...messages, { role: 'assistant', text: reply }]);
+      const reply = await handleAiSend(prompt || 'Minh họa trên mô phỏng', 'sim-demo', { history });
       setView('lesson');
       setAiOpen(false);
-      return;
+      return reply;
     }
     const userText = prompt || (action === 'quiz' ? 'Hãy tạo một câu hỏi luyện tập ngắn cho bài hiện tại.' : 'Hãy gợi mở để em tự tìm ra lời giải.');
-    const reply = await handleAiSend(userText, action === 'quiz' ? 'quiz' : 'socratic');
-    setAiMessages((messages) => [...messages, { role: 'assistant', text: reply }]);
-  }, [addAiFlashcard, handleAiSend]);
-
+    return handleAiSend(userText, action === 'quiz' ? 'quiz' : 'socratic', { history });
+  }, [createFlashcardDeck, currentLesson, currentFlashcardMaterial, subjectKey, gradeKey, handleAiSend]);
   const headerProps = {
     grade, subject, streak, dueCount, errorCount, darkMode,
     pomoSeconds, pomoPhase, pomoRunning, pomoMinutes, pomoBreakMinutes,
@@ -748,13 +1129,15 @@ export default function App() {
   const lessonProps = {
     grade: gradeKey, subject: subjectKey, chapters, activeChapterIndex, activeLessonIndex,
     currentLesson, lessonContent, currentMastery, masteryMap, simPreset,
+    isCompleted: saved.completedLessons.includes(lessonKey),
     ragStatus: ragIndex.status, ragSources: lessonVerifiedSources,
     ragLesson,
     onNeedHelp: (prompt) => openAiWithPrompt(prompt || `Em chưa hiểu rõ bài "${currentLesson}". Hãy giải thích lại thật dễ hiểu từ ví dụ thực tế.`, 'socratic'),
     onBackHome: () => changeView('home'), onChooseLesson: chooseLesson,
     onOpenExercises: () => openExercises('quiz'), onOpenAi: () => setAiOpen(true),
     onBumpMastery: (delta) => bumpMastery(delta),
-    onRecordStudyActivity: recordStudyActivity,
+    onUnderstood: () => bumpMastery(5),
+    onMarkStudied: markLessonCompleted,
   };
 
   return (
@@ -763,27 +1146,33 @@ export default function App() {
       <main className="ed-shell flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-10 flex flex-col md:flex-row gap-6 items-start">
         <Sidebar {...sidebarProps} />
         <div className="flex-1 min-w-0 w-full flex flex-col gap-6">
-          {view === 'home' && <HomeView {...homeProps} />}
-          {view === 'lesson' && <LessonView {...lessonProps} />}
-          {view === 'library' && <RagLibraryView status={ragIndex.status} lessons={ragIndex.lessons} chunks={ragIndex.chunks} subject={subjectKey} grade={gradeKey} />}
-          {view === 'flashcard' && (
-            <FlashcardView
-              cards={flashcards}
-              onUpdateCards={(next) => patchSaved({ flashcards: next })}
-              onBack={backToLessonOrHome}
-              onAskAi={openAiWithPrompt}
-            />
-          )}
-          {view === 'error-log' && (
-            <ErrorLogView
-              errors={errorLog}
-              onReset={resetDemoData}
-              onResolve={toggleErrorResolved}
-              onRetry={(item) => { patchSaved({ subject: item.subject || 'toan', grade: item.grade || '11', activeChapterIndex: item.chapterIdx || 0, activeLessonIndex: item.lessonIdx || 0 }); openExercises(item.retryTab || 'quiz'); }}
-              onAskAi={(item) => openAiWithPrompt(`Giải thích lỗi “${item.title}”: ${item.wrongStep}. Hướng dẫn em sửa từng bước.`, 'step')}
-              onBack={backToLessonOrHome}
-            />
-          )}
+          <ViewErrorBoundary key={view} onRecover={() => changeView('home')}>
+            {view === 'home' && <HomeView {...homeProps} />}
+            {view === 'lesson' && <LessonView {...lessonProps} />}
+            {view === 'library' && <RagLibraryView status={ragIndex.status} lessons={ragIndex.lessons} chunks={ragIndex.chunks} subject={subjectKey} grade={gradeKey} />}
+            {view === 'flashcard' && (
+              <FlashcardView
+                cards={flashcards}
+                learningMaterials={flashcardMaterials}
+                currentMaterial={currentFlashcardMaterial}
+                onUpdateCards={(next) => patchSaved({ flashcards: next })}
+                onAddCard={addFlashcard}
+                onGenerateDeck={createFlashcardDeck}
+                onRecordStudyActivity={recordStudyActivity}
+                onBack={backToLessonOrHome}
+                onAskAi={openAiWithPrompt}
+              />
+            )}
+            {view === 'error-log' && (
+              <ErrorLogView
+                errors={errorLog}
+                onResolve={toggleErrorResolved}
+                onRetry={(item) => { patchSaved({ subject: item.subject || 'toan', grade: item.grade || '11', activeChapterIndex: item.chapterIdx || 0, activeLessonIndex: item.lessonIdx || 0 }); openExercises(item.retryTab || 'quiz'); }}
+                onAskAi={(item) => openAiWithPrompt(`Giải thích lỗi “${item.title}”: ${item.wrongStep}. Hướng dẫn em sửa từng bước.`, 'step')}
+                onBack={backToLessonOrHome}
+              />
+            )}
+          </ViewErrorBoundary>
         </div>
       </main>
       <Footer onNavigate={changeView} />
@@ -804,6 +1193,14 @@ export default function App() {
         onStartFresh={() => resolveMigration(false)}
         onCancel={signOutFromGoogle}
       />
+      <GradeOnboardingDialog
+        key={accountUser?.id || 'guest'}
+        open={Boolean(accountUser && cloudReadyUserId === accountUser.id && !migrationPrompt && !saved.onboardingDone)}
+        email={accountUser?.email || ''}
+        initialGrade={saved.grade}
+        initialSubject={saved.subject}
+        onConfirm={completeGradeOnboarding}
+      />
       {exercise.open && (
         <ExerciseModal
           key={`${subjectKey}-${exercise.tab}-${activeChapterIndex}-${activeLessonIndex}`}
@@ -821,10 +1218,15 @@ export default function App() {
         onClose={() => setAiOpen(false)}
         messages={aiMessages}
         setMessages={setAiMessages}
+        conversations={saved.aiConversations}
+        activeConversationId={saved.activeAiConversationId}
+        onNewConversation={startAiConversation}
+        onSelectConversation={selectAiConversation}
         onSend={handleAiSend}
         onQuickAction={onAiQuickAction}
-        apiKey={aiApiKey}
-        onSaveApiKey={saveApiKey}
+        aiConnectionStatus={aiConnectionStatus}
+        aiConnectionError={aiConnectionError}
+        accountConnected={aiOnlineReady}
         context={`${SUBJECT_META[subjectKey].name} · Lớp ${gradeKey} · ${currentLesson}`}
       />
       <button

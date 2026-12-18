@@ -1,6 +1,6 @@
 # EduMind RAG data contract
 
-EduMind keeps its current React app, lesson state, simulations, and Gemini chat flow. The RAG layer is an optional client-side retrieval service in `src/lib/rag.js`; it reads only the small, published files under `public/data/` and scopes retrieval to the active lesson.
+EduMind keeps its React app, lesson state, simulations, and DeepSeek tutor flow. The RAG layer is a client-side retrieval service in `src/lib/rag.js`; it reads only the small, published files under `public/data/` and scopes retrieval to the active lesson.
 
 ## Published files
 
@@ -83,7 +83,7 @@ Optional `appLessonKey` can bind a package directly to the existing app identity
 1. A lesson must have `status: "ready"` and list the chunk ID before that chunk can be used.
 2. A chunk must have `ocrStatus: "verified"` and match the package's subject, grade, book, chapter, and lesson metadata.
 3. Retrieval ranks only chunks attached to the active lesson. It never searches draft OCR or another chapter.
-4. Retrieved excerpts and citations are passed to Gemini as reference data. The tutor is instructed to cite only those references and disclose when evidence is insufficient.
+4. Retrieved excerpts and citations are passed to the DeepSeek Edge Function as reference data. The tutor is instructed to cite only those references and disclose when evidence is insufficient.
 5. If no verified source matches, the existing general/offline tutor remains available and does not invent textbook citations.
 
 Review source scans, equations, units, reaction notation, diagrams, and printed page numbers before adding a chunk ID to a published lesson package. Keep draft OCR outside `public/data/`.
