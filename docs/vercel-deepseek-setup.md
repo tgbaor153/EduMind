@@ -1,36 +1,61 @@
-# Vercel deployment with DeepSeek
+# Deploy EduMind to Vercel
 
-The Vercel deployment can serve the EduMind site and its `/api/deepseek-ai` function. In this mode, learners do not need to sign in to Google or Supabase to use the tutor. Account sign-in remains optional for syncing learning progress across devices.
+EduMind uses the Vercel server-side function at `/api/deepseek-ai` for DeepSeek. In Vercel mode, learners can chat without signing in. Google sign-in is optional and is used to sync study progress through Supabase.
 
-## One-time Vercel setup
+## 1. Connect the GitHub repository
 
-1. Import this repository/folder as a Vercel project. Use the Vite build command `npm run build` and output directory `dist`.
-2. In **Project → Settings → Environment Variables**, add these variables for Production and Preview:
-   - `VITE_AI_PROVIDER` = `vercel`
-   - `DEEPSEEK_API_KEY` = a newly rotated DeepSeek key
-3. Deploy or redeploy the project. Vercel applies changed environment variables to new deployments; an existing deployment will not pick them up automatically.
+Import `tgbaor153/EduMind` into Vercel. Set the project root to the repository root and use `npm ci` for installation. [`vercel.json`](../vercel.json) selects `npm run build:vercel` and `dist`; the build command checks that all four required settings exist before building. The checker reports variable names only and never prints secret values. Vercel should detect the Vite framework and the `api/deepseek-ai.js` function.
 
-`DEEPSEEK_API_KEY` is read only by `api/deepseek-ai.js`. Never name it `VITE_DEEPSEEK_API_KEY`, because Vite variables prefixed with `VITE_` are exposed to browser code. Do not commit the key or paste it into chat.
+The current code is on `feature/current-edumind`. If that branch should serve the production domain, select it as the Vercel **Production Branch**. Otherwise, merge it into the configured production branch; deployments from other branches are Preview deployments.
 
-## Local demo without account login
+## 2. Add Vercel environment variables
 
-The Vite dev server includes a local-only middleware for the same `/api/deepseek-ai` route. No Supabase or Vercel CLI login is needed for a demo on this computer.
+In **Project → Settings → Environment Variables**, add the following for both **Production** and **Preview**:
 
-In the ignored root `.env.local`, set:
+| Name | Value | Purpose |
+| --- | --- | --- |
+| `VITE_AI_PROVIDER` | `vercel` | Selects the Vercel API route at build time. |
+| `DEEPSEEK_API_KEY` | A newly rotated DeepSeek key | Server-only credential read by the API function. |
+| `VITE_SUPABASE_URL` | Supabase project URL | Enables optional Google sign-in and cloud progress sync. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key | Public browser key; row access is restricted by RLS. |
 
-```powershell
+Never use `VITE_DEEPSEEK_API_KEY`, a Supabase service-role key, or a Google OAuth client secret in Vite variables. `VITE_*` values are embedded in the browser build; the DeepSeek key must remain server-side. Redeploy after changing variables so the new build and function receive them.
+
+## 3. Configure Google sign-in and Supabase
+
+Google sign-in uses the learner's Google identity; the app does not request access to Gmail inbox data.
+
+1. In Supabase **Authentication → Sign In / Providers → Google**, enable Google and save the Google OAuth Web client ID and client secret.
+2. In Google Cloud, set the **Authorized redirect URI** to the callback URL shown by Supabase. It normally has the form `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Add the production Vercel domain and any custom domain to the Google OAuth client's **Authorized JavaScript origins**.
+4. In Supabase **Authentication → URL Configuration**, set the production site URL and allow the exact EduMind redirect URL(s), such as `https://<production-domain>/**`. Add Preview URLs only if you need OAuth sign-in from previews.
+5. Run [`supabase/migrations/20261216_student_progress.sql`](../supabase/migrations/20261216_student_progress.sql) in the Supabase SQL Editor for account progress sync. Keep RLS enabled.
+
+Google provider being enabled in Supabase does not validate the Google client secret or redirect allow-list. A Vercel domain mismatch can still prevent sign-in.
+
+## 4. Local demo
+
+Copy `.env.example` to the ignored `.env.local` file and fill in local values:
+
+```dotenv
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
 VITE_AI_PROVIDER=vercel
-DEEPSEEK_API_KEY=your_existing_key
+DEEPSEEK_API_KEY=your_new_rotated_key
 ```
 
-Then run the existing `npm run dev` and open the local URL it prints. The key stays in `.env.local`; Vite only exposes `VITE_*` variables to the browser, so `DEEPSEEK_API_KEY` remains on the local server. Do not commit `.env.local`.
+Run `npm run dev`. Vite serves the same `/api/deepseek-ai` endpoint locally. Do not commit `.env.local`; the repository ignores `.env.*` files except `.env.example`.
 
-## Connection and limits
+## 5. Verify the deployment
 
-- The chatbot checks `/api/deepseek-ai` when the app starts and confirms the key/model with DeepSeek's model-list endpoint. It does not generate a chat answer for this check.
-- Vercel Functions have a default request body limit of 4.5 MB. The client caps uploaded files at 2.5 MB because base64 encoding adds request overhead.
-- The API function is configured for a 60-second maximum duration. Large or slow document parsing can still time out on that limit.
-- A lightweight per-IP rate limit is applied in each function instance. For production, also add a Vercel Firewall rate-limit rule to `/api/deepseek-ai`; the in-memory counter is only a best-effort guard across serverless instances.
-- An unauthenticated endpoint means requests use the project owner's DeepSeek balance. Set rate limits and monitor usage. Vercel Firewall rate limiting is available in the Vercel dashboard.
+1. Open `https://<deployment-domain>/api/deepseek-ai`. A successful connection check returns `connected: true` and `model: "deepseek-flash"`.
+2. Open EduMind and confirm the tutor status says **DeepSeek đã kiểm tra**. Send a harmless test question and check the Vercel Function logs if the request fails.
+3. Test Google sign-in from the production domain and confirm it returns to that same domain. If the user signs in but progress does not load, check the Supabase migration, RLS policy, and Vercel Supabase variables.
 
-The Supabase Edge Function remains available for deployments that use `VITE_AI_PROVIDER=supabase` (or omit the variable). Vercel mode uses the server-side API route instead.
+Common signals: a 404 means the function was not deployed or the project root is wrong; a missing `DEEPSEEK_API_KEY` message means the server variable is absent from that deployment; an offline status asking for sign-in usually means the build did not include `VITE_AI_PROVIDER=vercel`.
+
+## 6. Protect the public AI endpoint
+
+The endpoint is intentionally available without learner login, so requests use the project owner's DeepSeek balance. The function has a small in-memory per-IP limit, which is only a best-effort guard across serverless instances. Add a Vercel Firewall rate-limit rule for `/api/deepseek-ai`, monitor provider usage, and rotate any key that has been pasted into chat, screenshots, or Git history. For a durable quota, use shared server-side rate-limit storage.
+
+The Vercel function has a 60-second maximum duration configured. Large document parsing can still exceed the deployment plan's function limit. Uploads are capped at 2.5 MB to leave room for base64 and request context.

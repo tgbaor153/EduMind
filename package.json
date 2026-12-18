@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:vercel": "node scripts/verify_vercel_env.mjs && vite build",
     "preview": "vite preview",
     "ingest:ocr": "node scripts/ocr_scanned_pdfs.mjs",
     "chunk:ocr": "python scripts/chunk_ocr_pages.py",
