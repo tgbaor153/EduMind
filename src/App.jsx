@@ -220,6 +220,7 @@ function normalizeSavedState(saved) {
     onboardingDone: false,
     activeChapterIndex: 0,
     activeLessonIndex: 0,
+    activeCourseKey: 'toan:10',
     darkMode: false,
     defaultTheme: 'light',
     streak: 0,
@@ -245,6 +246,9 @@ function normalizeSavedState(saved) {
   const defaultSubject = SUBJECT_META[saved.defaultSubject] && saved.defaultSubject !== 'van'
     ? saved.defaultSubject
     : (SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan');
+  const subject = SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan';
+  const activeCourseKey = `${subject}:${grade}`;
+  const keepActiveLesson = saved.activeCourseKey === activeCourseKey;
   const defaultTheme = ['light', 'dark'].includes(saved.defaultTheme)
     ? saved.defaultTheme
     : (saved.darkMode ? 'dark' : 'light');
@@ -274,7 +278,14 @@ function normalizeSavedState(saved) {
     defaultTheme,
     darkMode: Boolean(saved.darkMode),
     onboardingDone: Boolean(saved.onboardingDone),
-    subject: SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan',
+    subject,
+    activeChapterIndex: keepActiveLesson && Number.isInteger(Number(saved.activeChapterIndex)) && Number(saved.activeChapterIndex) >= 0
+      ? Number(saved.activeChapterIndex)
+      : 0,
+    activeLessonIndex: keepActiveLesson && Number.isInteger(Number(saved.activeLessonIndex)) && Number(saved.activeLessonIndex) >= 0
+      ? Number(saved.activeLessonIndex)
+      : 0,
+    activeCourseKey,
     flashcards: Array.isArray(saved.flashcards)
       ? saved.flashcards.filter((card) => card && !['fc-trig-1', 'fc-trig-2', 'fc-phys-1', 'fc-chem-1', 'fc-lit-1'].includes(card.id))
       : defaults.flashcards,
@@ -296,11 +307,13 @@ function normalizeSavedState(saved) {
 function applyAccountDefaults(state) {
   const normalized = normalizeSavedState(state);
   const studyDefaultsChanged = normalized.grade !== normalized.defaultGrade || normalized.subject !== normalized.defaultSubject;
+  const activeCourseKey = `${normalized.defaultSubject}:${normalized.defaultGrade}`;
 
   return {
     ...normalized,
     grade: normalized.defaultGrade,
     subject: normalized.defaultSubject,
+    activeCourseKey,
     darkMode: normalized.defaultTheme === 'dark',
     ...(studyDefaultsChanged ? { activeChapterIndex: 0, activeLessonIndex: 0 } : {}),
   };
@@ -726,22 +739,25 @@ export default function App() {
   }, [lessonKey]);
 
   const chooseGrade = useCallback((nextGrade) => {
-    patchSaved({ grade: nextGrade });
-  }, [patchSaved]);
+    const normalizedGrade = String(nextGrade);
+    if (!['10', '11', '12'].includes(normalizedGrade)) return;
+    patchSaved({ grade: normalizedGrade, activeChapterIndex: 0, activeLessonIndex: 0, activeCourseKey: `${subjectKey}:${normalizedGrade}` });
+  }, [patchSaved, subjectKey]);
 
   const chooseSubject = useCallback((nextSubject) => {
-    patchSaved({ subject: nextSubject, activeChapterIndex: 0, activeLessonIndex: 0 });
-  }, [patchSaved]);
+    if (!SUBJECT_META[nextSubject] || nextSubject === 'van') return;
+    patchSaved({ subject: nextSubject, activeChapterIndex: 0, activeLessonIndex: 0, activeCourseKey: `${nextSubject}:${gradeKey}` });
+  }, [patchSaved, gradeKey]);
 
   const setDefaultGrade = useCallback((nextGrade) => {
     if (!['10', '11', '12'].includes(String(nextGrade))) return;
-    patchSaved({ grade: String(nextGrade), defaultGrade: String(nextGrade), activeChapterIndex: 0, activeLessonIndex: 0 });
-  }, [patchSaved]);
+    patchSaved({ grade: String(nextGrade), defaultGrade: String(nextGrade), activeChapterIndex: 0, activeLessonIndex: 0, activeCourseKey: `${subjectKey}:${String(nextGrade)}` });
+  }, [patchSaved, subjectKey]);
 
   const setDefaultSubject = useCallback((nextSubject) => {
     if (!SUBJECT_META[nextSubject] || nextSubject === 'van') return;
-    patchSaved({ subject: nextSubject, defaultSubject: nextSubject, activeChapterIndex: 0, activeLessonIndex: 0 });
-  }, [patchSaved]);
+    patchSaved({ subject: nextSubject, defaultSubject: nextSubject, activeChapterIndex: 0, activeLessonIndex: 0, activeCourseKey: `${nextSubject}:${gradeKey}` });
+  }, [patchSaved, gradeKey]);
 
   const setDefaultTheme = useCallback((nextTheme) => {
     if (!['light', 'dark'].includes(nextTheme)) return;
@@ -1158,6 +1174,7 @@ const completeGradeOnboarding = useCallback(({ grade: pickedGrade, subject: pick
       defaultSubject: nextSubject,
       activeChapterIndex: 0,
       activeLessonIndex: 0,
+      activeCourseKey: `${nextSubject}:${nextGrade}`,
       onboardingDone: true,
     }));
   }, []);
