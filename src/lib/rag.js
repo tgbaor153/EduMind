@@ -9,10 +9,11 @@ const KNOWN_DAMAGED_CHUNK_IDS = new Set([
   'toan11_tap1-p015-c01',
 ]);
 const KNOWN_DAMAGED_LESSON_IDS = new Set([
-  // The publisher marked these excerpts verified, but the screenshots and
-  // spot checks show page-level OCR corruption throughout both lesson sets.
+  // The publisher marked these excerpts verified, but page-level review found
+  // OCR corruption across the lesson sets. Use each lesson's curated summary.
   'toan10_tap1-bai-03',
   'toan10_tap1-bai-04',
+  'toan11_tap1-bai-08',
 ]);
 
 const publicDataUrl = (fileName) => `${import.meta.env.BASE_URL || '/'}data/${fileName}`;
@@ -39,6 +40,15 @@ export function sanitizeOcrText(value = '') {
     .replace(/\btoa\s+độ\b/giu, (match) => keepCase(match, 'tọa độ'))
     .replace(/\bnhư\s+vay\b/giu, (match) => keepCase(match, 'như vậy'))
     .replace(/\bbù\s+16\b/giu, (match) => keepCase(match, 'bù lỗ'))
+    .replace(/\bSosánh\b/giu, (match) => keepCase(match, 'So sánh'))
+    .replace(/\bnguyên\s+tử\s+khói\b/giu, (match) => keepCase(match, 'nguyên tử khối'))
+    .replace(/(?<!\p{L})đơn\s+vi\s+điện\s+tích(?!\p{L})/giu, (match) => keepCase(match, 'đơn vị điện tích'))
+    .replace(/(?<!\p{L})đồi\s+với(?!\p{L})/giu, (match) => keepCase(match, 'đối với'))
+    .replace(/\bchiêu\s+điện\s+tích\b/giu, (match) => keepCase(match, 'chiều điện tích'))
+    .replace(/\btăng\s+dân\b/giu, (match) => keepCase(match, 'tăng dần'))
+    .replace(/\bkhí\s+hiêm\b/giu, (match) => keepCase(match, 'khí hiếm'))
+    .replace(/(?<!\p{L})điên\s+vào(?!\p{L})/giu, (match) => keepCase(match, 'điền vào'))
+    .replace(/\bcầu\s+hình\s+electron\b/giu, (match) => keepCase(match, 'cấu hình electron'))
     .replace(/Người\s+tim\s+ra/g, 'Người tìm ra')
     .replace(/\bcủng\s+cb\b/giu, (match) => keepCase(match, 'củng cố'))
     .replace(/\bPa\s+học\b/giu, (match) => keepCase(match, 'các em học'))
