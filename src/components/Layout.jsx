@@ -56,10 +56,18 @@ export function Header({ grade, subject, streak, dueCount, errorCount, darkMode,
       <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-[72px] flex items-center justify-between gap-3">
         <div className="relative flex items-center gap-2 shrink-0" ref={selectorRef}>
           <button type="button" onClick={onHome} className="flex items-center gap-2.5 text-left shrink-0" aria-label="EduMind trang chủ">
-            <span className="ed-brand-mark w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">{icon('school', 'text-2xl')}</span>
+            <span className="ed-brand-mark w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">
+              <svg className="ed-brand-glyph" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <path className="ed-brand-page" d="M6.5 15.5c5.6-2.2 10.8-1.7 17.5 2.5v18.1c-5.9-3.3-11.7-3.6-17.5-1.5V15.5Z" />
+                <path className="ed-brand-page" d="M24 18c6.7-4.2 11.9-4.7 17.5-2.5v19.1c-5.8-2.1-11.6-1.8-17.5 1.5V18Z" />
+                <path className="ed-brand-detail" d="M24 18v18M11 22.5c3.8-.7 6.6.1 9 1.4M11 27.2c3.8-.5 6.6.2 9 1.5m7-4.7c3.3-1.9 6.2-2.3 10-1.7m-10 6.4c3.3-1.8 6.2-2.2 10-1.7" />
+                <path className="ed-brand-spark" d="M34.5 2.5c.8 3.3 2 4.5 5.3 5.3-3.3.8-4.5 2-5.3 5.3-.8-3.3-2-4.5-5.3-5.3 3.3-.8 4.5-2 5.3-5.3Z" />
+                <path className="ed-brand-spark-small" d="M12 7c.4 1.6 1 2.2 2.6 2.6-1.6.4-2.2 1-2.6 2.6-.4-1.6-1-2.2-2.6-2.6 1.6-.4 2.2-1 2.6-2.6Z" />
+              </svg>
+            </span>
             <span className="flex flex-col">
               <span className="font-headline text-title-md font-bold text-on-surface leading-tight">EduMind</span>
-              <span className="brand-subtitle">THPT Trần Quý Cáp <i/> AI Learning</span>
+              <span className="brand-subtitle">GIA SƯ AI <i/> HỌC TẬP SỐ</span>
             </span>
           </button>
           <button
