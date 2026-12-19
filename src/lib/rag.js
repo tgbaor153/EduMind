@@ -25,13 +25,13 @@ const KNOWN_DAMAGED_CHUNK_IDS = new Set([
 
 const publicDataUrl = (fileName) => `${import.meta.env.BASE_URL || '/'}data/${fileName}`;
 
-export function sanitizeOcrText(value = '') {
+export function sanitizeOcrText(value = '', chunkId = '') {
   const keepCase = (match, replacement) => {
     if (match === match.toLocaleUpperCase('vi')) return replacement.toLocaleUpperCase('vi');
     if (match[0] === match[0].toLocaleUpperCase('vi')) return replacement[0].toLocaleUpperCase('vi') + replacement.slice(1);
     return replacement;
   };
-  return String(value)
+  const cleaned = String(value)
     .replace(/\r/g, '')
     .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
     .replace(/(^|\n)\s*[iIl1|!'"`~*]{1,3}["”’]\s+(?=\p{Lu})/gu, '$1')
@@ -220,9 +220,17 @@ export function sanitizeOcrText(value = '') {
     .replace(/1\.BẤT PHƯƠNG/gu, '1. BẤT PHƯƠNG')
     .replace(/\s+\./g, '.')
     .replace(/5-0-7\.-1=-7<0/gu, '$5\\cdot0 - 7\\cdot1 = -7 < 0$')
+    .replace(/°\s*Cặp số\s*\(x,\s*y,\)\s+là nghiệm của một hệ bất phương trình bậc nhất hai ẩn khi\s*\(x;\s*y,\)\s+đồng thời là nghiệm của tất cả các bất phương trình trong hệ đó\./giu, 'Một cặp số $(x;y)$ là nghiệm của hệ bất phương trình bậc nhất hai ẩn khi đồng thời thỏa mãn tất cả các bất phương trình trong hệ.')
+    .replace(/\btinh huống\b/giu, 'tình huống')
+    .replace(/\blằn lượt\b/giu, 'lần lượt')
     .replace(/x>0 A x\+y<150\. O 150N, x/gu, '')
     .replace(/\n28\s*>xY\s*$/iu, '')
     .replace(/O jp 7 \| ~ RENE Hình 2\.7/gu, 'Hình 2.7');
+
+  if (chunkId === 'toan10_tap1-p028-c01') {
+    return cleaned.replace(/\n2\. BIỂU DIỄN MIỀN NGHIỆM CỦA HỆ BẤT PHƯƠNG TRÌNH[\s\S]*$/iu, '').trim();
+  }
+  return cleaned;
 }
 
 function parseJsonLines(value) {
@@ -254,7 +262,7 @@ export async function loadRagIndex() {
       lessons: packageData.lessons.filter((lesson) => lesson && typeof lesson === 'object'),
       chunks: parseJsonLines(rawChunks).map((chunk) => ({
         ...chunk,
-        text: sanitizeOcrText(chunk.text || ''),
+        text: sanitizeOcrText(chunk.text || '', chunk.chunkId),
       })),
     };
   } catch {
