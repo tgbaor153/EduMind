@@ -19,6 +19,14 @@ const normalizeSearch = (value = '') => String(value)
 
 const sectionHeading = /^(?:(?:I{1,3}|IV|V?I{0,3})\.\s|(?:\d+(?:\.\d+)*|[a-z])[.)]\s|MỤC TIÊU\b|KHỞI ĐỘNG\b|LUYỆN TẬP\b|VẬN DỤNG\b|TÌM HIỂU\b|HOẠT ĐỘNG\b|VÍ DỤ\b|CÂU HỎI\b|BÀI TẬP\b|GHI NHỚ\b|EM CÓ BIẾT\b|KẾT NỐI\b|MỞ ĐẦU\b|KẾT LUẬN\b|NHẬN XÉT\b)/i;
 
+function isUppercaseHeading(line) {
+  const letters = [...line].filter((character) => /\p{L}/u.test(character));
+  return letters.length >= 9 && letters.length <= 110 && line === line.toLocaleUpperCase('vi') && !/[=<>$\\]/.test(line);
+}
+
+const listLine = /^(?:[-*•+]|(?:\d+(?:\.\d+)*|[a-z])[.)])\s+/i;
+const formulaLine = /(?:\$|\\(?:frac|sqrt|overline|underline|overrightarrow|rightarrow|left|right|sin|cos|tan|lim|sum|int|pi|alpha|beta|theta)\b)/i;
+
 function formatOcrParagraphs(value = '') {
   const paragraphs = [];
   let current = '';
@@ -32,13 +40,13 @@ function formatOcrParagraphs(value = '') {
       flush();
       return;
     }
-    if (sectionHeading.test(line)) {
+    if (sectionHeading.test(line) || listLine.test(line) || isUppercaseHeading(line) || formulaLine.test(line)) {
       flush();
       paragraphs.push(line);
       return;
     }
     current = current ? `${current} ${line}` : line;
-    if (current.length > 420 || (current.length > 90 && /[.!?;:]$/.test(line))) flush();
+    if (current.length > 280 || (current.length > 70 && /[.!?;:]$/.test(line))) flush();
   });
   flush();
   return paragraphs;
@@ -267,19 +275,24 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
               </header>
 
               <div className="mt-4 flex flex-col gap-3">
-                {selectedLesson.sources.map((source, index) => {
+                {selectedLesson.sources.map((source) => {
                   const isCuratedSummary = source.sourceType === 'curated-summary';
                   return (
-                    <details key={source.chunkId} className="rag-library-source" open={index === 0}>
+                    <details key={source.chunkId} className="rag-library-source" open={isCuratedSummary}>
                       <summary className="flex cursor-pointer list-none items-start justify-between gap-3">
                         <span className="min-w-0">
                           <span className="flex flex-wrap items-center gap-2">
                             <span className="font-label text-label-sm font-semibold text-on-surface">
-                              {source.sectionTitle || `Đoạn trích ${index + 1}`}
+                              {source.sectionTitle || 'Đoạn trích OCR'}
                             </span>
                             {isCuratedSummary && (
                               <span className="rounded-full bg-primary-container px-2 py-0.5 font-label text-[11px] text-on-primary-container">
                                 Tóm lược, không phải trích đoạn SGK
+                              </span>
+                            )}
+                            {!isCuratedSummary && (
+                              <span className="rounded-full border border-outline bg-surface-container px-2 py-0.5 font-label text-[11px] text-on-surface-muted">
+                                Văn bản OCR
                               </span>
                             )}
                           </span>
@@ -297,8 +310,8 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
                       {isCuratedSummary && (
                         <p className="mt-3 border-t border-outline/60 pt-2 font-body text-[11px] leading-relaxed text-on-surface-muted">
                           {source.omittedSourceCount || source.missingSourceCount
-                            ? 'Một số đoạn OCR của bài này đã được ẩn vì chất lượng chữ hoặc công thức chưa đủ tin cậy. Nội dung trên được lấy từ tóm lược đã chuẩn hóa của bài.'
-                            : 'Bài này chưa có đoạn trích đủ tin cậy; nội dung trên là tóm lược đã chuẩn hóa của EduMind.'}
+                            ? 'Một số đoạn OCR đã được ẩn vì tín hiệu nhận dạng chữ hoặc công thức chưa đủ tin cậy. Nội dung trên là tóm lược đã chuẩn hóa của EduMind.'
+                            : 'Nội dung trên là tóm lược đã chuẩn hóa của EduMind. Các đoạn OCR bên dưới cần được đối chiếu với PDF gốc, nhất là công thức và bảng.'}
                         </p>
                       )}
                     </details>
