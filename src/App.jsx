@@ -191,6 +191,7 @@ function sanitizeAiConversations(conversations) {
 }
 
 function normalizeSavedState(saved) {
+  const themePaletteVersion = 1;
   const defaults = {
     grade: '10',
     defaultGrade: '10',
@@ -200,8 +201,9 @@ function normalizeSavedState(saved) {
     activeChapterIndex: 0,
     activeLessonIndex: 0,
     activeCourseKey: 'toan:10',
-    darkMode: false,
-    defaultTheme: 'light',
+    darkMode: true,
+    defaultTheme: 'dark',
+    themePaletteVersion,
     streak: 0,
     lastStudyDate: '',
     flashcards: [],
@@ -228,9 +230,10 @@ function normalizeSavedState(saved) {
   const subject = SUBJECT_META[saved.subject] && saved.subject !== 'van' ? saved.subject : 'toan';
   const activeCourseKey = `${subject}:${grade}`;
   const keepActiveLesson = saved.activeCourseKey === activeCourseKey;
-  const defaultTheme = ['light', 'dark'].includes(saved.defaultTheme)
-    ? saved.defaultTheme
-    : (saved.darkMode ? 'dark' : 'light');
+  const shouldMigrateToDarkPalette = saved.themePaletteVersion !== themePaletteVersion;
+  const defaultTheme = shouldMigrateToDarkPalette
+    ? defaults.defaultTheme
+    : (['light', 'dark'].includes(saved.defaultTheme) ? saved.defaultTheme : (saved.darkMode ? 'dark' : 'light'));
   const legacyMessages = sanitizeAiMessages(saved.aiMessages);
   let aiConversations = sanitizeAiConversations(saved.aiConversations);
   if (!aiConversations.length && legacyMessages.length) {
@@ -255,7 +258,8 @@ function normalizeSavedState(saved) {
     defaultGrade,
     defaultSubject,
     defaultTheme,
-    darkMode: Boolean(saved.darkMode),
+    themePaletteVersion,
+    darkMode: shouldMigrateToDarkPalette ? true : Boolean(saved.darkMode),
     onboardingDone: Boolean(saved.onboardingDone),
     subject,
     activeChapterIndex: keepActiveLesson && Number.isInteger(Number(saved.activeChapterIndex)) && Number(saved.activeChapterIndex) >= 0

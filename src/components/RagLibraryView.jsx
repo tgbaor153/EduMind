@@ -10,7 +10,6 @@ const Icon = ({ children, className = '' }) => (
   </span>
 );
 
-const REPORT_STORAGE_KEY = 'edumind_ocr_issue_reports';
 const normalizeSearch = (value = '') => String(value)
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
@@ -49,22 +48,11 @@ function excerptCount(lesson) {
   return lesson.sources.filter((source) => source.sourceType !== 'curated-summary').length;
 }
 
-function readReportedChunks() {
-  try {
-    const raw = localStorage.getItem(REPORT_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 export function RagLibraryView({ status, lessons = [], chunks = [], subject: currentSubject = 'toan', grade: currentGrade = '10' }) {
   const [subject, setSubject] = useState(currentSubject);
   const [grade, setGrade] = useState(String(currentGrade));
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState('');
-  const [reportedChunks, setReportedChunks] = useState(() => readReportedChunks());
 
   const catalog = useMemo(() => (lessons || []).map((lesson) => ({
     ...lesson,
@@ -113,7 +101,6 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
     .filter((source) => source.sourceType !== 'curated-summary')
     .map((source) => source.chunkId))).size, [catalog]);
   const selectedMeta = SUBJECT_META[subject] || { name: subject, short: subject };
-  const reportedIdSet = useMemo(() => new Set(reportedChunks.map((item) => item.chunkId)), [reportedChunks]);
 
   useEffect(() => {
     setSubject(currentSubject);
@@ -132,43 +119,6 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
   useEffect(() => {
     if (!visibleLessons.some((lesson) => lesson.id === selectedId)) setSelectedId(visibleLessons[0]?.id || '');
   }, [visibleLessons, selectedId]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(REPORT_STORAGE_KEY, JSON.stringify(reportedChunks));
-    } catch {
-      /* Ignore storage quota or privacy-mode errors. */
-    }
-  }, [reportedChunks]);
-
-  const toggleReportChunk = (source, lesson) => {
-    setReportedChunks((current) => {
-      const exists = current.some((item) => item.chunkId === source.chunkId);
-      if (exists) return current.filter((item) => item.chunkId !== source.chunkId);
-      return [
-        {
-          chunkId: source.chunkId,
-          lessonId: lesson.id,
-          lessonTitle: lesson.lessonTitle,
-          pdfPage: source.pdfPage ?? null,
-          ocrConfidence: source.ocrConfidence ?? null,
-          reportedAt: new Date().toISOString(),
-        },
-        ...current,
-      ];
-    });
-  };
-
-  const exportReportedChunks = () => {
-    if (!reportedChunks.length) return;
-    const blob = new Blob([JSON.stringify(reportedChunks, null, 2)], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'ocr-issue-reports.json';
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   if (status === 'loading') {
     return <section className="rounded-2xl border border-outline bg-surface p-8 text-center text-on-surface-muted">Đang nạp kho học liệu theo bài…</section>;
@@ -208,26 +158,6 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
           <div className="rag-library-stat"><Icon>snippet_folder</Icon><span><strong>{supportedChunkCount.toLocaleString('vi-VN')} đoạn</strong><small>Đã gắn với bài tương ứng</small></span></div>
         </div>
       </header>
-
-      <aside className="rag-library-notice rounded-xl border px-4 py-3.5" role="note">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <Icon className="mt-0.5 text-xl">info</Icon>
-            <div className="font-body text-body-sm leading-relaxed">
-              <strong>Phạm vi hiện có:</strong> Toán, Vật lí và Hóa học lớp 10–12. EduMind tự ẩn đoạn OCR có độ tin cậy thấp hoặc dấu hiệu nhiễu. Khi một bài có đoạn bị ẩn, kho sẽ hiển thị tóm lược kiến thức đã chuẩn hóa để tránh đưa văn bản lỗi vào phần học và câu trả lời AI. Tóm lược này không phải trích dẫn nguyên văn SGK.
-            </div>
-          </div>
-          {reportedChunks.length > 0 && (
-            <button
-              type="button"
-              onClick={exportReportedChunks}
-              className="shrink-0 rounded-full border border-outline bg-surface px-3 py-1.5 font-label text-label-sm text-on-surface hover:border-primary"
-            >
-              Xuất {reportedChunks.length} đoạn báo lỗi (.json)
-            </button>
-          )}
-        </div>
-      </aside>
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(280px,0.82fr)_minmax(0,1.55fr)]">
         <aside className="rag-library-browser rounded-2xl border border-outline bg-surface p-4 sm:p-5">
@@ -339,7 +269,6 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
               <div className="mt-4 flex flex-col gap-3">
                 {selectedLesson.sources.map((source, index) => {
                   const isCuratedSummary = source.sourceType === 'curated-summary';
-                  const isReported = reportedIdSet.has(source.chunkId);
                   return (
                     <details key={source.chunkId} className="rag-library-source" open={index === 0}>
                       <summary className="flex cursor-pointer list-none items-start justify-between gap-3">
@@ -365,26 +294,12 @@ export function RagLibraryView({ status, lessons = [], chunks = [], subject: cur
                           <p key={`${source.chunkId}-p${paragraphIndex}`}>{paragraph}</p>
                         ))}
                       </MathContent>
-                      {isCuratedSummary ? (
+                      {isCuratedSummary && (
                         <p className="mt-3 border-t border-outline/60 pt-2 font-body text-[11px] leading-relaxed text-on-surface-muted">
                           {source.omittedSourceCount || source.missingSourceCount
                             ? 'Một số đoạn OCR của bài này đã được ẩn vì chất lượng chữ hoặc công thức chưa đủ tin cậy. Nội dung trên được lấy từ tóm lược đã chuẩn hóa của bài.'
                             : 'Bài này chưa có đoạn trích đủ tin cậy; nội dung trên là tóm lược đã chuẩn hóa của EduMind.'}
                         </p>
-                      ) : (
-                        <div className="mt-3 flex items-center justify-end border-t border-outline/60 pt-2">
-                          <button
-                            type="button"
-                            onClick={() => toggleReportChunk(source, selectedLesson)}
-                            className={`rounded-full border px-2.5 py-1 font-label text-[11px] ${
-                              isReported
-                                ? 'border-primary bg-primary text-white'
-                                : 'border-outline bg-surface text-on-surface-muted hover:border-primary hover:text-on-surface'
-                            }`}
-                          >
-                            {isReported ? 'Đã báo lỗi' : 'Báo lỗi chữ'}
-                          </button>
-                        </div>
                       )}
                     </details>
                   );
