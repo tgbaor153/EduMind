@@ -10751,7 +10751,7 @@
         "toan10_tap1-p026-c02"
       ],
       "lead": "VẼ BẢN ĐỒ CHI TIÊU KHÔNG VƯỢT QUÁ 200 NGHÌN ĐỒNG! Bạn có 200 nghìn đồng đi siêu thị mua vở (15 nghìn/quyển) và bút (10 nghìn/cây) sao cho tổng tiền không vượt quá ngân sách — làm sao vẽ ra toàn bộ các lựa chọn hợp lệ trên mặt phẳng tọa độ?",
-      "coreIdea": "Bất phương trình bậc nhất hai ẩn có dạng ax + by ≤ c (hoặc <, ≥, >). Tập nghiệm của nó là một nửa mặt phẳng (kể cả hoặc không kể bờ là đường thẳng ax + by = c), xác định nhanh bằng cách thử tọa độ một điểm ngoài bờ (thường là gốc O(0; 0)).\n\n$$ax + by < c \\quad (a^2 + b^2 \\neq 0)$$",
+      "coreIdea": "Bất phương trình bậc nhất hai ẩn có dạng ax + by ≤ c (hoặc <, ≥, >), với a và b không đồng thời bằng 0. Tập nghiệm là một nửa mặt phẳng; bờ có được lấy hay không phụ thuộc vào dấu bất đẳng thức. Để xác định phía nghiệm, chọn một điểm không nằm trên đường thẳng ax + by = c (thường thử O(0; 0)) rồi thay tọa độ vào bất phương trình.\n\n$$ax + by < c,\\qquad a^2 + b^2 \\neq 0$$",
       "steps": [
         {
           "title": "Khơi gợi tò mò",
@@ -10823,7 +10823,7 @@
         "toan10_tap1-p033-c02"
       ],
       "lead": "TÌM LỢI NHUẬN TỐI ĐA CHỈ BẰNG CÁCH THỬ VÀI ĐỈNH ĐA GIÁC! Một xưởng sản xuất vừa bị giới hạn về số giờ máy chạy, vừa bị giới hạn về nguyên liệu và nhân công — làm thế nào tìm phương án sản xuất mang lại lợi nhuận cao nhất?",
-      "coreIdea": "Hệ bất phương trình bậc nhất hai ẩn gồm nhiều bất phương trình cùng lúc; miền nghiệm là phần giao của các nửa mặt phẳng (thường là một miền đa giác). Giá trị lớn nhất hoặc nhỏ nhất của biểu thức F(x, y) = mx + ny trên miền đa giác lồi luôn đạt được tại một trong các ĐỈNH của đa giác đó.\n\n$$\\begin{cases} a_1x + b_1y \\le c_1 \\\\ a_2x + b_2y \\le c_2 \\end{cases},\\quad F(x; y) = ax + by$$",
+      "coreIdea": "Hệ bất phương trình bậc nhất hai ẩn gồm từ hai bất phương trình trở lên. Miền nghiệm của hệ là giao các miền nghiệm thành phần. Khi miền nghiệm là một đa giác lồi bị chặn, giá trị lớn nhất và giá trị nhỏ nhất của biểu thức bậc nhất F(x, y) = mx + ny đều đạt tại ít nhất một đỉnh của đa giác.\n\n$$\\begin{cases} a_1x + b_1y \\le c_1 \\\\ a_2x + b_2y \\le c_2 \\end{cases},\\quad F(x,y) = mx + ny$$",
       "steps": [
         {
           "title": "Khơi gợi tò mò",

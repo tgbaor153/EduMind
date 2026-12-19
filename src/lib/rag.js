@@ -8,6 +8,12 @@ const KNOWN_DAMAGED_CHUNK_IDS = new Set([
   'toan10_tap1-p079-c02',
   'toan11_tap1-p015-c01',
 ]);
+const KNOWN_DAMAGED_LESSON_IDS = new Set([
+  // The publisher marked these excerpts verified, but the screenshots and
+  // spot checks show page-level OCR corruption throughout both lesson sets.
+  'toan10_tap1-bai-03',
+  'toan10_tap1-bai-04',
+]);
 
 const publicDataUrl = (fileName) => `${import.meta.env.BASE_URL || '/'}data/${fileName}`;
 
@@ -25,6 +31,14 @@ export function sanitizeOcrText(value = '') {
     .replace(/Thuậtngữ/g, 'Thuật ngữ')
     .replace(/\bVAT\s*L[IÍ](?![\p{L}\p{N}])/gu, 'VẬT LÍ')
     .replace(/\bvat\s*li\b/g, 'vật lí')
+    .replace(/\bbat\s+phương\s+trình\b/giu, (match) => keepCase(match, 'bất phương trình'))
+    .replace(/\bbậc\s+nhất\s+hai\s+(?:an|ân|&n)\b/giu, (match) => keepCase(match, 'bậc nhất hai ẩn'))
+    .replace(/\bhai\s+(?:an|ân)\b/giu, (match) => keepCase(match, 'hai ẩn'))
+    .replace(/\bbậc\s+nhât\b/giu, (match) => keepCase(match, 'bậc nhất'))
+    .replace(/\bmiên\s+nghiệm\b/giu, (match) => keepCase(match, 'miền nghiệm'))
+    .replace(/\btoa\s+độ\b/giu, (match) => keepCase(match, 'tọa độ'))
+    .replace(/\bnhư\s+vay\b/giu, (match) => keepCase(match, 'như vậy'))
+    .replace(/\bbù\s+16\b/giu, (match) => keepCase(match, 'bù lỗ'))
     .replace(/Người\s+tim\s+ra/g, 'Người tìm ra')
     .replace(/\bcủng\s+cb\b/giu, (match) => keepCase(match, 'củng cố'))
     .replace(/\bPa\s+học\b/giu, (match) => keepCase(match, 'các em học'))
@@ -204,7 +218,7 @@ export function verifiedSourcesForLesson(lesson, chunks) {
   if (!lesson || lesson.status !== 'ready') return [];
   const wanted = new Set(lesson.sourceChunkIds || []);
   const candidates = (chunks || []).filter((chunk) => wanted.has(chunk.chunkId));
-  const sources = candidates.filter((chunk) => (
+  const sources = KNOWN_DAMAGED_LESSON_IDS.has(lesson.id) ? [] : candidates.filter((chunk) => (
     wanted.has(chunk.chunkId)
     && isCleanRagChunk(chunk)
     && chunk.subject === lesson.subject
@@ -214,7 +228,14 @@ export function verifiedSourcesForLesson(lesson, chunks) {
     && (!lesson.id || !chunk.lessonId || chunk.lessonId === lesson.id)
   ));
   const sourceWasOmitted = sources.length === 0 || sources.length < wanted.size;
-  const summary = String(lesson.coreIdea || '').trim();
+  const summaryParts = [String(lesson.coreIdea || '').trim()];
+  const steps = (lesson.steps || [])
+    .filter((step) => String(step?.text || '').trim())
+    .map((step, index) => `Bước ${index + 1}${step.title ? ` · ${step.title}` : ''}: ${String(step.text).trim()}`);
+  if (steps.length) summaryParts.push(`Các bước học:\n${steps.join('\n')}`);
+  if (String(lesson.realWorldExample || '').trim()) summaryParts.push(`Ví dụ liên hệ:\n${String(lesson.realWorldExample).trim()}`);
+  if (lesson.misconceptions?.length) summaryParts.push(`Điểm cần tránh nhầm:\n${lesson.misconceptions.slice(0, 3).join('\n')}`);
+  const summary = summaryParts.filter(Boolean).join('\n\n');
   if (!sourceWasOmitted || !summary) return sources;
 
   return [...sources, {
