@@ -52,32 +52,32 @@ html.dark {
   --c-subject: 104 177 145;
   --c-on-subject: 18 35 27;
   --c-subject-accent: 132 195 161;
-  --c-subject-container: 44 49 57;
+  --c-subject-container: 38 43 50;
   --c-on-subject-container: 201 226 209;
-  --c-background: 23 27 32;
+  --c-background: 18 22 27;
   --c-on-background: 237 239 242;
-  --c-surface: 37 41 48;
+  --c-surface: 32 36 42;
   --c-on-surface: 237 239 242;
-  --c-surface-sidebar: 34 38 45;
+  --c-surface-sidebar: 27 32 38;
   --c-on-surface-muted: 174 181 190;
-  --c-surface-container: 44 49 57;
+  --c-surface-container: 40 45 52;
   --c-on-surface-container: 224 227 231;
   --c-outline: 59 65 74;
   --c-outline-strong: 76 83 93;
   --c-success: 104 177 145;
   --c-on-success: 18 35 27;
-  --c-success-container: 44 49 57;
+  --c-success-container: 38 43 50;
   --c-on-success-container: 201 226 209;
-  --c-warning-container: 44 49 57;
+  --c-warning-container: 38 43 50;
   --c-on-warning-container: 241 222 174;
   --c-error: 222 127 127;
   --c-on-error: 42 27 27;
-  --c-error-container: 44 49 57;
+  --c-error-container: 38 43 50;
   --c-on-error-container: 243 191 191;
   --ed-shadow-sm: 0 2px 10px rgba(0, 0, 0, .24);
   --ed-shadow-md: 0 14px 36px rgba(0, 0, 0, .38);
   --ed-shadow-lg: 0 24px 56px rgba(0, 0, 0, .5);
-  --sim-bg: #252930;
+  --sim-bg: #20242A;
   --sim-axis: #737b86;
   --sim-text: #eceef1;
   --sim-muted: #aeb5be;
@@ -98,7 +98,7 @@ body {
   font-feature-settings: "ss01" on;
   -webkit-font-smoothing: antialiased;
 }
-html.dark body { background: #171B20; }
+html.dark body { background: #12161B; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; }
@@ -177,7 +177,7 @@ html.dark .streak-pill { background:#30353D; color:#E2C47B; }
 /* Course overview */
 .course-intro { padding:25px 27px 19px; border:1px solid rgb(var(--c-outline)); border-radius:22px; background:linear-gradient(122deg,rgb(var(--c-surface)) 0%,rgb(var(--c-surface)) 62%,rgba(238,240,255,.88) 100%); box-shadow:var(--ed-shadow-sm); overflow:hidden; position:relative; }
 .course-intro:after { content:""; position:absolute; width:250px; height:250px; top:-165px; right:7%; border:1px solid rgba(91,92,230,.12); border-radius:50%; box-shadow:0 0 0 24px rgba(91,92,230,.025),0 0 0 48px rgba(91,92,230,.02); pointer-events:none; }
-html.dark .course-intro { background:#252930; }
+html.dark .course-intro { background:#20242A; }
 .course-heading { position:relative; z-index:1; }
 .course-kicker { display:flex; align-items:center; gap:8px; color:rgb(var(--c-on-surface-muted)); font:700 12px/1.45 'Be Vietnam Pro',sans-serif; letter-spacing:.08em; }
 .course-kicker-dot { width:7px; height:7px; border-radius:50%; background:#10b981; box-shadow:0 0 0 4px rgba(16,185,129,.12); }
@@ -197,7 +197,7 @@ html.dark .course-intro { background:#252930; }
 .course-stat-icon.indigo { color:#5859d9; background:#eeefff; }
 .course-stat-icon.mint { color:#07805e; background:#e6faf3; }
 .course-stat-icon.amber { color:#b45309; background:#fff5df; }
-html.dark .course-stat-icon.indigo,html.dark .course-stat-icon.mint,html.dark .course-stat-icon.amber { color:#D7DADF; background:#2C3139; }
+html.dark .course-stat-icon.indigo,html.dark .course-stat-icon.mint,html.dark .course-stat-icon.amber { color:#D7DADF; background:#282D34; }
 .course-stat > div { display:flex; align-items:baseline; gap:5px; min-width:0; }
 .course-stat strong { color:rgb(var(--c-on-surface)); font:750 18px/1.2 'Plus Jakarta Sans',sans-serif; font-variant-numeric:tabular-nums; }
 .course-stat > div > span { color:rgb(var(--c-on-surface-muted)); font:500 13px 'Be Vietnam Pro',sans-serif; }
@@ -241,7 +241,7 @@ html.dark .chapter-tag { color:#F0B29E; background:#30353D; }
 .chapter-link { display:inline-flex; align-items:center; gap:4px; color:rgb(var(--c-primary)); font:700 12px 'Be Vietnam Pro',sans-serif; white-space:nowrap; }
 .chapter-link .material-symbols-outlined { font-size:15px; transition:transform var(--ed-motion); }
 .chapter-card:hover .chapter-link .material-symbols-outlined { transform:translateX(3px); }
-html.dark .chapter-card-0 .chapter-art,html.dark .chapter-card-1 .chapter-art,html.dark .chapter-card-2 .chapter-art { color:#D7DADF; background:#2C3139 !important; }
+html.dark .chapter-card-0 .chapter-art,html.dark .chapter-card-1 .chapter-art,html.dark .chapter-card-2 .chapter-art { color:#D7DADF; background:#282D34 !important; }
 html.dark .chapter-art-index,html.dark .chapter-art-caption { opacity:.82; }
 html.dark .chapter-art svg { filter:drop-shadow(0 8px 12px rgba(0,0,0,.26)); }
 
@@ -527,11 +527,11 @@ html.dark .exercise-answer-option { box-shadow:0 2px 7px rgba(0,0,0,.15); }
 .error-step-content .katex-display,.error-gap-content .katex-display { max-width:100%; overflow-x:auto; overflow-y:hidden; }
 .error-gap-content { display:block; min-width:0; padding:11px 13px; border-left:3px solid #dda34c; border-radius:10px; background:#fff5df; color:#684b26; line-height:1.7; overflow-wrap:anywhere; }
 .error-log-card-footer { border-color:#ecd9cf !important; }
-html.dark .error-log-card { background:#252930 !important; border-color:#3B414A !important; border-left-color:#BE654D !important; box-shadow:0 10px 24px rgba(0,0,0,.22); }
+html.dark .error-log-card { background:#20242A !important; border-color:#3B414A !important; border-left-color:#BE654D !important; box-shadow:0 10px 24px rgba(0,0,0,.22); }
 html.dark .error-log-card:hover { border-color:#555C66 !important; box-shadow:0 14px 28px rgba(0,0,0,.3); }
 html.dark .error-log-card.is-resolved { border-left-color:#49c89a !important; }
-html.dark .error-step-content { border-color:#444B55 !important; background:#2C3139 !important; color:#E0E3E7 !important; }
-html.dark .error-gap-content { border-left-color:#7C7462; background:#2C3139; color:#E0E3E7; }
+html.dark .error-step-content { border-color:#444B55 !important; background:#282D34 !important; color:#E0E3E7 !important; }
+html.dark .error-gap-content { border-left-color:#7C7462; background:#282D34; color:#E0E3E7; }
 html.dark .error-log-card-footer { border-color:#3B414A !important; }
 
 /* RAG source excerpts stay visually separate from the lesson and keep citations readable in both themes. */
@@ -541,10 +541,10 @@ html.dark .error-log-card-footer { border-color:#3B414A !important; }
 .rag-source-panel > div:first-child .material-symbols-outlined { color:#5558cf; }
 .rag-source-verified { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; color:#087c5a; background:#dcfce9; border:1px solid #b6efd0; border-radius:999px; }
 .rag-source-excerpt { min-width:0; background:#fff; border-color:#dbe4f4 !important; overflow-wrap:anywhere; }
-html.dark .rag-source-panel { background:#252930; border-color:#3B414A !important; }
+html.dark .rag-source-panel { background:#20242A; border-color:#3B414A !important; }
 html.dark .rag-source-panel > div:first-child .material-symbols-outlined { color:#F0B29E; }
 html.dark .rag-source-verified { color:#C9E2D1; background:#30353D; border-color:#464D57; }
-html.dark .rag-source-excerpt { background:#252930; border-color:#3B414A !important; }
+html.dark .rag-source-excerpt { background:#20242A; border-color:#3B414A !important; }
 /* Khối dẫn dắt mở đầu & RAG bài học */
 .lesson-rag-stack {
   display: flex;
@@ -1197,7 +1197,7 @@ html.dark .border-outline {
 
 /* 1. Kho học liệu (Screenshot 212217) */
 html.dark #rag-library-search {
-  background-color: #252930 !important;
+  background-color: #20242A !important;
   color: #f8fafc !important;
   border-color: rgb(var(--c-outline-strong)) !important;
 }
@@ -1236,7 +1236,7 @@ html.dark .rag-library-lesson.is-selected {
 }
 
 html.dark .rag-library-source {
-  background-color: #252930 !important;
+  background-color: #20242A !important;
   border-color: rgb(var(--c-outline-strong)) !important;
 }
 
@@ -1255,11 +1255,11 @@ html.dark .perspective-1000 .backface-hidden {
 }
 
 html.dark .perspective-1000 .backface-hidden:not(.rotate-y-180) {
-  background: #252930 !important;
+  background: #20242A !important;
 }
 
 html.dark .perspective-1000 .rotate-y-180 {
-  background: #252930 !important;
+  background: #20242A !important;
   border-color: rgb(var(--c-primary) / 0.65) !important;
 }
 
@@ -1276,13 +1276,13 @@ html.dark main section button.rounded-full.bg-surface.border:hover {
 
 /* 3. Bài học & Mô phỏng (Screenshot 212202) */
 html.dark #section-lead {
-  background: #252930 !important;
+  background: #20242A !important;
   border-color: rgb(var(--c-primary) / 0.62) !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
 }
 
 html.dark #section-core {
-  background-color: #252930 !important;
+  background-color: #20242A !important;
   border-color: rgb(var(--c-outline-strong)) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
@@ -1295,7 +1295,7 @@ html.dark aside button.border-l-4.border-primary {
 }
 
 html.dark .grid.grid-cols-3.bg-surface-container {
-  background-color: #2C3139 !important;
+  background-color: #282D34 !important;
 }
 
 html.dark .grid.grid-cols-3.bg-surface-container > .text-primary {
@@ -1450,11 +1450,11 @@ html.dark,
 html.dark body,
 html.dark #root {
   color: #EDEFF2 !important;
-  background-color: #171B20 !important;
+  background-color: #12161B !important;
   background-image: none !important;
 }
 
-html.dark .bg-background { background-color: #171B20 !important; }
+html.dark .bg-background { background-color: #12161B !important; }
 html.dark .bg-surface,
 html.dark .ed-header,
 html.dark .ed-footer,
@@ -1478,13 +1478,13 @@ html.dark .rag-source-panel,
 html.dark .rag-source-excerpt,
 html.dark #section-lead,
 html.dark #section-core {
-  background: #252930 !important;
+  background: #20242A !important;
   background-image: none !important;
   color: #EDEFF2;
 }
 
 html.dark .bg-surface-sidebar,
-html.dark .ai-history-sidebar { background-color: #22262D !important; }
+html.dark .ai-history-sidebar { background-color: #1B2026 !important; }
 html.dark .bg-surface-container,
 html.dark .ed-selector-option,
 html.dark .rag-filter-chip,
@@ -1498,7 +1498,7 @@ html.dark .course-stat-icon,
 html.dark .chapter-art,
 html.dark .ed-progress-secondary,
 html.dark .grid.grid-cols-3.bg-surface-container {
-  background-color: #2C3139 !important;
+  background-color: #282D34 !important;
   background-image: none !important;
   color: #E0E3E7;
 }
@@ -1557,12 +1557,12 @@ html.dark .chapter-card-0 .chapter-art,
 html.dark .chapter-card-1 .chapter-art,
 html.dark .chapter-card-2 .chapter-art {
   color: #D7DADF !important;
-  background: #2C3139 !important;
+  background: #282D34 !important;
 }
 html.dark .chapter-tag { color: #F0B29E !important; background: #30353D !important; }
 html.dark .chapter-progress-track > span { background: #BE654D !important; }
 html.dark .ai-message-user { color: #FFFFFF !important; background: #563A33 !important; }
-html.dark .error-log-card { background: #252930 !important; border-color: #3B414A !important; }
+html.dark .error-log-card { background: #20242A !important; border-color: #3B414A !important; }
 html.dark .error-step-content,
 html.dark .error-gap-content { border-color: #444B55 !important; color: #E0E3E7 !important; }
 html.dark .rag-source-panel,
@@ -1572,8 +1572,8 @@ html.dark .lesson-hook-headline { color: #F0B29E !important; }
 html.dark .rag-source-verified,
 html.dark .streak-pill { color: #E2C47B !important; background: #30353D !important; border-color: #464D57 !important; }
 html.dark .perspective-1000 .backface-hidden:not(.rotate-y-180),
-html.dark .perspective-1000 .rotate-y-180 { background: #252930 !important; background-image: none !important; border-color: #3B414A !important; }
-html.dark #rag-library-search { color: #EDEFF2 !important; background: #252930 !important; border-color: #4C535D !important; }
+html.dark .perspective-1000 .rotate-y-180 { background: #20242A !important; background-image: none !important; border-color: #3B414A !important; }
+html.dark #rag-library-search { color: #EDEFF2 !important; background: #20242A !important; border-color: #4C535D !important; }
 html.dark #rag-library-search::placeholder { color: #AEB5BE !important; }
 html.dark .rag-filter-chip.is-selected { color: #FFFFFF !important; background: #BE654D !important; border-color: #BE654D !important; }
 html.dark .text-primary { color: #E3947B !important; }
