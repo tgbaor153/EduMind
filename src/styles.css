@@ -54,7 +54,7 @@ html.dark {
   --c-subject-accent: 132 195 161;
   --c-subject-container: 44 49 57;
   --c-on-subject-container: 201 226 209;
-  --c-background: 29 33 39;
+  --c-background: 23 27 32;
   --c-on-background: 237 239 242;
   --c-surface: 37 41 48;
   --c-on-surface: 237 239 242;
@@ -98,7 +98,7 @@ body {
   font-feature-settings: "ss01" on;
   -webkit-font-smoothing: antialiased;
 }
-html.dark body { background: #1D2127; }
+html.dark body { background: #171B20; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; }
@@ -1450,11 +1450,11 @@ html.dark,
 html.dark body,
 html.dark #root {
   color: #EDEFF2 !important;
-  background-color: #1D2127 !important;
+  background-color: #171B20 !important;
   background-image: none !important;
 }
 
-html.dark .bg-background { background-color: #1D2127 !important; }
+html.dark .bg-background { background-color: #171B20 !important; }
 html.dark .bg-surface,
 html.dark .ed-header,
 html.dark .ed-footer,
